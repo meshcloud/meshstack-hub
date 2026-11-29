@@ -568,21 +568,42 @@ After debugging, **always destroy explicitly**:
 tofu destroy -auto-approve -var-file=/tmp/test-vars.tfvars.json -var="my_secret=$SECRET"
 ```
 
-### Provider override for local meshstack provider binary
+### Provider override for the meshstack provider snapshot
 
-When testing against pre-release versions of the meshStack terraform provider is required, ie. due to impending breaking
-changes or using pre-release features:
+The smoke tests run every e2e case against the meshstack provider built from provider `main`. Its
+snapshot is the public image `ghcr.io/meshcloud/terraform-provider-meshstack:main`, which holds the
+binary at `/terraform-provider-meshstack`. The action `override-provider` in `meshstack-smoke-test`
+copies the binary out of the image at the digest that the run resolved once, writes a CLI config
+with `dev_overrides` for `meshcloud/meshstack`, and exports `TF_CLI_CONFIG_FILE`. On meshcloud-dev the
+building block runner uses the same snapshot through the same technique.
 
-`source setup-override-provider.sh` in `meshstack-smoke-test` must be run from the
-`meshstack-smoke-test` directory itself, not from the hub repo. When sourced from a different
-working directory, the script correctly resolves its own path via `BASH_SOURCE[0]`.
+`tofu init` still resolves the module's `meshcloud/meshstack` constraint against the registry, so a
+constraint that no release satisfies fails on dev too. Plan and apply then run the snapshot,
+whatever version init selected.
 
-After sourcing, export the config file to affect all tofu invocations in the current shell:
+To use the snapshot in a local shell, do what the action does:
+
 ```bash
-cd /path/to/meshstack-smoke-test
-source setup-override-provider.sh
-# TF_CLI_CONFIG_FILE is now exported — all tofu calls in this shell use the local binary
+dir=$HOME/.cache/meshstack-provider-snapshot
+mkdir -p "$dir"
+docker pull ghcr.io/meshcloud/terraform-provider-meshstack:main
+container=$(docker create ghcr.io/meshcloud/terraform-provider-meshstack:main)
+docker cp "$container:/terraform-provider-meshstack" "$dir/"
+docker rm "$container"
+cat > "$dir/tofu.rc" <<EOF
+provider_installation {
+  dev_overrides {
+    "meshcloud/meshstack" = "$dir"
+    "registry.terraform.io/meshcloud/meshstack" = "$dir"
+  }
+  direct {}
+}
+EOF
+export TF_CLI_CONFIG_FILE=$dir/tofu.rc
 ```
+
+For a provider branch, build the binary in `terraform-provider-meshstack` and point `dev_overrides`
+at its directory.
 
 ---
 
