@@ -105,6 +105,9 @@ locals {
   runner_ref = jsondecode(jsondecode(meshstack_building_block.run_controller.status.outputs["runner_ref"].value))
 
   github_repository_name = one(slice(split("/", var.test_context.fixtures.github.repository), 1, 2))
+
+  # tflint-ignore: terraform_unused_declarations
+  controller_metrics = jsondecode(data.external.controller_metrics.result.samples)
 }
 
 ephemeral "vault_kv_secret_v2" "ske_kubeconfig" {
@@ -264,6 +267,22 @@ resource "meshstack_building_block" "noop" {
       condition     = self.status.succeeded
       error_message = "Building block ${self.metadata.uuid} did not succeed (health status ${self.status.health_status}, action ${self.status.action}). See its run in meshPanel."
     }
+  }
+}
+
+data "external" "controller_metrics" {
+  depends_on = [meshstack_building_block.noop]
+
+  program = ["python3", "${path.module}/read_controller_metrics.py"]
+  query = {
+    secrets_manager_username = var.secrets_manager_username
+    secrets_manager_password = var.secrets_manager_password
+    secrets_manager_mount    = local.secrets_manager_instance_id
+    kubeconfig_path          = "${var.test_context.fixtures.stackit.secrets_path_prefix}ske/cluster"
+    namespace                = meshstack_tenant.this.spec.platform_tenant_id
+    pod_label_selector       = "app=run-controller"
+    metric_prefix            = "building_block_runner_tf_"
+    wait_for                 = "building_block_runner_tf_provider_runs_total"
   }
 }
 
