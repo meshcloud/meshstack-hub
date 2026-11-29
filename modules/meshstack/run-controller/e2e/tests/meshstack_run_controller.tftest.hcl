@@ -31,6 +31,21 @@ run "meshstack_run_controller" {
   }
 
   assert {
+    condition     = data.external.controller_metrics.result.error == ""
+    error_message = "run-controller metrics could not be read: ${data.external.controller_metrics.result.error}"
+  }
+
+  assert {
+    condition     = anytrue([for s in local.controller_metrics : s.name == "building_block_runner_tf_provider_runs_total" && try(s.labels.provider, "") == "hashicorp/external" && s.value >= 1])
+    error_message = "run-controller metrics expected a building_block_runner_tf_provider_runs_total series for hashicorp/external, the provider of the noop module, got ${jsonencode([for s in local.controller_metrics : s if s.name == "building_block_runner_tf_provider_runs_total"])}"
+  }
+
+  assert {
+    condition     = sum(concat([0], [for s in local.controller_metrics : s.value if s.name == "building_block_runner_tf_runs_total" && try(s.labels.mode, "") == "apply" && try(s.labels.result, "") == "succeeded"])) >= 1
+    error_message = "run-controller metrics expected building_block_runner_tf_runs_total to count the succeeded noop apply, got ${jsonencode([for s in local.controller_metrics : s if s.name == "building_block_runner_tf_runs_total"])}"
+  }
+
+  assert {
     condition     = meshstack_building_block.github_workflow.status.succeeded
     error_message = "github workflow building block expected SUCCEEDED, got health status ${meshstack_building_block.github_workflow.status.health_status}, action ${meshstack_building_block.github_workflow.status.action}"
   }

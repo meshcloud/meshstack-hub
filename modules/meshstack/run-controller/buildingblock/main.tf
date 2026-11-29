@@ -79,6 +79,13 @@ resource "kubernetes_role_v1" "this" {
     resources  = ["serviceaccounts"]
     verbs      = ["create", "patch"]
   }
+
+  # The run-controller reads the usage record from the termination message of each Job's pod.
+  rule {
+    api_groups = [""]
+    resources  = ["pods"]
+    verbs      = ["get", "list", "watch"]
+  }
 }
 
 resource "kubernetes_role_binding_v1" "this" {
