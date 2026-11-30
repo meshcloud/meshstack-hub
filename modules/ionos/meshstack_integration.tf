@@ -1,6 +1,7 @@
-variable "ionos_service_user_email" {
+variable "ionos_token" {
   type        = string
-  description = "Email of the IONOS Cloud contract administrator the building block authenticates as. It stays reserved even after the user is deleted, so use one that serves no other purpose."
+  sensitive   = true
+  description = "IONOS Cloud API token of a contract administrator, which the building block authenticates with."
 }
 
 variable "meshstack" {
@@ -41,7 +42,7 @@ output "landingzone_ref" {
 module "datacenter" {
   source = "github.com/meshcloud/meshstack-hub//modules/ionos/datacenter?ref=${var.hub.git_ref}"
 
-  ionos_service_user_email   = var.ionos_service_user_email
+  ionos_token                = var.ionos_token
   ionos_platform_type_create = true
 
   meshstack = var.meshstack

@@ -38,8 +38,10 @@ datacenter.
 
 ## Authentication
 
-The provider and the pre-run script read `IONOS_USERNAME` and `IONOS_PASSWORD`, or `IONOS_TOKEN`,
-from the environment. The meshStack integration sets them from the backplane user.
+The provider and the pre-run script read the API token of a contract administrator from
+`IONOS_TOKEN`. Only administrators can create users and manage groups, and IONOS Cloud has no
+workload identity federation, so the integration stores the token as a sensitive input. A token
+lasts at most a year: generate a new one and apply the integration again before it expires.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

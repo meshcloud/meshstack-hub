@@ -16,9 +16,10 @@ variable "bbd_readme" {
   description = "Overrides the markdown readme shown in the marketplace before ordering."
 }
 
-variable "ionos_service_user_email" {
+variable "ionos_token" {
   type        = string
-  description = "Email of the IONOS Cloud contract administrator the building block authenticates as. It stays reserved even after the user is deleted, so use one that serves no other purpose."
+  sensitive   = true
+  description = "IONOS Cloud API token of a contract administrator, which the building block authenticates with. Only administrators can create users and manage groups."
 }
 
 variable "ionos_location" {
@@ -87,12 +88,6 @@ variable "hub" {
   `git_ref`: Hub release reference. Set to a tag (e.g. 'v1.2.3') or branch or commit sha of meshcloud/meshstack-hub repo.
   `bbd_draft`: If true, allows changing the building block definition for upgrading dependent building blocks.
   EOT
-}
-
-module "backplane" {
-  source = "github.com/meshcloud/meshstack-hub//modules/ionos/datacenter/backplane?ref=${var.hub.git_ref}"
-
-  service_user_email = var.ionos_service_user_email
 }
 
 output "building_block_definition" {
@@ -322,25 +317,16 @@ resource "meshstack_building_block_definition" "this" {
         argument        = jsonencode(tostring(var.ionos_user_force_sec_auth))
       }
 
-      IONOS_USERNAME = {
-        display_name    = "IONOS Username"
-        description     = "Email of the backplane user the building block authenticates as."
-        type            = "STRING"
-        assignment_type = "STATIC"
-        is_environment  = true
-        argument        = jsonencode(module.backplane.username)
-      }
-
-      IONOS_PASSWORD = {
-        display_name    = "IONOS Password"
-        description     = "Password of the backplane user."
+      IONOS_TOKEN = {
+        display_name    = "IONOS Token"
+        description     = "API token of the contract administrator the building block authenticates as."
         type            = "STRING"
         assignment_type = "STATIC"
         is_environment  = true
         sensitive = {
           argument = {
-            secret_value   = module.backplane.password
-            secret_version = nonsensitive(sha256(module.backplane.password))
+            secret_value   = var.ionos_token
+            secret_version = nonsensitive(sha256(var.ionos_token))
           }
         }
       }
@@ -381,10 +367,6 @@ terraform {
     meshstack = {
       source  = "meshcloud/meshstack"
       version = ">= 0.28.1"
-    }
-    ionoscloud = {
-      source  = "ionos-cloud/ionoscloud"
-      version = ">= 6.7.0, < 7.0.0"
     }
   }
 }
