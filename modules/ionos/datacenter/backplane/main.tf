@@ -1,5 +1,7 @@
+# The length of passwords IONOS has accepted before. Creating the user with a 32-character one failed
+# with "Could not save user", which names no cause.
 resource "random_password" "service_user" {
-  length           = 32
+  length           = 16
   special          = true
   override_special = "!#%*()-_=+[]{}:?"
 }

@@ -20,6 +20,7 @@ from typing import Any
 
 API = "https://api.ionos.com/cloudapi/v6"
 REQUEST_TIMEOUT_SECONDS = 300
+PAGE_SIZE = 100
 
 
 class ApiError(Exception):
@@ -61,12 +62,14 @@ def call(method: str, url: str, body: dict[str, Any] | None = None) -> tuple[dic
 
 def existing_emails() -> set[str]:
     emails: set[str] = set()
-    url: str | None = f"{API}/um/users?depth=1"
-    while url:
-        page, _ = call("GET", url)
-        emails |= {item["properties"]["email"].lower() for item in page.get("items", [])}
-        url = page.get("_links", {}).get("next")
-    return emails
+    offset = 0
+    while True:
+        page, _ = call("GET", f"{API}/um/users?depth=1&offset={offset}&limit={PAGE_SIZE}")
+        items = page.get("items", [])
+        emails |= {item["properties"]["email"].lower() for item in items}
+        if len(items) < PAGE_SIZE:
+            return emails
+        offset += PAGE_SIZE
 
 
 def wait_for(request_status_url: str) -> None:
