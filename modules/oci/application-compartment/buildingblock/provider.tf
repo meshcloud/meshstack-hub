@@ -4,11 +4,11 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.21.0"
+      version = ">= 0.29.1, < 0.30"
     }
     oci = {
       source  = "oracle/oci"
-      version = ">= 7.32.0, < 8.0.0"
+      version = ">= 7.32.0, < 8"
     }
   }
 }

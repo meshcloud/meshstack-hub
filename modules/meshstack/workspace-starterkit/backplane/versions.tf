@@ -4,11 +4,11 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.0"
+      version = ">= 0.29.1, < 0.30"
     }
     time = {
       source  = "hashicorp/time"
-      version = ">= 0.11.0, < 1.0.0"
+      version = ">= 0.14.0, < 0.15"
     }
   }
 }

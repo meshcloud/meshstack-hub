@@ -4,23 +4,23 @@ terraform {
   required_providers {
     stackit = {
       source  = "stackitcloud/stackit"
-      version = ">= 0.98.0, < 1.0.0"
+      version = ">= 0.123.0, < 0.124"
     }
     restapi = {
       source  = "Mastercard/restapi"
-      version = ">= 3.0.0, < 4.0.0"
+      version = ">= 3.0.0, < 4"
     }
     external = {
       source  = "hashicorp/external"
-      version = ">= 2.3.0, < 3.0.0"
+      version = ">= 2.3.0, < 3"
     }
     random = {
       source  = "hashicorp/random"
-      version = ">= 3.5.0, < 4.0.0"
+      version = ">= 3.5.0, < 4"
     }
     vault = {
       source  = "hashicorp/vault"
-      version = ">= 5.12.0, < 6.0.0"
+      version = ">= 5.12.0, < 6"
     }
   }
 }
