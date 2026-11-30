@@ -4,15 +4,15 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.29.0" # status.succeeded
+      version = ">= 0.29.1, < 0.30" # status.succeeded
     }
     opentelekomcloud = {
       source  = "opentelekomcloud/opentelekomcloud"
-      version = ">= 1.37.0, < 2.0.0"
+      version = ">= 1.37.0, < 2"
     }
     random = {
       source  = "hashicorp/random"
-      version = ">= 3.6.0, < 4.0.0"
+      version = ">= 3.6.0, < 4"
     }
   }
 }

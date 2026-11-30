@@ -41,10 +41,6 @@ const TERRAFORM_VERSION_FLOOR = "1.12.0";
 // A constraint lets the runner use the tofu binary of its image, so a run downloads none.
 const TERRAFORM_VERSION_CONSTRAINT = "~> 1.12";
 
-// Our own provider is still on 0.x, where a minor release is what carries breaking changes, so a
-// `< 1.0.0` bound would buy nothing. It is exempt from the upper-bound rule until it reaches 1.0.
-const MAJOR_UNSTABLE_PROVIDER = "meshcloud/meshstack";
-
 // Every meshStack object that can be pointed at exposes a `ref` output shaped exactly like the
 // attribute that points to it, `kind` included. Rebuilding that object from `metadata.uuid` or
 // `metadata.name` repeats what the provider already knows and usually drops the `kind`, so a
@@ -426,21 +422,16 @@ const detectors = [
   {
     id: "provider_pinned",
     category: "core",
-    name: "Provider versions float within one major (>= X.Y.Z, < N.0.0)",
+    name: "Provider versions float within one breaking-change line (>= X.Y.Z, < N, or < 0.M on 0.x)",
     emoji: "🔒",
     fn: (mod) => {
       const constraints = collectProviderConstraints(mod);
       if (constraints.length === 0)
         return { pass: true, detail: "no provider version constraints" };
 
-      const violations = [];
-      for (const c of constraints) {
-        if (!c.constraint.includes(">=") || c.constraint.includes("~>")) {
-          violations.push({ ...c, why: "needs a >= floor" });
-        } else if (!c.constraint.includes("<") && c.source !== MAJOR_UNSTABLE_PROVIDER) {
-          violations.push({ ...c, why: "needs a < upper bound on the next major" });
-        }
-      }
+      const violations = constraints
+        .map((c) => ({ ...c, why: providerConstraintViolation(c.constraint) }))
+        .filter((c) => c.why);
       if (violations.length === 0) return { pass: true };
 
       const shown = violations
@@ -450,7 +441,7 @@ const detectors = [
       const more = violations.length > 4 ? `, +${violations.length - 4} more` : "";
       return {
         pass: false,
-        detail: `use \`>= X.Y.Z, < N.0.0\`: ${shown}${more}`,
+        detail: `use \`>= X.Y.Z, < N\`, or \`>= 0.Y.Z, < 0.M\` on 0.x: ${shown}${more}`,
       };
     },
   },
@@ -2065,6 +2056,25 @@ export function explicitDefaultViolations(content) {
   }
 
   return [...violations];
+}
+
+// The ceiling carries only the segments of its line, `< 5` or `< 0.30`: Dependabot raises a `<`
+// bound by taking the new release's segments at the ceiling's precision and adding one to the
+// last, so `< 5.0.0` would become a patch ceiling. A later line passes for that ceiling-only bump.
+export function providerConstraintViolation(constraint) {
+  const parts = constraint.split(",").map((p) => p.trim());
+  const floor = parts.find((p) => p.startsWith(">="))?.slice(2).trim();
+  const ceiling = parts.find((p) => /^<[^=]/.test(p))?.slice(1).trim();
+  if (!floor || parts.some((p) => p.startsWith("~>") || /^=?\s*\d/.test(p))) return "needs a >= floor";
+  if (!ceiling) return "needs a < ceiling";
+
+  const [floorMajor, floorMinor] = floor.split(".").map(Number);
+  const segments = ceiling.split(".").map(Number);
+  if (floorMajor === 0) {
+    const laterMinor = segments.length === 2 && segments[0] === 0 && segments[1] > floorMinor;
+    return laterMinor ? null : "ceiling must be a later minor, as `< 0.M`";
+  }
+  return segments.length === 1 && segments[0] > floorMajor ? null : "ceiling must be a later major, as `< N`";
 }
 
 export const MESHSTACK_DESCRIPTION = "Shared meshStack context, see docs.";

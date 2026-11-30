@@ -4,11 +4,11 @@ terraform {
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = ">= 2.38, < 3.0.0"
+      version = ">= 2.38, < 3"
     }
     vault = {
       source  = "hashicorp/vault"
-      version = ">= 5.12.0, < 6.0.0"
+      version = ">= 5.12.0, < 6"
     }
   }
 }

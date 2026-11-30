@@ -304,7 +304,7 @@ terraform {
     meshstack = {
       source = "meshcloud/meshstack"
       # 0.25.2 is the first release that accepts `spec.approval_policies`.
-      version = ">= 0.25.2"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

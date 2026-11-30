@@ -29,15 +29,15 @@ A secondary purpose of these files is to serve as a ready-to-use Terraform modul
 ## Required providers
 
 Every `meshstack_integration.tf` must declare the `meshcloud/meshstack` provider in a
-`required_providers` block, with a bare `>=` constraint (e.g. `>= 0.20.0`) — it is the one
-provider exempt from the upper bound under [terraform-conventions.md § Variable Conventions](terraform-conventions.md#variable-conventions).
+`required_providers` block. Its constraint floats inside one minor, as
+[terraform-conventions.md § Variable Conventions](terraform-conventions.md#variable-conventions) sets out for a 0.x provider.
 
 ```hcl
 terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.20.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }
