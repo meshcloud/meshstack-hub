@@ -1,0 +1,82 @@
+---
+name: IONOS Cloud Datacenter
+supportedPlatforms:
+  - ionos
+description: Creates an IONOS Cloud virtual datacenter with one group per meshStack project role, and the IONOS Cloud users of the project's members.
+---
+
+# IONOS Cloud Datacenter Building Block
+
+Creates an IONOS Cloud virtual datacenter named `<workspace>-<project>`, one group per meshStack
+project role (`admin`, `user`, `reader`) and a share that grants each group access to the
+datacenter.
+
+## Users
+
+The pre-run script `prerun.py` creates the IONOS Cloud user of every project member who doesn't
+have one yet, with a random password nobody learns. Members set their own password through
+*Forgot password* at the DCD login. Terraform then only looks the users up and sets the groups'
+members.
+
+No run ever deletes a user. A member who leaves the project only leaves its groups. See the
+[platform README](../../README.md) for why: IONOS Cloud keeps a deleted user's email reserved, and
+its identity federation doesn't create users.
+
+The script compares emails case-insensitively. A user whose email in IONOS Cloud differs from
+meshStack's only in case is not created twice, but the provider's lookup may then not find it.
+
+## Roles
+
+| meshStack role | Group privileges | Share on the datacenter |
+|---|---|---|
+| `admin` | create snapshots, IPs, PCCs, object storage, backups, internet access, Kubernetes, flow logs, monitoring, certificates, DBaaS | edit and share |
+| `user` | same as `admin` | edit |
+| `reader` | activity log only | read |
+
+Group privileges apply contract-wide. The share limits what members can see and change to this
+datacenter.
+
+## Authentication
+
+The provider and the pre-run script read `IONOS_USERNAME` and `IONOS_PASSWORD`, or `IONOS_TOKEN`,
+from the environment. The meshStack integration sets them from the backplane user.
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
+| <a name="requirement_ionoscloud"></a> [ionoscloud](#requirement\_ionoscloud) | >= 6.7.0, < 7.0.0 |
+
+## Modules
+
+No modules.
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [ionoscloud_datacenter.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/datacenter) | resource |
+| [ionoscloud_group.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/group) | resource |
+| [ionoscloud_share.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/share) | resource |
+| [ionoscloud_user.member](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/data-sources/user) | data source |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| <a name="input_location"></a> [location](#input\_location) | IONOS Cloud location the datacenter is created in, e.g. `de/fra` or `de/txl`. | `string` | n/a | yes |
+| <a name="input_project_identifier"></a> [project\_identifier](#input\_project\_identifier) | meshStack project identifier, the second part of the datacenter name. | `string` | n/a | yes |
+| <a name="input_users"></a> [users](#input\_users) | Project users and their meshStack roles. The pre-run script creates every one that doesn't exist in IONOS Cloud yet. | <pre>list(object({<br/>    meshIdentifier = string<br/>    username       = string<br/>    firstName      = string<br/>    lastName       = string<br/>    email          = string<br/>    euid           = string<br/>    roles          = list(string)<br/>  }))</pre> | n/a | yes |
+| <a name="input_workspace_identifier"></a> [workspace\_identifier](#input\_workspace\_identifier) | meshStack workspace identifier, the first part of the datacenter name. | `string` | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| <a name="output_datacenter_id"></a> [datacenter\_id](#output\_datacenter\_id) | ID of the datacenter, the platform tenant ID of the meshStack tenant. |
+| <a name="output_datacenter_name"></a> [datacenter\_name](#output\_datacenter\_name) | Name of the datacenter. |
+| <a name="output_dcd_url"></a> [dcd\_url](#output\_dcd\_url) | Where project users sign in to the Data Center Designer. |
+| <a name="output_summary"></a> [summary](#output\_summary) | Markdown summary shown in meshPanel after the run. |
+<!-- END_TF_DOCS -->

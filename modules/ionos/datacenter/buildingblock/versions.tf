@@ -1,9 +1,10 @@
 terraform {
-  required_version = ">= 1.0"
+  required_version = ">= 1.12.0"
+
   required_providers {
     ionoscloud = {
       source  = "ionos-cloud/ionoscloud"
-      version = ">= 6.4.0, < 7.0.0"
+      version = ">= 6.7.0, < 7.0.0"
     }
   }
 }
