@@ -140,6 +140,10 @@ variable "meshstack" {
       kind = string
       uuid = string
     }))
+    additional_trusted_runner_refs = optional(list(object({
+      kind = string
+      uuid = string
+    })), [])
     supported_platforms = optional(list(object({
       kind = optional(string)
       name = optional(string)
@@ -169,8 +173,10 @@ variable "hub" {
 module "runner" {
   source = "github.com/meshcloud/meshstack-hub//modules/meshstack/runner-identity?ref=${var.hub.git_ref}"
 
-  cloud      = "azure"
-  runner_ref = var.meshstack.runner_ref
+  cloud                          = "azure"
+  runner_ref                     = var.meshstack.runner_ref
+  additional_trusted_runner_refs = var.meshstack.additional_trusted_runner_refs
+  versions                       = meshstack_building_block_definition.this.versions
 }
 
 module "backplane" {
@@ -187,6 +193,8 @@ module "backplane" {
     audience = module.runner.audience
     subjects = [meshstack_building_block_definition.this.version_latest.workload_identity_federation.subject]
   }
+
+  trusted_runner_identities = module.runner.trusted_identities
 }
 
 output "building_block_definition" {

@@ -20,6 +20,18 @@ variable "workload_identity_federation" {
   description = "WIF issuer URL, audience and subject list for the meshStack building block identity provider. The audience defaults to the one meshStack runners use for Azure tokens."
 }
 
+variable "trusted_runner_identities" {
+  type = list(object({
+    runner_uuid = string
+    issuer      = string
+    audience    = string
+    subject     = string
+  }))
+  default     = []
+  nullable    = false
+  description = "One entry per trusted runner, with the issuer, audience and subject of its tokens. The backplane creates one federated identity provider for each. Pass `trusted_identities` of the [runner-identity module](../../../meshstack/runner-identity). The plan fails for a runner that no version uses. If the same apply changes the runner, the apply fails instead."
+}
+
 variable "service_account_name" {
   type        = string
   default     = "mesh-project"
