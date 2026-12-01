@@ -73,7 +73,7 @@ resource "terraform_data" "workflow_dispatch" {
   ]
 
   provisioner "local-exec" {
-    command = "nix shell ./nix#python --command python3 ./dispatch_github_workflow.py"
+    command = "timeout 900 nix shell ./nix#gh ./nix#openssl --command bash ./dispatch_github_workflow.sh"
     environment = {
       GITHUB_REPO       = var.github_repo
       WORKFLOW_FILENAME = var.workflow_filename

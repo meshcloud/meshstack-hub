@@ -1,5 +1,5 @@
 {
-  description = "Python with the packages dispatch_github_workflow.py imports";
+  description = "Tools dispatch_github_workflow.sh calls";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-25.11";
 
@@ -9,7 +9,7 @@
     in
     {
       packages = nixpkgs.lib.genAttrs systems (system: {
-        python = nixpkgs.legacyPackages.${system}.python3.withPackages (ps: [ ps.cryptography ]);
+        inherit (nixpkgs.legacyPackages.${system}) gh openssl;
       });
     };
 }
