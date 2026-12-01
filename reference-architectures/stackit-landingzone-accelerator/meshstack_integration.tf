@@ -10,7 +10,6 @@ variable "tags" {
     landingzone           = list(object({ key = string, values = list(string) }))
     building_block        = list(object({ key = string, values = list(string) }))
     project               = optional(list(object({ key = string, values = list(string) })), [])
-    project_corporate     = optional(list(object({ key = string, values = list(string) })), [])
     project_owner_tag_key = optional(string)
   })
   default     = null
@@ -115,7 +114,6 @@ locals {
       landingzone           = merge(local.tag_list_schema, { title = "Landing Zone Tags" })
       building_block        = merge(local.tag_list_schema, { title = "Building Block Tags" })
       project               = merge(local.tag_list_schema, { title = "Project Tags" })
-      project_corporate     = merge(local.tag_list_schema, { title = "Project Tags on Corporate Landing Zones" })
       project_owner_tag_key = { type = "string", title = "Project Owner Tag Key", description = "Project tag that gets the display name of whoever orders an environment. Leave out to set none." }
     }
   }
@@ -276,7 +274,7 @@ resource "meshstack_building_block_definition" "this" {
 
       tags = {
         display_name           = "Tags"
-        description            = "Tags of the landing zones, the definitions and the projects of the environment definitions, as {key, values} entries. Corporate project tags override the project tags on corporate landing zones."
+        description            = "Tags of the landing zones, the definitions and the projects of the environment definitions, as {key, values} entries."
         type                   = "JSON"
         assignment_type        = "USER_INPUT"
         default_value          = var.tags == null ? null : jsonencode(jsonencode(var.tags))

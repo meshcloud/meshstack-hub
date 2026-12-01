@@ -11,10 +11,9 @@ locals {
 
   # The meshPanel Tags form sends each tag map as a list of {key, values} entries.
   tags = {
-    landingzone       = { for e in var.tags.landingzone : e.key => e.values }
-    building_block    = { for e in var.tags.building_block : e.key => e.values }
-    project           = { for e in var.tags.project : e.key => e.values }
-    project_corporate = { for e in var.tags.project_corporate : e.key => e.values }
+    landingzone    = { for e in var.tags.landingzone : e.key => e.values }
+    building_block = { for e in var.tags.building_block : e.key => e.values }
+    project        = { for e in var.tags.project : e.key => e.values }
   }
 
   # meshStack landing zone identifiers are lowercase alphanumerics joined by single dashes.
@@ -30,7 +29,6 @@ locals {
         display_name        = "${key} (${lz.corporate ? "corporate" : "public"})"
         description         = lz.corporate ? "STACKIT projects in the corporate landing zone folder of the STACKIT Landing Zone Accelerator. They are not attached to its network area." : "STACKIT projects in the public landing zone folder of the STACKIT Landing Zone Accelerator."
         parent_container_id = module.accelerator.governance_folder_ids[lz.corporate ? "landing_zones_corporate" : "landing_zones_public"]
-        project_tags        = merge(local.tags.project, lz.corporate ? local.tags.project_corporate : {})
       }
     },
     contains(keys(local.accelerator_inputs.rm_folders), "sandboxes") ? {
@@ -38,7 +36,6 @@ locals {
         display_name        = "Sandbox"
         description         = "STACKIT projects in the sandboxes folder of the STACKIT Landing Zone Accelerator."
         parent_container_id = module.accelerator.governance_folder_ids["sandboxes"]
-        project_tags        = local.tags.project
       }
     } : {}
   )

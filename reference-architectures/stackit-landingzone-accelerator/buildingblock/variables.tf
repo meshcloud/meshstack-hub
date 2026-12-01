@@ -56,7 +56,6 @@ variable "tags" {
     landingzone           = list(object({ key = string, values = list(string) }))
     building_block        = list(object({ key = string, values = list(string) }))
     project               = optional(list(object({ key = string, values = list(string) })), [])
-    project_corporate     = optional(list(object({ key = string, values = list(string) })), [])
     project_owner_tag_key = optional(string)
   })
   nullable    = false
@@ -64,7 +63,7 @@ variable "tags" {
   Tags, each map built in the meshPanel form as a list of {key, values} entries.
   `landingzone` tags are applied to the created landing zones.
   `building_block` tags are applied to the STACKIT Project and environment definitions.
-  `project` tags are applied to every project an environment definition creates, and `project_corporate` overrides them on corporate landing zones.
+  `project` tags are applied to every project an environment definition creates.
   `project_owner_tag_key` names the project tag whose value is the display name of whoever orders the environment.
   EOT
 }

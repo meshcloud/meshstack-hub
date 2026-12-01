@@ -135,7 +135,7 @@ resource "meshstack_building_block_definition" "environment" {
         description     = "Tags of the project."
         type            = "CODE"
         assignment_type = "STATIC"
-        argument        = jsonencode(jsonencode(each.value.project_tags))
+        argument        = jsonencode(jsonencode(local.tags.project))
       }
 
       project_owner_tag_key = {
