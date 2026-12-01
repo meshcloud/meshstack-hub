@@ -276,7 +276,7 @@ resource "meshstack_building_block_definition" "this" {
 
       tags = {
         display_name           = "Tags"
-        description            = "Tags of the landing zones, the definitions and the projects of the environment definitions, as {key, values} entries. Corporate project tags override the project tags on corporate landing zones. The project tag named by the orderer key gets the display name of whoever orders an environment."
+        description            = "Tags of the landing zones, the definitions and the projects of the environment definitions, as {key, values} entries. Corporate project tags override the project tags on corporate landing zones."
         type                   = "JSON"
         assignment_type        = "USER_INPUT"
         default_value          = var.tags == null ? null : jsonencode(jsonencode(var.tags))
