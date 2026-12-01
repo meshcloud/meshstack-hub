@@ -52,7 +52,9 @@ runner downloads and executes. Despite the name it is **not always Terraform**: 
 release**. Every hub module is therefore an OpenTofu module, and any published OpenTofu version is
 selectable — meshStack applies no allow-list and has no default (the field is required).
 
-**Pin `1.12.5` in new modules.** Two reasons not to go lower:
+**Set the constraint `~> 1.12` in every module.** The runner then uses the tofu binary of its
+image and downloads none; an exact version that the image lacks makes every run download one. Two
+reasons not to go lower:
 
 - OpenTofu only started short-circuiting `&&` and `||` in **1.10.0**. Below that, a guard like
   `var.x == null || var.x.attr == "y"` evaluates the right operand against a `null` and faults at
@@ -64,9 +66,9 @@ selectable — meshStack applies no allow-list and has no default (the field is 
 The meshStack panel prefills `1.9.0` when you create a definition through the UI. Do not carry that
 value into a hub module.
 
-The scorecard enforces a floor of `1.12.0` rather than an exact value, and reports `➖` for every
-implementation type that has no such field: `manual`, `github_workflows`, `gitlab_pipeline` and
-`azure_devops_pipeline`. The `ref_name` check is skipped for the same types — a pipeline
+The scorecard fails an exact version and a constraint whose lower bound is below `1.12.0`, and
+reports `➖` for every implementation type that has no such field: `manual`, `github_workflows`,
+`gitlab_pipeline` and `azure_devops_pipeline`. The `ref_name` check is skipped for the same types — a pipeline
 implementation's `ref_name` is a branch in the customer's own repository, not a hub release.
 
 <!-- scorecard-checks: variable_hub, variable_meshstack, bbd_draft, bbd_tags_forwarded, bbd_inputs_explicit_defaults -->

@@ -10,6 +10,7 @@ import {
   summaryOutputBody,
   summaryStyleViolations,
   supportedPlatformsViolations,
+  terraformVersionLowerBound,
   unguardedNixInstallLines,
   uuidRefLiterals,
 } from "./scorecard.mjs";
@@ -394,4 +395,12 @@ command -v jq > /dev/null || nix profile install nixpkgs#jq
 nix-env -iA nixpkgs.kubectl
 nix shell nixpkgs#gh --command gh --version`;
   assert.deepEqual(unguardedNixInstallLines(script), [2, 4]);
+});
+
+test("terraform_version lower bound comes from a constraint only", () => {
+  assert.equal(terraformVersionLowerBound("~> 1.12"), "1.12");
+  assert.equal(terraformVersionLowerBound(">= 1.12.0, < 2.0.0"), "1.12.0");
+  assert.equal(terraformVersionLowerBound("1.12.5"), null);
+  assert.equal(terraformVersionLowerBound("< 2.0.0"), null);
+  assert.equal(terraformVersionLowerBound("latest"), null);
 });
