@@ -25,6 +25,12 @@ run_id="$(gh api --method POST "repos/${repo}/actions/workflows/${WORKFLOW_FILEN
   -f ref="${WORKFLOW_REF}" -F return_run_details=true --jq '.workflow_run_id // error("GitHub returned no run ID")')"
 echo "Dispatched ${WORKFLOW_FILENAME} on ref ${WORKFLOW_REF}: https://github.com/${repo}/actions/runs/${run_id}"
 
+# GitHub can answer 404 for a few seconds after the dispatch returned the run ID.
+for _ in {1..12}; do
+  gh run view "${run_id}" --repo "${repo}" --json status >/dev/null 2>&1 && break
+  sleep 5
+done
+
 # gh run watch redraws the whole run on every refresh, which floods the building block log.
 watch_status=0
 gh run watch "${run_id}" --repo "${repo}" --exit-status --interval 10 >/dev/null || watch_status=$?
