@@ -7,8 +7,10 @@ variable "accelerator_ref" {
 
 variable "tags" {
   type = object({
-    landingzone    = list(object({ key = string, values = list(string) }))
-    building_block = list(object({ key = string, values = list(string) }))
+    landingzone       = list(object({ key = string, values = list(string) }))
+    building_block    = list(object({ key = string, values = list(string) }))
+    project           = optional(list(object({ key = string, values = list(string) })), [])
+    project_corporate = optional(list(object({ key = string, values = list(string) })), [])
   })
   default     = null
   description = "Tags the order form suggests, as lists of {key, values} entries. Each order can change them. Null leaves the Tags input empty."
@@ -109,8 +111,10 @@ locals {
     type      = "object"
     required  = ["landingzone", "building_block"]
     properties = {
-      landingzone    = merge(local.tag_list_schema, { title = "Landing Zone Tags" })
-      building_block = merge(local.tag_list_schema, { title = "Building Block Tags" })
+      landingzone       = merge(local.tag_list_schema, { title = "Landing Zone Tags" })
+      building_block    = merge(local.tag_list_schema, { title = "Building Block Tags" })
+      project           = merge(local.tag_list_schema, { title = "Project Tags" })
+      project_corporate = merge(local.tag_list_schema, { title = "Project Tags on Corporate Landing Zones" })
     }
   }
 }
@@ -125,7 +129,7 @@ resource "meshstack_building_block_definition" "this" {
     display_name          = coalesce(var.bbd_display_name, "STACKIT Landing Zone Accelerator Reference Architecture")
     display_name_template = "STACKIT Landing Zone Accelerator {{platform_identifier}}"
     symbol                = "https://raw.githubusercontent.com/meshcloud/meshstack-hub/${var.hub.git_ref}/reference-architectures/stackit-landingzone-accelerator/buildingblock/logo.png"
-    description           = coalesce(var.bbd_description, "Applies the STACKIT Landing Zone Accelerator with the tfvars file the STACKIT Landing Zone Configurator exports, and registers a STACKIT platform with one landing zone per landing zone of the export.")
+    description           = coalesce(var.bbd_description, "Applies the STACKIT Landing Zone Accelerator with the tfvars file the STACKIT Landing Zone Configurator exports, and registers a STACKIT platform with one landing zone and one environment definition per landing zone of the export.")
     support_url           = "https://github.com/stackitcloud/stackit-landing-zone"
     target_type           = "WORKSPACE_LEVEL"
     run_transparency      = true
@@ -138,8 +142,12 @@ resource "meshstack_building_block_definition" "this" {
     Configurator exports, and the run applies the accelerator's `src/` with exactly these values.
     Every folder of the accelerator goes into one root folder named after the platform identifier.
     It then registers a STACKIT platform with one landing zone per entry of the export's
-    `landing_zones`, and the **STACKIT Project** building block. It creates a tenant's project in the
-    accelerator's corporate or public folder, as the entry's `corporate` flag says.
+    `landing_zones`, plus a sandbox landing zone when the export has a sandboxes folder, and the
+    **STACKIT Project** building block. It creates a tenant's project in the accelerator's corporate,
+    public or sandboxes folder. For each landing zone it registers a **STACKIT Environment**
+    definition that creates a project, its tenant and its STACKIT project in one order. The export's
+    `landing_zones` and `sandboxes` only decide which landing zones exist. Their example projects are
+    not created.
 
     ## 🎯 When to use it
 
@@ -155,10 +163,11 @@ resource "meshstack_building_block_definition" "this" {
     building block. The run creates the folders, the management project and everything else the
     export describes.
 
-    **Example 2: Offer projects in the accelerator's folders**
-    After the run, application teams add **STACKIT Project** from the marketplace to a tenant on
-    one of the new landing zones, for example `<platform identifier>-corp-exmpl` for the export's
-    entry `corp-exmpl`. The project is created in that landing zone's folder.
+    **Example 2: Offer environments in the accelerator's folders**
+    After the run, application teams order **STACKIT Environment corp-exmpl** for the export's
+    entry `corp-exmpl` and enter a project name. They get a project with the tags of **Tags**, a
+    tenant on landing zone `<platform identifier>-corp-exmpl` and a STACKIT project in that landing
+    zone's folder.
 
     ## 🔑 Authentication
 
@@ -178,7 +187,7 @@ resource "meshstack_building_block_definition" "this" {
     | Design the landing zone in the Configurator and paste the export | ✅ | ❌ |
     | Provide the organization owner service account key | ✅ | ❌ |
     | Deploy the accelerator foundation and the STACKIT platform | ✅ | ❌ |
-    | Add STACKIT Project from the marketplace to their tenants | ❌ | ✅ |
+    | Order STACKIT Environments | ❌ | ✅ |
     | Manage workloads inside the provisioned STACKIT projects | ❌ | ✅ |
     EOT
     ))
@@ -265,7 +274,7 @@ resource "meshstack_building_block_definition" "this" {
 
       tags = {
         display_name           = "Tags"
-        description            = "Tags forwarded to the nested integration. Build them in the form: add {key, values} entries for landing zones and building blocks."
+        description            = "Tags of the landing zones, the definitions and the projects of the environment definitions, as {key, values} entries. Corporate project tags override the project tags on corporate landing zones."
         type                   = "JSON"
         assignment_type        = "USER_INPUT"
         default_value          = var.tags == null ? null : jsonencode(jsonencode(var.tags))
@@ -286,7 +295,7 @@ resource "meshstack_building_block_definition" "this" {
 
       workspace = {
         display_name    = "Workspace Identifier"
-        description     = "Workspace that will own the created platform, landing zones and STACKIT Project definition."
+        description     = "Workspace that will own the created platform, landing zones, STACKIT Project definition and environment definitions."
         type            = "STRING"
         assignment_type = "WORKSPACE_IDENTIFIER"
         display_order   = 900

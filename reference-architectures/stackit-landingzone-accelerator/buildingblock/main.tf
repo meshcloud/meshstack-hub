@@ -11,18 +11,37 @@ locals {
 
   # The meshPanel Tags form sends each tag map as a list of {key, values} entries.
   tags = {
-    landingzone    = { for e in var.tags.landingzone : e.key => e.values }
-    building_block = { for e in var.tags.building_block : e.key => e.values }
+    landingzone       = { for e in var.tags.landingzone : e.key => e.values }
+    building_block    = { for e in var.tags.building_block : e.key => e.values }
+    project           = { for e in var.tags.project : e.key => e.values }
+    project_corporate = { for e in var.tags.project_corporate : e.key => e.values }
   }
 
   # meshStack landing zone identifiers are lowercase alphanumerics joined by single dashes.
-  landing_zones = {
+  export_landing_zones = {
     for key, lz in lookup(local.accelerator_inputs, "landing_zones", {}) : trim(replace(lower(key), "/[^a-z0-9]+/", "-"), "-") => {
-      display_name        = "${lz.project_name} (${lookup(lz, "corporate", true) ? "corporate" : "public"})"
-      description         = lookup(lz, "corporate", true) ? "STACKIT projects in the corporate landing zone folder of the STACKIT Landing Zone Accelerator. They are not attached to its network area." : "STACKIT projects in the public landing zone folder of the STACKIT Landing Zone Accelerator."
-      parent_container_id = module.accelerator.governance_folder_ids[lookup(lz, "corporate", true) ? "landing_zones_corporate" : "landing_zones_public"]
+      corporate = lookup(lz, "corporate", true)
     }
   }
+
+  landing_zones = merge(
+    {
+      for key, lz in local.export_landing_zones : key => {
+        display_name        = "${key} (${lz.corporate ? "corporate" : "public"})"
+        description         = lz.corporate ? "STACKIT projects in the corporate landing zone folder of the STACKIT Landing Zone Accelerator. They are not attached to its network area." : "STACKIT projects in the public landing zone folder of the STACKIT Landing Zone Accelerator."
+        parent_container_id = module.accelerator.governance_folder_ids[lz.corporate ? "landing_zones_corporate" : "landing_zones_public"]
+        project_tags        = merge(local.tags.project, lz.corporate ? local.tags.project_corporate : {})
+      }
+    },
+    contains(keys(local.accelerator_inputs.rm_folders), "sandboxes") ? {
+      sandbox = {
+        display_name        = "Sandbox"
+        description         = "STACKIT projects in the sandboxes folder of the STACKIT Landing Zone Accelerator."
+        parent_container_id = module.accelerator.governance_folder_ids["sandboxes"]
+        project_tags        = local.tags.project
+      }
+    } : {}
+  )
 }
 
 # Flipping the flag on an existing platform would rename the platform and every landing zone.
@@ -80,11 +99,12 @@ module "accelerator" {
   federated_identity_providers    = lookup(local.accelerator_inputs, "federated_identity_providers", [])
   labels                          = lookup(local.accelerator_inputs, "labels", {})
   landing_zone_namespace_services = lookup(local.accelerator_inputs, "landing_zone_namespace_services", {})
-  landing_zones                   = lookup(local.accelerator_inputs, "landing_zones", {})
-  organization_auditors           = lookup(local.accelerator_inputs, "organization_auditors", [])
-  organization_owners             = lookup(local.accelerator_inputs, "organization_owners", [])
-  platform_kubernetes             = lookup(local.accelerator_inputs, "platform_kubernetes", {})
-  sandboxes                       = lookup(local.accelerator_inputs, "sandboxes", [])
+  # The export's landing zones and sandboxes describe example projects, which this block leaves out.
+  landing_zones         = {}
+  organization_auditors = lookup(local.accelerator_inputs, "organization_auditors", [])
+  organization_owners   = lookup(local.accelerator_inputs, "organization_owners", [])
+  platform_kubernetes   = lookup(local.accelerator_inputs, "platform_kubernetes", {})
+  sandboxes             = []
 }
 
 module "stackit_integration" {
@@ -94,7 +114,7 @@ module "stackit_integration" {
   stackit_project_owner_email = local.accelerator_inputs.owner_email
   stackit_project_id          = module.accelerator.management_project_id
   stackit_parent_container_id = local.accelerator_inputs.organization_id
-  stackit_landing_zones       = local.landing_zones
+  stackit_landing_zones       = { for key, lz in local.landing_zones : key => { display_name = lz.display_name, description = lz.description, parent_container_id = lz.parent_container_id } }
 
   platform_display_name = local.display_name
   bbd_display_name      = local.display_name

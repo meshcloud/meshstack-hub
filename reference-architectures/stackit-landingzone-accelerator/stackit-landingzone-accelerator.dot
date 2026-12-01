@@ -25,12 +25,17 @@ digraph stackit_landingzone_accelerator {
 
     REFARCH [label="📦 STACKIT Landing Zone Accelerator\nConfigurator tfvars"]
     PLAT    [label="🛰️ STACKIT Platform"]
-    LZ      [label="🛬 Landing Zone ×N\none per entry of landing_zones"]
-    PRJBBD  [label="📦 STACKIT Project\nmarketplace · one per tenant"]
+    LZ      [label="🛬 Landing Zone ×N\none per landing_zones entry, + sandbox"]
+    ENVBBD  [label="📦 STACKIT Environment ×N\none per landing zone · purges itself"]
+    TENANT  [label="🗂️ Project + Tenant"]
+    PRJBBD  [label="📦 STACKIT Project\none per tenant"]
 
     REFARCH -> PLAT [xlabel="registers"]
     PLAT    -> LZ
-    LZ      -> PRJBBD [xlabel="offers"]
+    REFARCH -> ENVBBD [xlabel="registers"]
+    ENVBBD  -> TENANT [xlabel="creates"]
+    TENANT  -> LZ [xlabel="on" constraint=false]
+    TENANT  -> PRJBBD [xlabel="orders"]
   }
 
   subgraph cluster_stackit {
@@ -46,15 +51,18 @@ digraph stackit_landingzone_accelerator {
     MGMT    [label="🔑 Management Project\nproject-creation service account"]
     PUBF    [label="📁 Public Folder\ncorporate = false"]
     CORPF   [label="📁 Corporate Folder\ncorporate = true or unset"]
+    SANDF   [label="📁 Sandboxes Folder"]
     PRJ     [label="🗂️ STACKIT Project ×N" fillcolor="#e5f2ea" color="#85bfa0"]
 
-    { rank=same; MGMT -> PUBF -> CORPF [style=invis] }
+    { rank=same; MGMT -> PUBF -> CORPF -> SANDF [style=invis] }
 
     ROOT  -> MGMT [xlabel="holds"]
     ROOT  -> PUBF
     ROOT  -> CORPF
+    ROOT  -> SANDF
     PUBF  -> PRJ [xlabel="holds"]
     CORPF -> PRJ
+    SANDF -> PRJ
   }
 
   REFARCH -> ROOT [xlabel="applies accelerator" style=dotted constraint=false]

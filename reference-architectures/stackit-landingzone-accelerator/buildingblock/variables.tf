@@ -27,9 +27,9 @@ variable "landing_zone_tfvars" {
 
   validation {
     condition = !can(provider::terraform::decode_tfvars(var.landing_zone_tfvars)) || alltrue([
-      for id, keys in { for key in keys(lookup(provider::terraform::decode_tfvars(var.landing_zone_tfvars), "landing_zones", {})) : trim(replace(lower(key), "/[^a-z0-9]+/", "-"), "-") => key... } : id != "" && length(keys) == 1
+      for id, keys in { for key in keys(lookup(provider::terraform::decode_tfvars(var.landing_zone_tfvars), "landing_zones", {})) : trim(replace(lower(key), "/[^a-z0-9]+/", "-"), "-") => key... } : id != "" && id != "sandbox" && length(keys) == 1
     ])
-    error_message = "Every key of landing_zones must keep a letter or digit and stay distinct once lowercased with each run of other characters turned into a dash, because it becomes a meshStack landing zone identifier."
+    error_message = "Every key of landing_zones must keep a letter or digit and stay distinct once lowercased with each run of other characters turned into a dash, because it becomes a meshStack landing zone identifier. `sandbox` is taken by the sandboxes folder."
   }
 
   validation {
@@ -53,14 +53,17 @@ variable "accelerator_ref" {
 
 variable "tags" {
   type = object({
-    landingzone    = list(object({ key = string, values = list(string) }))
-    building_block = list(object({ key = string, values = list(string) }))
+    landingzone       = list(object({ key = string, values = list(string) }))
+    building_block    = list(object({ key = string, values = list(string) }))
+    project           = optional(list(object({ key = string, values = list(string) })), [])
+    project_corporate = optional(list(object({ key = string, values = list(string) })), [])
   })
   nullable    = false
   description = <<-EOT
-  Tags forwarded to the nested STACKIT integration, each map built in the meshPanel form as a list of {key, values} entries.
+  Tags, each map built in the meshPanel form as a list of {key, values} entries.
   `landingzone` tags are applied to the created landing zones.
-  `building_block` tags are applied to the STACKIT Project definition.
+  `building_block` tags are applied to the STACKIT Project and environment definitions.
+  `project` tags are applied to every project an environment definition creates, and `project_corporate` overrides them on corporate landing zones.
   EOT
 }
 
@@ -76,7 +79,7 @@ variable "runner_ref" {
 variable "workspace" {
   type        = string
   nullable    = false
-  description = "Identifier of the meshStack workspace that owns the created platform, landing zones and STACKIT Project definition."
+  description = "Identifier of the meshStack workspace that owns the created platform, landing zones, STACKIT Project definition and environment definitions."
 }
 
 variable "hub" {

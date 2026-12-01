@@ -2,13 +2,14 @@
 name: STACKIT Landing Zone Accelerator
 description: >
   Deploys the STACKIT Landing Zone Accelerator from a STACKIT Landing Zone Configurator export in
-  one meshStack run, and turns each of its landing zones into a meshStack landing zone whose STACKIT
-  Project building block application teams add from the marketplace.
+  one meshStack run, and turns each of its landing zones into a meshStack landing zone with an
+  environment definition that gives an application team a project, a tenant and a STACKIT project
+  in one order.
 cloudProviders:
   - stackit
 buildingBlocks:
   - path: stackit/project
-    role: Creates a tenant's STACKIT project in the accelerator folder of its landing zone, with its members' roles.
+    role: Creates a tenant's STACKIT project in the accelerator folder of its landing zone, with its members' roles. Each environment definition orders it.
 ---
 
 # STACKIT Landing Zone Accelerator
@@ -21,8 +22,10 @@ projects. The STACKIT Landing Zone Configurator designs it and exports a tfvars 
 accelerator's `src/` root.
 
 This reference architecture takes that export as a building block input and applies the
-accelerator with exactly these values, except that every folder of the accelerator goes into one
-root folder the block creates. The root folder sits where the export's `rm_folder_parent_id` points,
+accelerator with its values, except for two changes: every folder of the accelerator goes into one
+root folder the block creates, and the export's `landing_zones` and `sandboxes` create no projects.
+The Configurator fills them with example projects and their owners; here they only decide which
+meshStack landing zones exist. The root folder sits where the export's `rm_folder_parent_id` points,
 or at the organization root without it, so the export's folder names only need to be unique inside
 it. On top of the foundation it registers a STACKIT platform in
 meshStack with one landing zone per entry of the export's `landing_zones`:
@@ -32,11 +35,17 @@ meshStack with one landing zone per entry of the export's `landing_zones`:
   of platform `web` becomes `web-corp-exmpl`.
 - Tenant projects go into the accelerator's corporate folder when the entry's `corporate` is true or
   unset, which is the accelerator's default, and into its public folder when it is false.
-- Its display name is the entry's `project_name` with `(corporate)` or `(public)` appended.
+- Its display name is the key with `(corporate)` or `(public)` appended.
 
-An export without landing zones gives a platform without landing zones. Application teams add
-**STACKIT Project** from the marketplace to a tenant on one of them, and get a project in that
-landing zone's folder.
+When the export's `rm_folders` has a `sandboxes` folder, the platform also gets the landing zone
+`<platform identifier>-sandbox`, whose tenant projects go into that folder.
+
+For each landing zone the block registers a **STACKIT Environment** definition. An application team
+orders it, enters a project name and gets an environment as meshPanel creates one: a meshStack
+project with the tags of the **Tags** input, the orderer as Project Admin, a tenant on that landing
+zone, and the **STACKIT Project** building block on the tenant, which creates the STACKIT project in
+the landing zone's folder. The run then purges its own building block and leaves all of this in
+place.
 
 ![STACKIT Landing Zone Accelerator](stackit-landingzone-accelerator.svg)
 
@@ -50,6 +59,7 @@ and cannot change after the order.
 | Platform identifier | random suffix appended | taken exactly as given |
 | Root folder | `playground-<platform identifier>` | `<platform identifier>` |
 | Name of the STACKIT Project definition | ` (<platform identifier>)` appended | the module's name |
+| Names of the environment definitions | ` (<platform identifier>)` appended | `STACKIT Environment <key>` |
 
 A platform identifier is unique across the meshStack instance, so the suffix keeps a playground
 from occupying the real name, and the block can be ordered more than once. The export is applied
@@ -69,8 +79,15 @@ definition only to test that path, and delete it afterwards.
    accelerator's management project, grants it `resource-manager.admin` and `iam.member-admin` on
    the organization, and registers the platform, its landing zones and the STACKIT Project
    definition.
+4. The run registers one environment definition per landing zone, owned by the same workspace.
 
-All of this happens in one apply. The run authenticates as the service account whose key is pasted
+All of this happens in one apply.
+
+An environment run uses the ephemeral API key of its definition. It creates the project, binds the
+orderer, creates the tenant and orders STACKIT Project on it. Then it deletes its own building
+block, whose `BUILDING_BLOCK_UUID` input it reads. The definition's deletion mode is `PURGE`, so
+meshStack removes the block at once, during the run, and nothing is destroyed. A run that fails
+before keeps its block, and a re-run continues from its state. The run authenticates as the service account whose key is pasted
 into **STACKIT Service Account Key**, which meshStack puts into the environment as
 `STACKIT_SERVICE_ACCOUNT_KEY`.
 
@@ -81,8 +98,11 @@ access to it like a secret.
 
 - Projects on a corporate landing zone are created in the corporate folder, but they are not
   attached to the accelerator's network area.
-- A meshStack landing zone takes only the folder from its entry. The entry's own project, network,
-  roles and services are created once by the accelerator and do not apply to tenant projects.
+- A meshStack landing zone takes only the key and the `corporate` flag from its entry. The entry's
+  project, network, roles and services are not created, and do not apply to tenant projects.
+- All definitions stay drafts, so environments can only be ordered from the owning workspace.
+- The purged environment block leaves its last run in progress in meshStack, because the run can no
+  longer report to a deleted block.
 - The export may not set firewall credentials, `vpn_pre_shared_keys` or `bucket_naming`. A firewall
   needs a second apply after its bootstrap, which this building block does not run.
 - Deleting the building block destroys the whole foundation. Delete the tenant projects first.
@@ -101,11 +121,12 @@ access to it like a secret.
 2. Order it in that workspace. Paste the export into **Landing Zone tfvars**, set **Accelerator
    Version** to a release whose variables fit the export, or to the commit in its `Accelerator
    source` line, paste the service account key and choose a platform identifier. Set the tags
-   your meshStack requires on landing zones and building block definitions in **Tags**, as
-   `landingzone = [{ key = "...", values = ["..."] }]` and `building_block = [...]`. The variable
-   `tags` of `meshstack_integration.tf` pre-fills this input with the same shape.
-3. Once the run succeeds, application teams add **STACKIT Project** to their tenants on the new
-   landing zones.
+   your meshStack requires on landing zones, building block definitions and projects in **Tags**,
+   as `landingzone = [{ key = "...", values = ["..."] }]`, `building_block`, `project` and
+   `project_corporate`, whose entries override `project` on corporate landing zones. The project
+   tags must fit the landing zone tags. The variable `tags` of `meshstack_integration.tf` pre-fills
+   this input with the same shape.
+3. Once the run succeeds, application teams order a **STACKIT Environment** definition.
 
 ## Shared Responsibility
 
@@ -114,5 +135,6 @@ access to it like a secret.
 | Design the landing zone in the Configurator and paste the export | ✅ | ❌ |
 | Provide the organization owner service account key | ✅ | ❌ |
 | Deploy the accelerator foundation and the STACKIT platform | ✅ | ❌ |
-| Add STACKIT Project from the marketplace to their tenants | ❌ | ✅ |
+| Set the project tags of the environment definitions | ✅ | ❌ |
+| Order STACKIT Environments | ❌ | ✅ |
 | Manage workloads inside the provisioned STACKIT projects | ❌ | ✅ |

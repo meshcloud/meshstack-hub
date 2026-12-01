@@ -24,31 +24,15 @@ The run created the hub and spoke networking of the export.
 # Landing Zones
 
 %{ if length(landing_zones) == 0 ~}
-The export has no landing zones, so the platform has none either.
+The export has no landing zones and no sandboxes folder, so the platform has no landing zones.
 %{ else ~}
-| Landing Zone | Identifier | Folder |
-|--------------|------------|--------|
+Order a landing zone's environment definition and enter a project name. The run creates the
+project, its tenant and its STACKIT project in the landing zone's folder, and then removes itself.
+
+| Landing Zone | Folder | Environment Definition |
+|--------------|--------|------------------------|
 %{ for name, lz in landing_zones ~}
-| ${lz.display_name} | `${name}` | `${lz.folder}` |
-%{ endfor ~}
-%{ endif ~}
-
-# Order a STACKIT Project
-
-Create an environment (a project with one tenant) and pick:
-
-1. *Platform:* ${display_name}
-2. *Landing zone:* one from the table above. The project is created in its folder.
-3. *Building block:* ${display_name}. It asks for no inputs.
-
-%{ if length(landing_zone_tags) > 0 ~}
-The landing zones carry the tags below. meshStack offers a landing zone only when the project's
-tags fit its tag policies, so choose project tag values from this list:
-
-| Landing Zone Tag | Values |
-|------------------|--------|
-%{ for tag in landing_zone_tags ~}
-| `${tag.key}` | ${join(", ", [for v in tag.values : "`${v}`"])} |
+| ${lz.display_name}<br>`${name}` | `${lz.folder}` | ${lz.environment} |
 %{ endfor ~}
 %{ endif ~}
 
