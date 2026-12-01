@@ -7,11 +7,11 @@ variable "accelerator_ref" {
 
 variable "tags" {
   type = object({
-    landingzone       = list(object({ key = string, values = list(string) }))
-    building_block    = list(object({ key = string, values = list(string) }))
-    project           = optional(list(object({ key = string, values = list(string) })), [])
-    project_corporate = optional(list(object({ key = string, values = list(string) })), [])
-    project_owner_key = optional(string)
+    landingzone           = list(object({ key = string, values = list(string) }))
+    building_block        = list(object({ key = string, values = list(string) }))
+    project               = optional(list(object({ key = string, values = list(string) })), [])
+    project_corporate     = optional(list(object({ key = string, values = list(string) })), [])
+    project_owner_tag_key = optional(string)
   })
   default     = null
   description = "Tags the order form suggests, as lists of {key, values} entries. Each order can change them. Null leaves the Tags input empty."
@@ -112,11 +112,11 @@ locals {
     type      = "object"
     required  = ["landingzone", "building_block"]
     properties = {
-      landingzone       = merge(local.tag_list_schema, { title = "Landing Zone Tags" })
-      building_block    = merge(local.tag_list_schema, { title = "Building Block Tags" })
-      project           = merge(local.tag_list_schema, { title = "Project Tags" })
-      project_corporate = merge(local.tag_list_schema, { title = "Project Tags on Corporate Landing Zones" })
-      project_owner_key = { type = "string", title = "Project Tag Key for the Orderer" }
+      landingzone           = merge(local.tag_list_schema, { title = "Landing Zone Tags" })
+      building_block        = merge(local.tag_list_schema, { title = "Building Block Tags" })
+      project               = merge(local.tag_list_schema, { title = "Project Tags" })
+      project_corporate     = merge(local.tag_list_schema, { title = "Project Tags on Corporate Landing Zones" })
+      project_owner_tag_key = { type = "string", title = "Project Owner Tag Key", description = "Project tag that gets the display name of whoever orders an environment. Leave out to set none." }
     }
   }
 }

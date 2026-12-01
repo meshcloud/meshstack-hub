@@ -26,7 +26,7 @@ account lives in the accelerator's management project.
 [`environments.tf`](environments.tf) registers one definition per landing zone, implemented by
 [`../environment`](../environment): a project with the tags of `tags.project` (and
 `tags.project_corporate` on corporate landing zones, and the orderer's display name in the tag
-`tags.project_owner_key`), a tenant, the STACKIT Project building block,
+`tags.project_owner_tag_key`), a tenant, the STACKIT Project building block,
 and a purge of its own building block at the end.
 
 Every STACKIT provider of the run, the accelerator's own included, authenticates with the

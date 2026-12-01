@@ -143,7 +143,7 @@ resource "meshstack_building_block_definition" "environment" {
         description     = "Project tag that gets the display name of whoever orders the environment. Empty sets no such tag."
         type            = "STRING"
         assignment_type = "STATIC"
-        argument        = jsonencode(coalesce(var.tags.project_owner_key, ""))
+        argument        = jsonencode(coalesce(var.tags.project_owner_tag_key, ""))
       }
     }
   }
