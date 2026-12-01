@@ -82,8 +82,7 @@ resource "terraform_data" "workflow_dispatch" {
   ]
 
   provisioner "local-exec" {
-    command     = "${path.module}/dispatch_github_workflow.py"
-    interpreter = ["python3"]
+    command = "nix shell ./nix#python --command python3 ./dispatch_github_workflow.py"
     environment = {
       GITHUB_REPO       = var.github_repo
       WORKFLOW_FILENAME = var.workflow_filename
