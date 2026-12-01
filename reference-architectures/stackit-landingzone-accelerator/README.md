@@ -121,8 +121,9 @@ access to it like a secret.
    source` line, paste the service account key and choose a platform identifier. Set the tags
    your meshStack requires on landing zones, building block definitions and projects in **Tags**,
    as `landingzone = [{ key = "...", values = ["..."] }]`, `building_block`, `project` and
-   `project_corporate`, whose entries override `project` on corporate landing zones. The project
-   tags must fit the landing zone tags. The variable `tags` of `meshstack_integration.tf` pre-fills
+   `project_corporate`, whose entries override `project` on corporate landing zones.
+   `project_owner_key` names a project tag, such as `projectOwner`, that gets the display name of
+   whoever orders an environment. The project tags must fit the landing zone tags. The variable `tags` of `meshstack_integration.tf` pre-fills
    this input with the same shape.
 3. Once the run succeeds, application teams order a **STACKIT Environment** definition.
 

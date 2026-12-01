@@ -65,3 +65,10 @@ variable "project_tags" {
   nullable    = false
   description = "Tags of the meshStack project."
 }
+
+variable "project_owner_tag_key" {
+  type        = string
+  nullable    = false
+  default     = ""
+  description = "Project tag that gets the display name of the creator. Empty sets no such tag."
+}

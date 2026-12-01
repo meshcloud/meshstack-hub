@@ -57,6 +57,7 @@ variable "tags" {
     building_block    = list(object({ key = string, values = list(string) }))
     project           = optional(list(object({ key = string, values = list(string) })), [])
     project_corporate = optional(list(object({ key = string, values = list(string) })), [])
+    project_owner_key = optional(string)
   })
   nullable    = false
   description = <<-EOT
@@ -64,6 +65,7 @@ variable "tags" {
   `landingzone` tags are applied to the created landing zones.
   `building_block` tags are applied to the STACKIT Project and environment definitions.
   `project` tags are applied to every project an environment definition creates, and `project_corporate` overrides them on corporate landing zones.
+  `project_owner_key` names the project tag whose value is the display name of whoever orders the environment.
   EOT
 }
 

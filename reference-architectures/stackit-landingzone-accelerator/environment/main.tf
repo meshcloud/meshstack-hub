@@ -6,7 +6,7 @@ resource "meshstack_project" "this" {
 
   spec = {
     display_name = var.name
-    tags         = var.project_tags
+    tags         = merge(var.project_tags, var.project_owner_tag_key == "" ? {} : { (var.project_owner_tag_key) = [var.creator.displayName] })
   }
 }
 
