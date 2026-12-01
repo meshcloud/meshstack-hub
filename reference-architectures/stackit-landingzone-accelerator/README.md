@@ -86,7 +86,7 @@ All of this happens in one apply.
 An environment run uses the ephemeral API key of its definition. It creates the project, binds the
 orderer, creates the tenant and orders STACKIT Project on it. Then it deletes its own building
 block, whose `BUILDING_BLOCK_UUID` input it reads. The definition's deletion mode is `PURGE`, so
-meshStack removes the block at once, during the run, and nothing is destroyed. A run that fails
+meshStack removes the block at once and destroys nothing. The run still finishes and keeps its log. A run that fails
 before keeps its block, and a re-run continues from its state. The run authenticates as the service account whose key is pasted
 into **STACKIT Service Account Key**, which meshStack puts into the environment as
 `STACKIT_SERVICE_ACCOUNT_KEY`.
@@ -101,8 +101,6 @@ access to it like a secret.
 - A meshStack landing zone takes only the key and the `corporate` flag from its entry. The entry's
   project, network, roles and services are not created, and do not apply to tenant projects.
 - All definitions stay drafts, so environments can only be ordered from the owning workspace.
-- The purged environment block leaves its last run in progress in meshStack, because the run can no
-  longer report to a deleted block.
 - The export may not set firewall credentials, `vpn_pre_shared_keys` or `bucket_naming`. A firewall
   needs a second apply after its bootstrap, which this building block does not run.
 - Deleting the building block destroys the whole foundation. Delete the tenant projects first.
