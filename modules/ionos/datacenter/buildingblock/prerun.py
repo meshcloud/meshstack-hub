@@ -118,18 +118,18 @@ def main() -> None:
 
     failures = []
     for user in missing:
-        # Deleting a user renames it to "<email>.invalid…" but keeps the email reserved.
-        if any(email.startswith(f"{user['email'].lower()}.invalid") for email in existing):
-            failures.append(
-                f"{user['email']} was deleted in IONOS Cloud earlier, and its email stays reserved until IONOS support"
-                " purges the deleted user"
-            )
-            continue
         try:
             create_user(user, force_sec_auth=force_sec_auth)
             info(f"created {user['email']}")
         except ApiError as error:
-            failures.append(f"{user['email']}: {error}")
+            # Usernames are unique across all contracts, and this contract can't see the user that holds it.
+            if "VDC-0-7" in str(error):
+                failures.append(
+                    f"{user['email']} already has an IONOS Cloud user outside this contract, or had one deleted here,"
+                    " so this contract can't create one. IONOS support has to move or purge that user"
+                )
+            else:
+                failures.append(f"{user['email']}: {error}")
 
     if failures:
         fail("; ".join(failures))

@@ -42,3 +42,10 @@ until IONOS support purges it.
 The building blocks therefore create only missing users and never delete one. A user who loses
 access is removed from the groups that grant it, and is found and reused when they get access
 again.
+
+### One user per person across all contracts
+
+A username (the email) is unique across all IONOS Cloud contracts, even those of one reseller, and
+a user belongs to exactly one contract. A member who already has a user in another contract can't
+get one in the platform's contract, and the building block fails for them until IONOS support moves
+or purges that user. Run the platform in the contract where your users already are.
