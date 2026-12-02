@@ -3,7 +3,8 @@
 # backplanes and building blocks are covered.
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+toplevel=$(git rev-parse --show-toplevel)
+cd "${toplevel}"
 config="${PWD}/.terraform-docs.yml"
 
 # terraform-docs cannot parse a variable inside a module `source`:

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # An `output` block cannot fan out over a map, so one `app_link_<stage>` output is generated per stage.
+set -euo pipefail
 
 run_json=$(cat)
 
@@ -23,4 +24,4 @@ for stage in ${stages}; do
     "${stage}" "${stage}" "${stage}" >>"${target}"
 done
 
-echo "Wrote ${target} for stages: $(echo "${stages}" | tr '\n' ' ')"
+echo "Wrote ${target} for stages: ${stages//$'\n'/ }"

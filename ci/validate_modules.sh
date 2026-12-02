@@ -60,8 +60,9 @@ check_png_naming() {
 # image tool just to validate, so a runner without ImageMagick still gates.
 png_dimensions() {
 	local png_path="$1"
-	local b
-	read -r -a b <<< "$(od -An -tu1 -j16 -N8 "${png_path}")"
+	local bytes b
+	bytes=$(od -An -tu1 -j16 -N8 "${png_path}") || return 1
+	read -r -a b <<< "${bytes}"
 	if [[ ${#b[@]} -lt 8 ]]; then
 		return 1
 	fi
@@ -100,7 +101,11 @@ check_png_dimensions() {
 		return 1
 	fi
 
-	read -r width height <<< "$(png_dimensions "${png_path}")"
+	if ! dims=$(png_dimensions "${png_path}"); then
+		errors+=("Could not read PNG dimensions from ${png_path} after resizing")
+		return 1
+	fi
+	read -r width height <<< "${dims}"
 	echo "Fixed: ${png_path} (resized to ${width}x${height})"
 	return 0
 }
@@ -179,11 +184,12 @@ if [[ ! -d "${modules_path}" ]]; then
 	exit 1
 fi
 
-buildingblock_dirs=("${modules_path}"/*/*/buildingblock)
+# globstar skips hidden directories such as .terraform.
+shopt -s globstar nullglob
 
-while IFS= read -r -d '' readme_file; do
+for readme_file in "${modules_path}"/*/*/buildingblock/**/README.md; do
 	check_readme_format "${readme_file}"
-done < <(find "${buildingblock_dirs[@]}" -name 'README.md' -not -path '*/.terraform/*' -print0)
+done
 
 # pngquant is required for the minimization check. Failing loudly here matters:
 # the check used to swallow a missing binary and silently pass every PNG.
@@ -191,17 +197,17 @@ if ! command -v pngquant > /dev/null 2>&1; then
 	errors+=("pngquant is not installed, so PNG minimization cannot be validated")
 fi
 
-while IFS= read -r -d '' png_file; do
+for png_file in "${modules_path}"/*/*/buildingblock/**/*.png; do
 	check_png_naming "${png_file}"
 	# Dimensions first: resizing in fix mode changes the encoding, so the
 	# minimization check below must run against the already-resized file.
 	check_png_dimensions "${png_file}"
 	check_png_minimization "${png_file}"
-done < <(find "${buildingblock_dirs[@]}" -name '*.png' -not -path '*/.terraform/*' -print0)
+done
 
-while IFS= read -r -d '' buildingblock_dir; do
+for buildingblock_dir in "${modules_path}"/*/*/buildingblock; do
 	check_terraform_files "${buildingblock_dir}"
-done < <(find "${buildingblock_dirs[@]}" -type d -name 'buildingblock' -not -path '*/.terraform/*' -print0)
+done
 
 echo "Number of errors: ${#errors[@]}"
 if [[ ${#errors[@]} -gt 0 ]]; then

@@ -64,12 +64,14 @@ if [[ -z "${dirs}" ]]; then
 	echo "No Terraform root to validate"
 	exit 0
 fi
-echo "Validating $(wc -l <<< "${dirs}") Terraform roots"
+printf '%s\n' "${dirs}" > "${workdir}/dirs"
+root_count=$(wc -l < "${workdir}/dirs")
+echo "Validating ${root_count} Terraform roots"
 
 # shellcheck disable=SC2329 # invoked through xargs below
 validate_dir() {
 	local dir="$1" log
-	log="${workdir}/$(tr '/' '_' <<< "$1").log"
+	log="${workdir}/${dir//\//_}.log"
 	# The provider registry occasionally resets a connection under this many
 	# parallel inits. One retry costs a second and removes the flake.
 	(cd "${dir}" && { tofu init -backend=false -input=false -no-color ||
@@ -85,17 +87,19 @@ xargs -P "${jobs}" -I{} bash -c 'validate_dir "$@"' _ {} <<< "${dirs}"
 touch "${workdir}/failed"
 sort -o "${workdir}/failed" "${workdir}/failed"
 sed 's/#.*//; s/[[:space:]]*$//' "${known_failures}" | grep -v '^$' | sort |
-	comm -12 - <(sort <<< "${dirs}") > "${workdir}/known"
+	comm -12 - "${workdir}/dirs" > "${workdir}/known"
+comm -23 "${workdir}/failed" "${workdir}/known" > "${workdir}/unexpected"
+comm -13 "${workdir}/failed" "${workdir}/known" > "${workdir}/fixed"
 
 status=0
 while read -r dir; do
 	echo "::error::${dir} does not load"
-	cat "${workdir}/$(tr '/' '_' <<< "${dir}").log"
+	cat "${workdir}/${dir//\//_}.log"
 	status=1
-done < <(comm -23 "${workdir}/failed" "${workdir}/known")
+done < "${workdir}/unexpected"
 
 while read -r dir; do
 	echo "::notice::${dir} loads now - drop it from ${known_failures}"
-done < <(comm -13 "${workdir}/failed" "${workdir}/known")
+done < "${workdir}/fixed"
 
 exit "${status}"

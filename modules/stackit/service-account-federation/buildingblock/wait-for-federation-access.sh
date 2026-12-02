@@ -10,24 +10,20 @@ api_host="${STACKIT_SERVICE_ACCOUNT_API_HOST:-https://service-account.api.stacki
 deadline_seconds="${FEDERATION_ACCESS_TIMEOUT_SECONDS:-300}"
 interval_seconds="${FEDERATION_ACCESS_INTERVAL_SECONDS:-5}"
 
-for required in STACKIT_SERVICE_ACCOUNT_EMAIL PROJECT_ID TARGET_SERVICE_ACCOUNT_EMAIL; do
-  if [[ -z "${!required:-}" ]]; then
-    echo "${required} is not set" >&2
-    exit 1
-  fi
-done
+: "${STACKIT_SERVICE_ACCOUNT_EMAIL:?is not set}" "${PROJECT_ID:?is not set}" "${TARGET_SERVICE_ACCOUNT_EMAIL:?is not set}"
 
 if [[ ! -r "${federated_token_file}" ]]; then
   echo "federated token file ${federated_token_file} is not readable" >&2
   exit 1
 fi
 
+federated_token="$(<"${federated_token_file}")"
 response="$(curl --silent --show-error --fail-with-body \
   --request POST "${token_endpoint}" \
   --header 'Content-Type: application/x-www-form-urlencoded' \
   --data-urlencode 'grant_type=client_credentials' \
   --data-urlencode 'client_assertion_type=urn:schwarz:params:oauth:client-assertion-type:workload-jwt' \
-  --data-urlencode "client_assertion=$(cat "${federated_token_file}")" \
+  --data-urlencode "client_assertion=${federated_token}" \
   --data-urlencode "client_id=${STACKIT_SERVICE_ACCOUNT_EMAIL}")"
 
 # One token for all probes proves an already-issued token sees the new role.

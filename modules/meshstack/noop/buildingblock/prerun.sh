@@ -18,7 +18,7 @@ echo "Building Block UUID: ${buildingblock_uuid}"
 echo ""
 
 echo "--- Working Directory ---"
-echo "Working directory: $(pwd)"
+echo "Working directory: ${PWD}"
 ls -lah
 echo ""
 
@@ -39,7 +39,7 @@ echo "Stderr log message from pre-run script" >&2
 echo ""
 
 echo "--- Capturing User Messages ---"
-echo "User message from pre-run script" >> "${MESHSTACK_USER_MESSAGE}"
+echo "User message from pre-run script" >> "${MESHSTACK_USER_MESSAGE:?}"
 
 echo "=== Pre-run script completed successfully ==="
 echo "'tofu apply' will now execute."

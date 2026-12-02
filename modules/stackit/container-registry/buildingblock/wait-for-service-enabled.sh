@@ -8,12 +8,7 @@ api_host="${STACKIT_SERVICE_ENABLEMENT_API_HOST:-https://service-enablement.api.
 deadline_seconds="${SERVICE_ENABLEMENT_TIMEOUT_SECONDS:-600}"
 interval_seconds="${SERVICE_ENABLEMENT_INTERVAL_SECONDS:-10}"
 
-for required in ACCESS_TOKEN PROJECT_ID REGION SERVICE_ID; do
-  if [[ -z "${!required:-}" ]]; then
-    echo "${required} is not set" >&2
-    exit 1
-  fi
-done
+: "${ACCESS_TOKEN:?is not set}" "${PROJECT_ID:?is not set}" "${REGION:?is not set}" "${SERVICE_ID:?is not set}"
 
 probe_url="${api_host}/v2/projects/${PROJECT_ID}/regions/${REGION}/services/${SERVICE_ID}"
 

@@ -25,6 +25,7 @@ git ls-files -z --cached --others --exclude-standard -- .tflint.hcl "${roots[@]}
 	tar --null -T - -cf - | tar -xf - -C "${workdir}"
 
 source_line='^[[:space:]]*source[[:space:]]*='
+grep -rlE --include='*.tf' "${source_line}.*\\$\\{" "${workdir}" > "${workdir}/.tflint-source-files" || (( $? == 1 ))
 while IFS= read -r file; do
 	dir=$(dirname "${file}")
 	grep -E "${source_line}" "${file}" | grep -oE '\$\{[^}]*\}' | sed -E 's/^\$\{[[:space:]]*//; s/[[:space:]]*\}$//' >> "${dir}/.tflint-source-refs"
@@ -33,7 +34,7 @@ while IFS= read -r file; do
 		s/\\$\\{[[:space:]]*var\\.hub_git_ref[[:space:]]*\\}/${ref}/g
 		s/\\$\\{[[:space:]]*local\\.mode[[:space:]]*\\}/hub/g
 	}" "${file}"
-done < <(grep -rlE --include='*.tf' "${source_line}.*\\$\\{" "${workdir}")
+done < "${workdir}/.tflint-source-files"
 
 if leftover=$(grep -rnE --include='*.tf' "${source_line}.*\\$\\{" "${workdir}"); then
 	echo "ci/tflint.sh cannot rewrite these module sources, teach it the new pattern:"
@@ -41,15 +42,17 @@ if leftover=$(grep -rnE --include='*.tf' "${source_line}.*\\$\\{" "${workdir}");
 	exit 1
 fi
 
+find "${workdir}" -name .tflint-source-refs > "${workdir}/.tflint-source-refs-files"
 while IFS= read -r refs; do
+	refs_values=$(sort -u "${refs}" | paste -sd, -)
 	{
 		echo 'output "tflint_source_refs" {'
 		echo '  description = "Expressions ci/tflint.sh replaced in module sources."'
-		echo "  value       = [$(sort -u "${refs}" | paste -sd, -)]"
+		echo "  value       = [${refs_values}]"
 		echo '}'
-	} > "$(dirname "${refs}")/tflint_source_refs.tf"
+	} > "${refs%/*}/tflint_source_refs.tf"
 	rm "${refs}"
-done < <(find "${workdir}" -name .tflint-source-refs)
+done < "${workdir}/.tflint-source-refs-files"
 
 cd "${workdir}"
 tflint --init --config="${workdir}/.tflint.hcl"
