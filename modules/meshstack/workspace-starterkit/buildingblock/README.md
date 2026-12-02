@@ -38,8 +38,8 @@ never gets its Platform Tenant ID. The block orders the building block on the te
 run, and deletes it before the tenant. Its version is left to the platform team that owns the
 definition.
 
-The backplane's key then also gets `ADM_BUILDINGBLOCK_LIST`, `_SAVE` and `_DELETE`. Admin scope is
-needed: the block lives in the workspace the run creates, and meshStack lets only an admin key or
+The backplane's key then also gets `ADM_BUILDINGBLOCK_LIST`, `ADM_BUILDINGBLOCKRUN_LIST`, `_SAVE`
+and `_DELETE`. Admin scope is needed: the block lives in the workspace the run creates, and meshStack lets only an admin key or
 that workspace's own key create a building block there. `MANAGED_BUILDINGBLOCK_SAVE` only updates
 existing blocks of the key's own definitions. With admin scope, the definition may be a draft or
 unpublished definition of another workspace. If the definition declares permissions for its runs,
