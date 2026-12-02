@@ -47,9 +47,11 @@ def call(method: str, url: str, body: dict[str, Any] | None = None) -> tuple[dic
             raw = response.read().decode("utf-8")
             return (json.loads(raw) if raw else {}), dict(response.headers)
     except urllib.error.HTTPError as error:
-        raise ApiError(f"{method} {url} returned HTTP {error.code}: {error.read().decode('utf-8', 'replace')[:500]}")
+        raise ApiError(
+            f"{method} {url} returned HTTP {error.code}: {error.read().decode('utf-8', 'replace')[:500]}"
+        ) from None
     except urllib.error.URLError as error:
-        raise ApiError(f"{method} {url} failed: {error.reason}")
+        raise ApiError(f"{method} {url} failed: {error.reason}") from None
 
 
 def existing_emails() -> set[str]:
@@ -77,7 +79,7 @@ def wait_for(request_status_url: str) -> None:
     raise ApiError(f"request {request_status_url} did not finish within {REQUEST_TIMEOUT_SECONDS}s")
 
 
-def create_user(user: dict[str, Any], force_sec_auth: bool) -> None:
+def create_user(user: dict[str, Any], *, force_sec_auth: bool) -> None:
     # Nobody learns this password: users set their own through "Forgot password" at the DCD login.
     body = {
         "properties": {
@@ -91,7 +93,7 @@ def create_user(user: dict[str, Any], force_sec_auth: bool) -> None:
         }
     }
     _, headers = call("POST", f"{API}/um/users", body)
-    if location := headers.get("Location"):
+    if (location := headers.get("Location")) is not None:
         wait_for(location)
 
 
@@ -116,11 +118,17 @@ def main() -> None:
 
     failures = []
     for user in missing:
+        # Deleting a user renames it to "<email>.invalid…" but keeps the email reserved.
+        if any(email.startswith(f"{user['email'].lower()}.invalid") for email in existing):
+            failures.append(
+                f"{user['email']} was deleted in IONOS Cloud earlier, and its email stays reserved until IONOS support"
+                " purges the deleted user"
+            )
+            continue
         try:
-            create_user(user, force_sec_auth)
+            create_user(user, force_sec_auth=force_sec_auth)
             info(f"created {user['email']}")
         except ApiError as error:
-            # A user deleted earlier keeps its email reserved, and the API rejects it here.
             failures.append(f"{user['email']}: {error}")
 
     if failures:
