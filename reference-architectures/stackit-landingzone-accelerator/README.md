@@ -60,10 +60,12 @@ and cannot change after the order.
 | Root folder | `playground-<platform identifier>` | `<platform identifier>` |
 | Name of the STACKIT Project definition | ` (<platform identifier>)` appended | the module's name |
 | Names of the environment definitions | ` (<platform identifier>)` appended | `STACKIT Environment <key>` |
+| Network areas and the hub project | the same random suffix appended | from the export |
 
 A platform identifier is unique across the meshStack instance, so the suffix keeps a playground
-from occupying the real name, and the block can be ordered more than once. The export is applied
-unchanged in both modes, so the other STACKIT names come from the export. Publish a playground or its
+from occupying the real name, and the block can be ordered more than once. Network areas sit on the
+organization outside the root folder, and STACKIT allows several with the same name, so the suffix
+tells the areas of each order apart. The other STACKIT names come from the export. Publish a playground or its
 definition only to test that path, and delete it afterwards.
 
 ## How It Works

@@ -9,6 +9,19 @@ locals {
   platform_identifier = var.playground_mode ? "${var.platform_identifier}-${random_string.playground_suffix.result}" : var.platform_identifier
   display_name        = var.playground_mode ? "STACKIT Project (${local.platform_identifier})" : "STACKIT Project"
 
+  # Network areas live on the organization, outside the root folder, so a playground deployment
+  # suffixes their names like the platform identifier. The patterns default as in the accelerator.
+  export_connectivity         = lookup(local.accelerator_inputs, "connectivity", null)
+  export_connectivity_regions = lookup(local.accelerator_inputs, "connectivity_regions", null)
+  connectivity = var.playground_mode && local.export_connectivity != null ? merge(local.export_connectivity, {
+    naming_pattern = "${coalesce(lookup(local.export_connectivity, "naming_pattern", null), "${local.accelerator_inputs.company_code}-pltfm-hub-prod")}-${random_string.playground_suffix.result}"
+  }) : local.export_connectivity
+  connectivity_regions = var.playground_mode && local.export_connectivity_regions != null ? {
+    for region, conf in local.export_connectivity_regions : region => merge(conf, {
+      naming_pattern = "${coalesce(lookup(conf, "naming_pattern", null), "${local.accelerator_inputs.company_code}-pltfm-connectivity-${region}")}-${random_string.playground_suffix.result}"
+    })
+  } : local.export_connectivity_regions
+
   # The meshPanel Tags form sends each tag map as a list of {key, values} entries.
   tags = {
     landingzone    = { for e in var.tags.landingzone : e.key => e.values }
@@ -87,8 +100,8 @@ module "accelerator" {
   rm_folder_parent_id = stackit_resourcemanager_folder.root.container_id
 
   audit_logs                      = lookup(local.accelerator_inputs, "audit_logs", null)
-  connectivity                    = lookup(local.accelerator_inputs, "connectivity", null)
-  connectivity_regions            = lookup(local.accelerator_inputs, "connectivity_regions", null)
+  connectivity                    = local.connectivity
+  connectivity_regions            = local.connectivity_regions
   devops                          = lookup(local.accelerator_inputs, "devops", null)
   firewall_config                 = lookup(local.accelerator_inputs, "firewall_config", null)
   observability                   = lookup(local.accelerator_inputs, "observability", null)

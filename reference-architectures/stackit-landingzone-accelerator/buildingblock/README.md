@@ -12,7 +12,9 @@ the export's entries are example projects. The export's `Accelerator source` hea
 the commit the export was made for; another ref works when the export's variables fit that version.
 An input the export leaves out keeps the accelerator's default. The block creates one root folder,
 `<platform identifier>` or `playground-<platform identifier>`, in the export's `rm_folder_parent_id`
-or the organization, and passes it to the accelerator as `rm_folder_parent_id`. The export may
+or the organization, and passes it to the accelerator as `rm_folder_parent_id`. In playground mode
+it appends the platform identifier's random suffix to the connectivity naming patterns, which name
+the network areas and the hub project. The export may
 only set the inputs `main.tf` passes on; firewall credentials and `bucket_naming` are rejected.
 
 It then sources [`modules/stackit`](../../../modules/stackit) with `stackit_landing_zones`: one
