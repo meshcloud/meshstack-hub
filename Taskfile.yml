@@ -25,6 +25,11 @@ tasks:
     cmds:
       - node tools/scorecard/scorecard.mjs {{.CLI_ARGS | default (print "--changed-since=" .BASE_REF)}}
 
+  validate:
+    desc: "Run tofu init and validate on the Terraform roots: all of them, the ones at or below the paths given after --, or the ones a branch changes. Usage: task validate, task validate -- reference-architectures/stackit-landingzone, task validate -- --changed-since=origin/main"
+    cmds:
+      - bash ci/validate_tf_full.sh {{.CLI_ARGS}}
+
   docs:
     desc: Regenerate the terraform-docs sections of module READMEs. CI does this on main after a merge, so this is only a local preview.
     cmds:

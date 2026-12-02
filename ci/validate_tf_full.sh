@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Loads every module against real provider schemas: `tofu init -backend=false`
-# followed by `tofu validate`. This is what catches an unknown resource
+# followed by `tofu validate`. The arguments go to ci/tf_roots.py and pick the roots:
+# paths, or --changed-since=<ref>. This is what catches an unknown resource
 # attribute, a reference to an undeclared variable or local, a resource type a
 # provider does not have, a missing provider configuration - and also the plain
 # duplicate declaration that a parser alone would find.
@@ -53,11 +54,12 @@ export GIT_CONFIG_COUNT=1
 export GIT_CONFIG_KEY_0="url.$PWD/.insteadOf"
 export GIT_CONFIG_VALUE_0=https://github.com/meshcloud/meshstack-hub.git
 
-# Named roots rather than exclusions: every other .tf in the repo belongs to the
-# renderer, to an agent worktree or to the website, and is not a module.
-dirs=$(find modules infra reference-architectures -name '*.tf' \
-	-not -path '*/.terraform/*' \
-	-print0 | xargs -0 -n1 dirname | sort -u)
+dirs=$(python3 ci/tf_roots.py "$@") || exit 1
+if [ -z "$dirs" ]; then
+	echo "No Terraform root to validate"
+	exit 0
+fi
+echo "Validating $(wc -l <<< "$dirs") Terraform roots"
 
 # shellcheck disable=SC2329 # invoked through xargs below
 validate_dir() {
@@ -77,7 +79,8 @@ xargs -P "$jobs" -I{} bash -c 'validate_dir "$@"' _ {} <<< "$dirs"
 
 touch "$workdir/failed"
 sort -o "$workdir/failed" "$workdir/failed"
-sed 's/#.*//; s/[[:space:]]*$//' "$known_failures" | grep -v '^$' | sort > "$workdir/known"
+sed 's/#.*//; s/[[:space:]]*$//' "$known_failures" | grep -v '^$' | sort |
+	comm -12 - <(sort <<< "$dirs") > "$workdir/known"
 
 status=0
 while read -r dir; do
