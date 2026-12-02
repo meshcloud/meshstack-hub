@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Loads every module against real provider schemas: `tofu init -backend=false`
-# followed by `tofu validate`. The arguments go to ci/tf_roots.py and pick the roots:
-# paths, or --changed-since=<ref>. This is what catches an unknown resource
+# followed by `tofu validate`, on every root or on the roots at or below the paths
+# given as arguments. This is what catches an unknown resource
 # attribute, a reference to an undeclared variable or local, a resource type a
 # provider does not have, a missing provider configuration - and also the plain
 # duplicate declaration that a parser alone would find.
@@ -54,7 +54,12 @@ export GIT_CONFIG_COUNT=1
 export GIT_CONFIG_KEY_0="url.$PWD/.insteadOf"
 export GIT_CONFIG_VALUE_0=https://github.com/meshcloud/meshstack-hub.git
 
-dirs=$(python3 ci/tf_roots.py "$@") || exit 1
+# Named roots rather than exclusions: every other .tf in the repo belongs to the
+# renderer, to an agent worktree or to the website, and is not a module.
+trees=(modules infra reference-architectures)
+[ $# -gt 0 ] || set -- "${trees[@]}"
+dirs=$(find "$@" -name '*.tf' -not -path '*/.terraform/*' -print0 |
+	xargs -0 -r -n1 dirname | sed 's#^\./##' | grep -E "^($(IFS='|'; echo "${trees[*]}"))(/|$)" | sort -u)
 if [ -z "$dirs" ]; then
 	echo "No Terraform root to validate"
 	exit 0

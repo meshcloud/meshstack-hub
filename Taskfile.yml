@@ -26,7 +26,7 @@ tasks:
       - node tools/scorecard/scorecard.mjs {{.CLI_ARGS | default (print "--changed-since=" .BASE_REF)}}
 
   validate:
-    desc: "Run tofu init and validate on the Terraform roots: all of them, the ones at or below the paths given after --, or the ones a branch changes. Usage: task validate, task validate -- reference-architectures/stackit-landingzone, task validate -- --changed-since=origin/main"
+    desc: "Run tofu init and validate on every Terraform root, or on the roots at or below the paths given after --. Usage: task validate, task validate -- reference-architectures/stackit-landingzone"
     cmds:
       - bash ci/validate_tf_full.sh {{.CLI_ARGS}}
 
