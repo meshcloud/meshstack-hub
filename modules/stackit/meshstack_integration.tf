@@ -595,6 +595,7 @@ resource "meshstack_building_block_definition" "this" {
     # credentials to plan even where no network is ordered.
     permissions = [
       "BUILDINGBLOCK_LIST",
+      "BUILDINGBLOCKRUN_LIST",
       "BUILDINGBLOCK_SAVE",
       "BUILDINGBLOCK_DELETE",
     ]

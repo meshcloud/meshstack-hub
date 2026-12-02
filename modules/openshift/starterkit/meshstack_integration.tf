@@ -292,6 +292,7 @@ resource "meshstack_building_block_definition" "this" {
 
     permissions = [
       "BUILDINGBLOCK_LIST",
+      "BUILDINGBLOCKRUN_LIST",
       "BUILDINGBLOCK_SAVE",
       "BUILDINGBLOCK_DELETE",
       "PROJECTPRINCIPALROLE_LIST",
