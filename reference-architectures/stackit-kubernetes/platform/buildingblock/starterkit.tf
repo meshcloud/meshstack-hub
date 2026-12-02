@@ -1,4 +1,7 @@
 locals {
+  # The starter kit's upgrade moves its Git repository and Forgejo connector, so its approval covers theirs.
+  starterkit_child_approval_policies = merge(var.starterkit_approval_policies, { version_upgrade = false })
+
   registry_host = jsondecode(meshstack_building_block.container_registry.status.outputs["registry_host"].value)
   # The registry block appends a suffix of its own, so the name it reports back is the one to use.
   registry_name = jsondecode(meshstack_building_block.container_registry.status.outputs["registry_name"].value)
@@ -47,7 +50,7 @@ module "git_repository_integration" {
     HARBOR_PROJECT  = local.registry_name
   }
 
-  approval_policies = var.starterkit_approval_policies
+  approval_policies = local.starterkit_child_approval_policies
 
   meshstack = { owning_workspace_identifier = var.workspace, tags = var.tags.starterkit_building_block, runner_ref = local.runner_ref }
   hub       = var.hub
@@ -105,7 +108,7 @@ module "forgejo_connector_integration" {
   }
   secrets_revision = local.connector_secrets_revision
 
-  approval_policies = var.starterkit_approval_policies
+  approval_policies = local.starterkit_child_approval_policies
 
   meshstack = { owning_workspace_identifier = var.workspace, tags = var.tags.starterkit_building_block, runner_ref = local.runner_ref }
   hub       = var.hub

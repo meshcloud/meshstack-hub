@@ -187,8 +187,10 @@ robot is linked.
 
 The **Approval Policies** input sets which run triggers need an operator's approval on the
 platform definitions this architecture registers, **Starterkit Approval Policies** the same for the
-Git repository, Forgejo connector and starter kit definitions. The `approval_policies` variable of
-`meshstack_integration.tf` sets them for this definition. All default to no gate. A gate switched on
+Git repository, Forgejo connector and starter kit definitions. A version upgrade of the Git repository
+or Forgejo connector never waits for an approval: the starter kit's upgrade moves them, so the gate of
+the starter kit covers them, and a team that ordered one on its own upgrades it itself. The
+`approval_policies` variable of `meshstack_integration.tf` sets them for this definition. All default to no gate. A gate switched on
 in meshPanel is reset on the next run unless it is set in the input or variable.
 
 ### Platform engineer access

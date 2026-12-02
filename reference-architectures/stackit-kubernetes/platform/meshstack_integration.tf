@@ -28,7 +28,7 @@ variable "starterkit_approval_policies" {
   })
   nullable    = false
   default     = {}
-  description = "Run triggers that need an operator's approval on the application team definitions (Git repository, Forgejo connector, SKE starterkit) this definition registers."
+  description = "Run triggers that need an operator's approval on the application team definitions (Git repository, Forgejo connector, SKE starterkit) this definition registers. A version upgrade is gated on the starter kit only."
 }
 
 variable "meshstack" {

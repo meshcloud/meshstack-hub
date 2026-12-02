@@ -225,7 +225,7 @@ variable "starterkit_approval_policies" {
     version_upgrade         = bool
   })
   default     = null
-  description = "Run triggers that need an operator's approval on the application team definitions (Git repository, Forgejo connector, SKE starterkit) this architecture registers. Ignored in playground mode, which gates nothing."
+  description = "Run triggers that need an operator's approval on the application team definitions (Git repository, Forgejo connector, SKE starterkit) this architecture registers. A version upgrade is gated on the starter kit only. Ignored in playground mode, which gates nothing."
 
   validation {
     condition     = var.playground_mode || var.starterkit_approval_policies != null

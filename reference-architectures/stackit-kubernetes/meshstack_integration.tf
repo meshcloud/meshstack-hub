@@ -528,7 +528,7 @@ resource "meshstack_building_block_definition" "this" {
 
       starterkit_approval_policies = {
         display_name           = "Starterkit Approval Policies"
-        description            = "Run triggers that need an operator's approval before a run of an application team building block (Git repository, Forgejo connector, starterkit) is applied."
+        description            = "Run triggers that need an operator's approval before a run of an application team building block (Git repository, Forgejo connector, starterkit) is applied. A version upgrade is gated on the starter kit only."
         type                   = "JSON"
         assignment_type        = "USER_INPUT"
         updateable_by_consumer = true
