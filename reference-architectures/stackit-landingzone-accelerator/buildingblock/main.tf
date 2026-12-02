@@ -13,14 +13,15 @@ locals {
   # suffixes their names like the platform identifier. The patterns default as in the accelerator.
   export_connectivity         = lookup(local.accelerator_inputs, "connectivity", null)
   export_connectivity_regions = lookup(local.accelerator_inputs, "connectivity_regions", null)
-  connectivity = var.playground_mode && local.export_connectivity != null ? merge(local.export_connectivity, {
+  # The export may leave naming_pattern out, so the playground suffix is merged in, keeping one type.
+  connectivity = local.export_connectivity == null ? null : merge(local.export_connectivity, var.playground_mode ? {
     naming_pattern = "${coalesce(lookup(local.export_connectivity, "naming_pattern", null), "${local.accelerator_inputs.company_code}-pltfm-hub-prod")}-${random_string.playground_suffix.result}"
-  }) : local.export_connectivity
-  connectivity_regions = var.playground_mode && local.export_connectivity_regions != null ? {
-    for region, conf in local.export_connectivity_regions : region => merge(conf, {
+  } : {})
+  connectivity_regions = local.export_connectivity_regions == null ? null : {
+    for region, conf in local.export_connectivity_regions : region => merge(conf, var.playground_mode ? {
       naming_pattern = "${coalesce(lookup(conf, "naming_pattern", null), "${local.accelerator_inputs.company_code}-pltfm-connectivity-${region}")}-${random_string.playground_suffix.result}"
-    })
-  } : local.export_connectivity_regions
+    } : {})
+  }
 
   # The meshPanel Tags form sends each tag map as a list of {key, values} entries.
   tags = {
