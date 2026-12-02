@@ -225,7 +225,7 @@ module "backplane" {
   api_key_lifetime_days          = var.api_key_lifetime_days
   additional_api_key_permissions = concat(
     var.additional_api_key_permissions,
-    var.tenant_building_block == null ? [] : ["ADM_BUILDINGBLOCK_LIST", "ADM_BUILDINGBLOCK_SAVE", "ADM_BUILDINGBLOCK_DELETE"],
+    var.tenant_building_block == null ? [] : ["ADM_BUILDINGBLOCK_LIST", "ADM_BUILDINGBLOCKRUN_LIST", "ADM_BUILDINGBLOCK_SAVE", "ADM_BUILDINGBLOCK_DELETE"],
   )
 }
 
