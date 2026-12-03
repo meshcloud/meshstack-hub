@@ -176,6 +176,12 @@ variable "create_cce_admin_trust" {
   description = "Create the `cce_admin_trust` agency the CCE service building block needs. It is one per domain."
 }
 
+variable "project_name_prefix" {
+  type        = string
+  default     = null
+  description = "Put in front of the name of every T Cloud Public project the platform creates, after the region."
+}
+
 variable "runner_ref" {
   type = object({
     kind = optional(string)

@@ -80,6 +80,17 @@ variable "create_cce_admin_trust" {
   description = "Create the `cce_admin_trust` agency the CCE service building block needs. It is one per domain, so set false for a second landing zone in a domain that already has it."
 }
 
+variable "project_name_prefix" {
+  type        = string
+  default     = null
+  description = "Put in front of the name of every T Cloud Public project the platform creates, as in `eu-de_<prefix><project>`. Projects sit side by side in a domain, so set it when several meshStack instances share one, to tell their projects apart."
+
+  validation {
+    condition     = var.project_name_prefix == null || can(regex("^[a-zA-Z0-9_-]{1,20}$", var.project_name_prefix))
+    error_message = "project_name_prefix must be 1-20 letters, digits, dashes or underscores."
+  }
+}
+
 variable "default_tags" {
   type = object({
     landingzone           = optional(map(list(string)), {})
@@ -123,6 +134,19 @@ output "building_block_definition" {
 # each map is modelled as a growable array of entries; buildingblock/ folds them back into the
 # map(list(string)) the nested integrations take.
 locals {
+  # Unset, the definition stays as it was before the prefix existed, and the buildingblock
+  # variable's null default names projects without one.
+  project_name_prefix_inputs = var.project_name_prefix == null ? {} : {
+    project_name_prefix = {
+      display_name    = "Project Name Prefix"
+      description     = "Put in front of the name of every T Cloud Public project the platform creates."
+      type            = "STRING"
+      assignment_type = "STATIC"
+      argument        = jsonencode(var.project_name_prefix)
+      display_order   = 137
+    }
+  }
+
   # Must match local.services in buildingblock/main.tf, which maps them back to its modules.
   service_labels = [
     "Network: VPC, subnet and SNAT gateway",
@@ -303,7 +327,7 @@ resource "meshstack_building_block_definition" "this" {
       }
     }
 
-    inputs = {
+    inputs = merge(local.project_name_prefix_inputs, {
       platform_identifier = {
         display_name                   = "Platform Identifier"
         description                    = "Identifier for the T Cloud Public platform created in meshStack (up to 20 lowercase letters, digits and dashes)."
@@ -497,7 +521,7 @@ resource "meshstack_building_block_definition" "this" {
         argument        = jsonencode(jsonencode(coalesce(var.meshstack.runner_ref, {})))
         display_order   = 135
       }
-    }
+    })
 
     outputs = {
       platform_identifier = {
