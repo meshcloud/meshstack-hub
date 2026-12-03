@@ -27,6 +27,30 @@ variable "run_controller_job_image" {
   description = "Image of the Jobs that execute the runs. Without a tag, the run-controller appends its own version."
 }
 
+variable "run_controller_cache_image" {
+  type        = string
+  default     = "ghcr.io/meshcloud/building-block-runner-cache:latest"
+  description = "Image of the cache the Jobs use."
+}
+
+variable "cache_enabled" {
+  type        = bool
+  default     = true
+  description = "Runs a pull-through cache of the provider registries and of cache.nixos.org in each tenant's namespace, which the Jobs use."
+}
+
+variable "cache_storage_size" {
+  type        = string
+  default     = "20Gi"
+  description = "Size of the cache's ReadWriteOnce volume."
+}
+
+variable "cache_storage_class" {
+  type        = string
+  default     = null
+  description = "Storage class of the cache's volume. `null` takes the cluster's default."
+}
+
 variable "runner_api_key_validity_days" {
   type        = number
   default     = null
@@ -138,6 +162,7 @@ resource "meshstack_building_block_definition" "this" {
     - A runner that handles every implementation type, PRIVATE to your workspace: only definitions of your workspace can use it.
     - The output `runner_ref`, which identifies the runner. Set it as `version_spec.runner_ref` of your building block definitions to pin them to the runner.
     - A `run-controller` Deployment, service account, Role and Secret in your namespace. The run-controller creates a Job, a Secret and a service account there for each run.
+    - A `run-controller-cache` Deployment, Service and PersistentVolumeClaim in your namespace that cache the providers and tools of the runs, unless the platform team turned the cache off.
 
     ⚠️ Deleting this building block fails while building block definitions still use the runner. Move them to another runner first.
 
@@ -175,7 +200,7 @@ resource "meshstack_building_block_definition" "this" {
       "BUILDINGBLOCKRUNNER_SAVE",
     ]
 
-    inputs = {
+    inputs = merge({
       namespace = {
         display_name    = "Kubernetes Namespace"
         type            = "STRING"
@@ -235,7 +260,32 @@ resource "meshstack_building_block_definition" "this" {
         assignment_type = "STATIC"
         argument        = jsonencode(var.run_controller_job_image)
       }
-    }
+      cache_image = {
+        display_name    = "Cache Image"
+        type            = "STRING"
+        assignment_type = "STATIC"
+        argument        = jsonencode(var.run_controller_cache_image)
+      }
+      cache_enabled = {
+        display_name    = "Cache Enabled"
+        type            = "BOOLEAN"
+        assignment_type = "STATIC"
+        argument        = jsonencode(var.cache_enabled)
+      }
+      cache_storage_size = {
+        display_name    = "Cache Storage Size"
+        type            = "STRING"
+        assignment_type = "STATIC"
+        argument        = jsonencode(var.cache_storage_size)
+      }
+      }, var.cache_storage_class == null ? {} : {
+      cache_storage_class = {
+        display_name    = "Cache Storage Class"
+        type            = "STRING"
+        assignment_type = "STATIC"
+        argument        = jsonencode(var.cache_storage_class)
+      }
+    })
 
     outputs = {
       summary = {

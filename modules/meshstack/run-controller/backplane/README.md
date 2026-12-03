@@ -7,9 +7,9 @@ Sets up what the run-controller building block needs on one Kubernetes cluster.
 - A namespace (`meshstack-run-controller` by default) holding a service account and its long-lived
   token secret.
 - A cluster role and binding that let the service account manage the run-controller's service
-  account, Role, RoleBinding, Secret and Deployment, and that hold every verb the run-controller's
-  Role grants on Jobs, pods, Secrets and service accounts, because RBAC only lets it grant what it
-  holds.
+  account, Role, RoleBinding, Secret and Deployment and the cache's Deployment, Service and
+  PersistentVolumeClaim, and that hold every verb the run-controller's Role grants on Jobs, pods,
+  Secrets and service accounts, because RBAC only lets it grant what it holds.
 - A `ValidatingAdmissionPolicy` and binding that reject every create, update or delete by the
   service account outside namespaces labeled `io.meshcloud/meshstack.managed-entity=true`, the
   label meshStack puts on the namespaces it manages.
