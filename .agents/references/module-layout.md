@@ -88,10 +88,24 @@ The readme (inline or `APP_TEAM_README.md`) must include:
 
 A pre-run script (`buildingblock/prerun.sh`, passed as the BBD's `pre_run_script`) and a program
 that Terraform runs (`data "external"`, `local-exec`) take their tools from the runner. The runner
-image puts common tools such as `aws`, `az`, `gcloud`, `kubectl` and `python3` on `PATH`, each of
-which fetches a pinned build on its first call. An older runner lacks them, but has Nix with the
-registry entry `nixpkgs`. So a script installs a tool only where the runner lacks it, and then
-calls it directly:
+image has `curl`, `jq`, `git` and `ssh`, and puts these tools on `PATH`, each of which fetches a
+pinned build on its first call:
+
+| Tool | nixpkgs attribute |
+|---|---|
+| `aws` | `awscli2` |
+| `az` | `azure-cli` |
+| `gcloud`, `gsutil`, `bq` | `google-cloud-sdk` |
+| `kubectl` | `kubectl` |
+| `helm` | `kubernetes-helm` |
+| `python3`, `python` | `python3` |
+| `stackit` | `stackit-cli` |
+| `gh` | `gh` |
+| `openssl` | `openssl` |
+| `crane` | `crane` |
+
+An older runner lacks these wrappers, but has Nix with the registry entry `nixpkgs`. So a script
+installs a tool only where the runner lacks it, and then calls it directly:
 
 ```sh
 command -v aws >/dev/null || nix profile add nixpkgs#awscli2
