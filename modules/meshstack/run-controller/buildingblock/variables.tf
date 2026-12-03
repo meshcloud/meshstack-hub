@@ -56,3 +56,27 @@ variable "job_image" {
   description = "Image of the Jobs that execute the runs. Without a tag, the run-controller appends its own version."
   nullable    = false
 }
+
+variable "cache_image" {
+  type        = string
+  description = "Image of the cache."
+  nullable    = false
+}
+
+variable "cache_enabled" {
+  type        = bool
+  description = "Runs the pull-through cache of the provider registries and of cache.nixos.org that the Jobs use."
+  nullable    = false
+}
+
+variable "cache_storage_gib" {
+  type        = number
+  description = "Size of the cache's ReadWriteOnce volume in GiB."
+  nullable    = false
+}
+
+variable "cache_storage_class" {
+  type        = string
+  default     = null
+  description = "Storage class of the cache's volume. `null` takes the cluster's default."
+}

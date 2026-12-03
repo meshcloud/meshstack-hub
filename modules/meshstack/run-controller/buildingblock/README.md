@@ -20,6 +20,16 @@ creates, with the rights the meshStack Panel grants a private runner:
 
 The runner has no workload identity federation.
 
+With `cache_enabled`, the default, a `run-controller-cache` Deployment with a Service and a
+ReadWriteOnce PersistentVolumeClaim serves the Jobs as a pull-through cache of the provider
+registries and of cache.nixos.org. It runs the `cache_image`, which stores in `/cache` as uid 2000
+and keeps up to 90% of the volume. While the cache is down, the tf runs of the Jobs fail.
+
+The cache ignores `HTTPS_PROXY` and `NO_PROXY` and needs direct access to `registry.opentofu.org`,
+`registry.terraform.io`, `github.com` and the hosts its release downloads redirect to,
+`releases.hashicorp.com` and `cache.nixos.org`. On a cluster that reaches them only through a
+proxy, set `cache_enabled = false`.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 

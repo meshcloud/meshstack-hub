@@ -5,6 +5,10 @@ locals {
   display_name = "${var.project_identifier} run-controller"
   labels       = { app = local.name }
 
+  cache_name   = "${local.name}-cache"
+  cache_labels = { app = local.cache_name }
+  cache_port   = 8080
+
   runner_config = {
     uuid = meshstack_building_block_runner.this.metadata.uuid
     meshstack = {
@@ -160,6 +164,14 @@ resource "kubernetes_deployment_v1" "this" {
           name  = local.name
           image = var.image
 
+          dynamic "env" {
+            for_each = var.cache_enabled ? [1] : []
+            content {
+              name  = "RUNNER_TF_CACHE_ENDPOINT"
+              value = "http://${local.cache_name}:${local.cache_port}"
+            }
+          }
+
           volume_mount {
             name       = "config"
             mount_path = "/app/runner-config.yml"
@@ -194,4 +206,132 @@ resource "kubernetes_deployment_v1" "this" {
   }
 
   depends_on = [kubernetes_role_binding_v1.this]
+}
+
+resource "kubernetes_persistent_volume_claim_v1" "cache" {
+  lifecycle {
+    enabled = var.cache_enabled
+  }
+
+  metadata {
+    name      = local.cache_name
+    namespace = var.namespace
+  }
+
+  spec {
+    access_modes       = ["ReadWriteOnce"]
+    storage_class_name = var.cache_storage_class
+    resources {
+      requests = {
+        storage = "${var.cache_storage_gib}Gi"
+      }
+    }
+  }
+
+  # A storage class with WaitForFirstConsumer binds the claim only once the Deployment's pod exists.
+  wait_until_bound = false
+}
+
+resource "kubernetes_deployment_v1" "cache" {
+  lifecycle {
+    enabled = var.cache_enabled
+  }
+
+  metadata {
+    name      = local.cache_name
+    namespace = var.namespace
+  }
+
+  spec {
+    replicas = 1
+
+    # The ReadWriteOnce volume admits one pod at a time.
+    strategy {
+      type = "Recreate"
+    }
+
+    selector {
+      match_labels = local.cache_labels
+    }
+
+    template {
+      metadata {
+        labels = local.cache_labels
+      }
+
+      spec {
+        automount_service_account_token = false
+
+        security_context {
+          run_as_user     = 2000
+          run_as_group    = 2000
+          run_as_non_root = true
+          fs_group        = 2000
+        }
+
+        container {
+          name  = "cache"
+          image = var.cache_image
+
+          env {
+            # Downloads in progress also take space in the volume.
+            name  = "RUNNER_CACHE_MAX_SIZE"
+            value = "${floor(var.cache_storage_gib * 0.9)}g"
+          }
+
+          port {
+            name           = "http"
+            container_port = local.cache_port
+          }
+
+          volume_mount {
+            name       = "cache"
+            mount_path = "/cache"
+          }
+
+          liveness_probe {
+            http_get {
+              path = "/healthz"
+              port = local.cache_port
+            }
+          }
+
+          readiness_probe {
+            http_get {
+              path = "/healthz"
+              port = local.cache_port
+            }
+          }
+        }
+
+        volume {
+          name = "cache"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.cache.metadata[0].name
+          }
+        }
+      }
+    }
+  }
+}
+
+resource "kubernetes_service_v1" "cache" {
+  lifecycle {
+    enabled = var.cache_enabled
+  }
+
+  metadata {
+    name      = local.cache_name
+    namespace = var.namespace
+  }
+
+  spec {
+    selector = local.cache_labels
+
+    port {
+      name        = "http"
+      port        = local.cache_port
+      target_port = local.cache_port
+    }
+  }
 }
