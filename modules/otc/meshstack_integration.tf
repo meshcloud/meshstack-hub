@@ -27,6 +27,17 @@ variable "otc_region" {
   description = "T Cloud Public region projects are created in."
 }
 
+variable "otc_project_name_prefix" {
+  type        = string
+  default     = null
+  description = "Put in front of every project name after the region, as in `eu-de_<prefix><project>`. Projects in T Cloud Public sit side by side, so this is how the projects of several meshStack instances in one domain stay apart."
+
+  validation {
+    condition     = var.otc_project_name_prefix == null || can(regex("^[a-zA-Z0-9_-]{1,20}$", var.otc_project_name_prefix))
+    error_message = "otc_project_name_prefix must be 1-20 letters, digits, dashes or underscores."
+  }
+}
+
 variable "otc_auth_url" {
   type        = string
   default     = "https://iam.eu-de.otc.t-systems.com/v3"
@@ -194,6 +205,18 @@ locals {
       argument        = jsonencode(module.backplane.mapping_bucket)
     }
   }
+
+  # Unset, the definition stays as it was before the prefix existed, and the buildingblock variable's
+  # null default names the project without one.
+  project_name_prefix_inputs = var.otc_project_name_prefix == null ? {} : {
+    project_name_prefix = {
+      display_name    = "Project Name Prefix"
+      description     = "Put in front of the project name after the region."
+      type            = "STRING"
+      assignment_type = "STATIC"
+      argument        = jsonencode(var.otc_project_name_prefix)
+    }
+  }
 }
 
 resource "meshstack_platform_type" "this" {
@@ -348,7 +371,7 @@ resource "meshstack_building_block_definition" "this" {
       }
     }
 
-    inputs = merge(local.federation_inputs, {
+    inputs = merge(local.federation_inputs, local.project_name_prefix_inputs, {
       region = {
         display_name    = "Region"
         description     = "T Cloud Public region the project is created in."

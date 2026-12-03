@@ -1,5 +1,5 @@
 locals {
-  otc_project_name = "${var.region}_${var.project_name}"
+  otc_project_name = "${var.region}_${join("", compact([var.project_name_prefix, var.project_name]))}"
 
   groups = {
     for role in keys(var.role_mapping) : role => "${local.otc_project_name}_${role}"

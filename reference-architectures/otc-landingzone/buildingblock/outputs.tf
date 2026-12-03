@@ -18,6 +18,7 @@ output "summary" {
     landingzone_name    = module.otc_integration.landingzone_ref.name
     backplane_user_name = "mesh-${local.platform_identifier}"
     management_project  = meshstack_project.management.metadata.name
+    project_name_prefix = var.project_name_prefix == null ? "" : var.project_name_prefix
 
     federation_enabled         = local.federation_enabled
     identity_provider_name     = local.federation_enabled ? var.identity_provider.name : ""

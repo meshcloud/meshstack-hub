@@ -8,14 +8,20 @@ variable "region" {
 variable "project_name" {
   type        = string
   nullable    = false
-  description = "Name of the project without the region prefix. The project is created as `<region>_<project_name>`."
+  description = "Name of the project without the region prefix. The project is created as `<region>_<project_name_prefix><project_name>`."
 
   validation {
     # T Cloud Public allows letters, digits, `-` and `_`. Group names are `<region>_<project_name>_<role>`
     # and capped at 64 characters, so the project name gets what is left after the longest role suffix.
-    condition     = can(regex("^[a-zA-Z0-9_-]{1,48}$", var.project_name))
-    error_message = "project_name must be 1-48 letters, digits, dashes or underscores."
+    condition     = can(regex("^[a-zA-Z0-9_-]{1,48}$", join("", compact([var.project_name_prefix, var.project_name]))))
+    error_message = "project_name, with project_name_prefix in front, must be 1-48 letters, digits, dashes or underscores."
   }
+}
+
+variable "project_name_prefix" {
+  type        = string
+  default     = null
+  description = "Put in front of the project name after the region. Several meshStack instances sharing one domain use it to keep their projects apart."
 }
 
 variable "users" {

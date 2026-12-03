@@ -171,6 +171,20 @@ building block definition to other workspaces. Set `playground_mode = false` for
 actually used. The flag reaches the building block as a `STATIC` input, so whoever orders the
 architecture cannot change it.
 
+### Several Landing Zones in One Domain
+
+T Cloud Public has no folders: every project sits directly under its region, named
+`<region>_<meshProject identifier>`. When two meshStack instances run a landing zone in the same
+domain, two meshProjects with the same identifier would claim the same project. Set
+`project_name_prefix` on one of them, for example `meshstack-dev-`, so that its projects are named
+`eu-de_meshstack-dev-<identifier>` and show where they come from. Its groups follow, since they are
+named after the project. The prefix and the identifier share the 48 characters a project name may
+have after the region.
+
+The `cce_admin_trust` agency exists once per domain, so set `create_cce_admin_trust = false` on
+every landing zone but the first. Everything else the architecture creates in the domain carries its
+platform identifier.
+
 ### Approval Gates
 
 `approval_policies` sets which run triggers need an operator's approval before a run of this

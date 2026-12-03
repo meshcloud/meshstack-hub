@@ -73,6 +73,7 @@ module "otc_integration" {
   otc_region              = var.otc_region
   otc_auth_url            = local.auth_url
   otc_backplane_user_name = "mesh-${local.platform_identifier}"
+  otc_project_name_prefix = var.project_name_prefix
 
   # A platform type of its own, named after the platform: its name is unique across the meshStack
   # instance, so a shared `OTC` would make a second landing zone in the same instance fail.
