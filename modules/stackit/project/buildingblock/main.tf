@@ -2,12 +2,13 @@ locals {
   # Determine the parent container ID based on environment
   selected_parent_container_id = var.environment != null ? lookup(var.parent_container_ids, var.environment, var.parent_container_id) : var.parent_container_id
 
+  # STACKIT makes the project owner an owner at creation and rejects a second assignment as a duplicate.
   users_with_stackit_roles = [
     for user in var.users : {
       email = user.email
-      roles = distinct(flatten([
+      roles = setsubtract(distinct(flatten([
         for meshstack_role in user.roles : lookup(var.role_mapping, meshstack_role, [])
-      ]))
+      ])), lower(user.email) == lower(var.project_owner_email) ? ["owner"] : [])
     }
   ]
 
