@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="1201pt" height="531pt"
+ viewBox="0.00 0.00 1201.00 531.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 527.36)">
+<title>stackit_landingzone_accelerator</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-527.36 1197,-527.36 1197,4 -4,4"/>
+<g id="clust1" class="cluster">
+<title>cluster_mesh</title>
+<path fill="white" stroke="#d5dae0" d="M20,-105C20,-105 431,-105 431,-105 437,-105 443,-111 443,-117 443,-117 443,-503.36 443,-503.36 443,-509.36 437,-515.36 431,-515.36 431,-515.36 20,-515.36 20,-515.36 14,-515.36 8,-509.36 8,-503.36 8,-503.36 8,-117 8,-117 8,-111 14,-105 20,-105"/>
+<text xml:space="preserve" text-anchor="middle" x="49.01" y="-500.56" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#697180"> &#160;meshStack</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_stackit</title>
+<path fill="white" stroke="#d5dae0" d="M463,-8C463,-8 1173,-8 1173,-8 1179,-8 1185,-14 1185,-20 1185,-20 1185,-296.88 1185,-296.88 1185,-302.88 1179,-308.88 1173,-308.88 1173,-308.88 463,-308.88 463,-308.88 457,-308.88 451,-302.88 451,-296.88 451,-296.88 451,-20 451,-20 451,-14 457,-8 463,-8"/>
+<text xml:space="preserve" text-anchor="middle" x="487.67" y="-294.08" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#697180"> &#160;STACKIT</text>
+</g>
+<!-- REFARCH -->
+<g id="node1" class="node">
+<title>REFARCH</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M322.78,-474.96C322.78,-474.96 127.22,-474.96 127.22,-474.96 121.22,-474.96 115.22,-468.96 115.22,-462.96 115.22,-462.96 115.22,-444.72 115.22,-444.72 115.22,-438.72 121.22,-432.72 127.22,-432.72 127.22,-432.72 322.78,-432.72 322.78,-432.72 328.78,-432.72 334.78,-438.72 334.78,-444.72 334.78,-444.72 334.78,-462.96 334.78,-462.96 334.78,-468.96 328.78,-474.96 322.78,-474.96"/>
+<text xml:space="preserve" text-anchor="middle" x="225" y="-457.14" font-family="Helvetica,sans-Serif" font-size="11.00">📦 STACKIT Landing Zone Accelerator</text>
+<text xml:space="preserve" text-anchor="middle" x="225" y="-443.94" font-family="Helvetica,sans-Serif" font-size="11.00">Configurator tfvars</text>
+</g>
+<!-- PLAT -->
+<g id="node2" class="node">
+<title>PLAT</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M169.85,-368.6C169.85,-368.6 50.15,-368.6 50.15,-368.6 44.15,-368.6 38.15,-362.6 38.15,-356.6 38.15,-356.6 38.15,-344.6 38.15,-344.6 38.15,-338.6 44.15,-332.6 50.15,-332.6 50.15,-332.6 169.85,-332.6 169.85,-332.6 175.85,-332.6 181.85,-338.6 181.85,-344.6 181.85,-344.6 181.85,-356.6 181.85,-356.6 181.85,-362.6 175.85,-368.6 169.85,-368.6"/>
+<text xml:space="preserve" text-anchor="middle" x="110" y="-347.3" font-family="Helvetica,sans-Serif" font-size="11.00">🛰️ STACKIT Platform</text>
+</g>
+<!-- REFARCH&#45;&gt;PLAT -->
+<g id="edge1" class="edge">
+<title>REFARCH&#45;&gt;PLAT</title>
+<path fill="none" stroke="#8b95a3" d="M148.54,-432.45C148.54,-432.45 148.54,-377.37 148.54,-377.37"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="150.99,-377.37 148.54,-370.37 146.09,-377.37 150.99,-377.37"/>
+<text xml:space="preserve" text-anchor="middle" x="131.28" y="-407.61" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">registers</text>
+</g>
+<!-- ENVBBD -->
+<g id="node4" class="node">
+<title>ENVBBD</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M412.54,-371.72C412.54,-371.72 233.46,-371.72 233.46,-371.72 227.46,-371.72 221.46,-365.72 221.46,-359.72 221.46,-359.72 221.46,-341.48 221.46,-341.48 221.46,-335.48 227.46,-329.48 233.46,-329.48 233.46,-329.48 412.54,-329.48 412.54,-329.48 418.54,-329.48 424.54,-335.48 424.54,-341.48 424.54,-341.48 424.54,-359.72 424.54,-359.72 424.54,-365.72 418.54,-371.72 412.54,-371.72"/>
+<text xml:space="preserve" text-anchor="middle" x="323" y="-353.9" font-family="Helvetica,sans-Serif" font-size="11.00">📦 STACKIT Environment ×N</text>
+<text xml:space="preserve" text-anchor="middle" x="323" y="-340.7" font-family="Helvetica,sans-Serif" font-size="11.00">one per landing zone · purges itself</text>
+</g>
+<!-- REFARCH&#45;&gt;ENVBBD -->
+<g id="edge3" class="edge">
+<title>REFARCH&#45;&gt;ENVBBD</title>
+<path fill="none" stroke="#8b95a3" d="M278.12,-432.45C278.12,-432.45 278.12,-380.48 278.12,-380.48"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="280.57,-380.48 278.12,-373.48 275.67,-380.48 280.57,-380.48"/>
+<text xml:space="preserve" text-anchor="middle" x="260.86" y="-409.16" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">registers</text>
+</g>
+<!-- ROOT -->
+<g id="node7" class="node">
+<title>ROOT</title>
+<path fill="#fdf1e3" stroke="#e0b37c" stroke-width="1.1" d="M885.01,-268.48C885.01,-268.48 782.99,-268.48 782.99,-268.48 776.99,-268.48 770.99,-262.48 770.99,-256.48 770.99,-256.48 770.99,-238.24 770.99,-238.24 770.99,-232.24 776.99,-226.24 782.99,-226.24 782.99,-226.24 885.01,-226.24 885.01,-226.24 891.01,-226.24 897.01,-232.24 897.01,-238.24 897.01,-238.24 897.01,-256.48 897.01,-256.48 897.01,-262.48 891.01,-268.48 885.01,-268.48"/>
+<text xml:space="preserve" text-anchor="middle" x="834" y="-250.66" font-family="Helvetica,sans-Serif" font-size="11.00">📁 Root Folder</text>
+<text xml:space="preserve" text-anchor="middle" x="834" y="-237.46" font-family="Helvetica,sans-Serif" font-size="11.00">&lt;platform identifier&gt;</text>
+</g>
+<!-- REFARCH&#45;&gt;ROOT -->
+<g id="edge17" class="edge">
+<title>REFARCH&#45;&gt;ROOT</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M335.29,-454C510.78,-454 834,-454 834,-454 834,-454 834,-277.21 834,-277.21"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="836.45,-277.21 834,-270.21 831.55,-277.21 836.45,-277.21"/>
+<text xml:space="preserve" text-anchor="middle" x="635.27" y="-456.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">applies accelerator</text>
+</g>
+<!-- LZ -->
+<g id="node3" class="node">
+<title>LZ</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M238.4,-268.48C238.4,-268.48 37.6,-268.48 37.6,-268.48 31.6,-268.48 25.6,-262.48 25.6,-256.48 25.6,-256.48 25.6,-238.24 25.6,-238.24 25.6,-232.24 31.6,-226.24 37.6,-226.24 37.6,-226.24 238.4,-226.24 238.4,-226.24 244.4,-226.24 250.4,-232.24 250.4,-238.24 250.4,-238.24 250.4,-256.48 250.4,-256.48 250.4,-262.48 244.4,-268.48 238.4,-268.48"/>
+<text xml:space="preserve" text-anchor="middle" x="138" y="-250.66" font-family="Helvetica,sans-Serif" font-size="11.00">🛬 Landing Zone ×N</text>
+<text xml:space="preserve" text-anchor="middle" x="138" y="-237.46" font-family="Helvetica,sans-Serif" font-size="11.00">one per landing_zones entry, + sandbox</text>
+</g>
+<!-- PLAT&#45;&gt;LZ -->
+<g id="edge2" class="edge">
+<title>PLAT&#45;&gt;LZ</title>
+<path fill="none" stroke="#8b95a3" d="M110,-332.14C110,-332.14 110,-277.38 110,-277.38"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="112.45,-277.38 110,-270.38 107.55,-277.38 112.45,-277.38"/>
+</g>
+<!-- TENANT -->
+<g id="node5" class="node">
+<title>TENANT</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M413.13,-265.36C413.13,-265.36 302.87,-265.36 302.87,-265.36 296.87,-265.36 290.87,-259.36 290.87,-253.36 290.87,-253.36 290.87,-241.36 290.87,-241.36 290.87,-235.36 296.87,-229.36 302.87,-229.36 302.87,-229.36 413.13,-229.36 413.13,-229.36 419.13,-229.36 425.13,-235.36 425.13,-241.36 425.13,-241.36 425.13,-253.36 425.13,-253.36 425.13,-259.36 419.13,-265.36 413.13,-265.36"/>
+<text xml:space="preserve" text-anchor="middle" x="358" y="-244.06" font-family="Helvetica,sans-Serif" font-size="11.00">🗂️ Project + Tenant</text>
+</g>
+<!-- ENVBBD&#45;&gt;TENANT -->
+<g id="edge4" class="edge">
+<title>ENVBBD&#45;&gt;TENANT</title>
+<path fill="none" stroke="#8b95a3" d="M357.7,-329.21C357.7,-329.21 357.7,-274.13 357.7,-274.13"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="360.15,-274.13 357.7,-267.13 355.25,-274.13 360.15,-274.13"/>
+<text xml:space="preserve" text-anchor="middle" x="342.95" y="-304.37" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">creates</text>
+</g>
+<!-- TENANT&#45;&gt;LZ -->
+<g id="edge5" class="edge">
+<title>TENANT&#45;&gt;LZ</title>
+<path fill="none" stroke="#8b95a3" d="M290.5,-247C290.5,-247 259.3,-247 259.3,-247"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="259.3,-244.55 252.3,-247 259.3,-249.45 259.3,-244.55"/>
+<text xml:space="preserve" text-anchor="middle" x="269.89" y="-249.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">on</text>
+</g>
+<!-- PRJBBD -->
+<g id="node6" class="node">
+<title>PRJBBD</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M410.91,-165.24C410.91,-165.24 307.09,-165.24 307.09,-165.24 301.09,-165.24 295.09,-159.24 295.09,-153.24 295.09,-153.24 295.09,-135 295.09,-135 295.09,-129 301.09,-123 307.09,-123 307.09,-123 410.91,-123 410.91,-123 416.91,-123 422.91,-129 422.91,-135 422.91,-135 422.91,-153.24 422.91,-153.24 422.91,-159.24 416.91,-165.24 410.91,-165.24"/>
+<text xml:space="preserve" text-anchor="middle" x="359" y="-147.42" font-family="Helvetica,sans-Serif" font-size="11.00">📦 STACKIT Project</text>
+<text xml:space="preserve" text-anchor="middle" x="359" y="-134.22" font-family="Helvetica,sans-Serif" font-size="11.00">one per tenant</text>
+</g>
+<!-- TENANT&#45;&gt;PRJBBD -->
+<g id="edge6" class="edge">
+<title>TENANT&#45;&gt;PRJBBD</title>
+<path fill="none" stroke="#8b95a3" d="M359,-228.9C359,-228.9 359,-174.14 359,-174.14"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="361.45,-174.14 359,-167.14 356.55,-174.14 361.45,-174.14"/>
+<text xml:space="preserve" text-anchor="middle" x="346.24" y="-204.22" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">orders</text>
+</g>
+<!-- PRJ -->
+<g id="node12" class="node">
+<title>PRJ</title>
+<path fill="#e5f2ea" stroke="#85bfa0" stroke-width="1.1" d="M899.05,-62C899.05,-62 768.95,-62 768.95,-62 762.95,-62 756.95,-56 756.95,-50 756.95,-50 756.95,-38 756.95,-38 756.95,-32 762.95,-26 768.95,-26 768.95,-26 899.05,-26 899.05,-26 905.05,-26 911.05,-32 911.05,-38 911.05,-38 911.05,-50 911.05,-50 911.05,-56 905.05,-62 899.05,-62"/>
+<text xml:space="preserve" text-anchor="middle" x="834" y="-40.7" font-family="Helvetica,sans-Serif" font-size="11.00">🗂️ STACKIT Project ×N</text>
+</g>
+<!-- PRJBBD&#45;&gt;PRJ -->
+<g id="edge18" class="edge">
+<title>PRJBBD&#45;&gt;PRJ</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M359,-122.89C359,-93.5 359,-44 359,-44 359,-44 748.11,-44 748.11,-44"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="748.11,-46.45 755.11,-44 748.11,-41.55 748.11,-46.45"/>
+<text xml:space="preserve" text-anchor="middle" x="499.36" y="-46.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">creates</text>
+</g>
+<!-- MGMT -->
+<g id="node8" class="node">
+<title>MGMT</title>
+<path fill="#fdf1e3" stroke="#e0b37c" stroke-width="1.1" d="M641.05,-165.24C641.05,-165.24 480.95,-165.24 480.95,-165.24 474.95,-165.24 468.95,-159.24 468.95,-153.24 468.95,-153.24 468.95,-135 468.95,-135 468.95,-129 474.95,-123 480.95,-123 480.95,-123 641.05,-123 641.05,-123 647.05,-123 653.05,-129 653.05,-135 653.05,-135 653.05,-153.24 653.05,-153.24 653.05,-159.24 647.05,-165.24 641.05,-165.24"/>
+<text xml:space="preserve" text-anchor="middle" x="561" y="-147.42" font-family="Helvetica,sans-Serif" font-size="11.00">🔑 Management Project</text>
+<text xml:space="preserve" text-anchor="middle" x="561" y="-134.22" font-family="Helvetica,sans-Serif" font-size="11.00">project&#45;creation service account</text>
+</g>
+<!-- ROOT&#45;&gt;MGMT -->
+<g id="edge10" class="edge">
+<title>ROOT&#45;&gt;MGMT</title>
+<path fill="none" stroke="#8b95a3" d="M770.68,-247C690.04,-247 561,-247 561,-247 561,-247 561,-173.95 561,-173.95"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="563.45,-173.95 561,-166.95 558.55,-173.95 563.45,-173.95"/>
+<text xml:space="preserve" text-anchor="middle" x="618.56" y="-249.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">holds</text>
+</g>
+<!-- PUBF -->
+<g id="node9" class="node">
+<title>PUBF</title>
+<path fill="#fdf1e3" stroke="#e0b37c" stroke-width="1.1" d="M792.52,-165.24C792.52,-165.24 705.48,-165.24 705.48,-165.24 699.48,-165.24 693.48,-159.24 693.48,-153.24 693.48,-153.24 693.48,-135 693.48,-135 693.48,-129 699.48,-123 705.48,-123 705.48,-123 792.52,-123 792.52,-123 798.52,-123 804.52,-129 804.52,-135 804.52,-135 804.52,-153.24 804.52,-153.24 804.52,-159.24 798.52,-165.24 792.52,-165.24"/>
+<text xml:space="preserve" text-anchor="middle" x="749" y="-147.42" font-family="Helvetica,sans-Serif" font-size="11.00">📁 Public Folder</text>
+<text xml:space="preserve" text-anchor="middle" x="749" y="-134.22" font-family="Helvetica,sans-Serif" font-size="11.00">corporate = false</text>
+</g>
+<!-- ROOT&#45;&gt;PUBF -->
+<g id="edge11" class="edge">
+<title>ROOT&#45;&gt;PUBF</title>
+<path fill="none" stroke="#8b95a3" d="M787.76,-225.97C787.76,-225.97 787.76,-174 787.76,-174"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="790.21,-174 787.76,-167 785.31,-174 790.21,-174"/>
+</g>
+<!-- CORPF -->
+<g id="node10" class="node">
+<title>CORPF</title>
+<path fill="#fdf1e3" stroke="#e0b37c" stroke-width="1.1" d="M981.78,-165.24C981.78,-165.24 856.22,-165.24 856.22,-165.24 850.22,-165.24 844.22,-159.24 844.22,-153.24 844.22,-153.24 844.22,-135 844.22,-135 844.22,-129 850.22,-123 856.22,-123 856.22,-123 981.78,-123 981.78,-123 987.78,-123 993.78,-129 993.78,-135 993.78,-135 993.78,-153.24 993.78,-153.24 993.78,-159.24 987.78,-165.24 981.78,-165.24"/>
+<text xml:space="preserve" text-anchor="middle" x="919" y="-147.42" font-family="Helvetica,sans-Serif" font-size="11.00">📁 Corporate Folder</text>
+<text xml:space="preserve" text-anchor="middle" x="919" y="-134.22" font-family="Helvetica,sans-Serif" font-size="11.00">corporate = true or unset</text>
+</g>
+<!-- ROOT&#45;&gt;CORPF -->
+<g id="edge12" class="edge">
+<title>ROOT&#45;&gt;CORPF</title>
+<path fill="none" stroke="#8b95a3" d="M870.61,-225.97C870.61,-225.97 870.61,-174 870.61,-174"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="873.06,-174 870.61,-167 868.16,-174 873.06,-174"/>
+</g>
+<!-- SANDF -->
+<g id="node11" class="node">
+<title>SANDF</title>
+<path fill="#fdf1e3" stroke="#e0b37c" stroke-width="1.1" d="M1154.68,-162.12C1154.68,-162.12 1045.32,-162.12 1045.32,-162.12 1039.32,-162.12 1033.32,-156.12 1033.32,-150.12 1033.32,-150.12 1033.32,-138.12 1033.32,-138.12 1033.32,-132.12 1039.32,-126.12 1045.32,-126.12 1045.32,-126.12 1154.68,-126.12 1154.68,-126.12 1160.68,-126.12 1166.68,-132.12 1166.68,-138.12 1166.68,-138.12 1166.68,-150.12 1166.68,-150.12 1166.68,-156.12 1160.68,-162.12 1154.68,-162.12"/>
+<text xml:space="preserve" text-anchor="middle" x="1100" y="-140.82" font-family="Helvetica,sans-Serif" font-size="11.00">📁 Sandboxes Folder</text>
+</g>
+<!-- ROOT&#45;&gt;SANDF -->
+<g id="edge13" class="edge">
+<title>ROOT&#45;&gt;SANDF</title>
+<path fill="none" stroke="#8b95a3" d="M897.38,-247C976.05,-247 1100,-247 1100,-247 1100,-247 1100,-171.03 1100,-171.03"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="1102.45,-171.03 1100,-164.03 1097.55,-171.03 1102.45,-171.03"/>
+</g>
+<!-- MGMT&#45;&gt;PUBF -->
+<!-- PUBF&#45;&gt;CORPF -->
+<!-- PUBF&#45;&gt;PRJ -->
+<g id="edge14" class="edge">
+<title>PUBF&#45;&gt;PRJ</title>
+<path fill="none" stroke="#8b95a3" d="M780.73,-122.89C780.73,-122.89 780.73,-71.02 780.73,-71.02"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="783.19,-71.02 780.74,-64.02 778.29,-71.02 783.19,-71.02"/>
+<text xml:space="preserve" text-anchor="middle" x="769.98" y="-99.66" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">holds</text>
+</g>
+<!-- CORPF&#45;&gt;SANDF -->
+<!-- CORPF&#45;&gt;PRJ -->
+<g id="edge15" class="edge">
+<title>CORPF&#45;&gt;PRJ</title>
+<path fill="none" stroke="#8b95a3" d="M877.63,-122.89C877.63,-122.89 877.63,-71.02 877.63,-71.02"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="880.08,-71.02 877.63,-64.02 875.18,-71.02 880.08,-71.02"/>
+</g>
+<!-- SANDF&#45;&gt;PRJ -->
+<g id="edge16" class="edge">
+<title>SANDF&#45;&gt;PRJ</title>
+<path fill="none" stroke="#8b95a3" d="M1100,-125.76C1100,-96.85 1100,-44 1100,-44 1100,-44 919.81,-44 919.81,-44"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="919.81,-41.55 912.81,-44 919.81,-46.45 919.81,-41.55"/>
+</g>
+</g>
+</svg>

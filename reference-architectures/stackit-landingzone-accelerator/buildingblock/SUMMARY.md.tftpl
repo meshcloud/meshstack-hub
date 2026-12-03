@@ -1,0 +1,42 @@
+| Property | Value |
+|----------|-------|
+| *Organization* | `${organization_id}` ([Open in STACKIT Portal](${organization_url})) |
+| *Root Folder* | `${root_folder_name}`<br>`${root_folder_id}` ([Open in STACKIT Portal](${root_folder_url})) |
+| *Management Project* | `${management_project_id}` ([Open in STACKIT Portal](${management_project_url})) |
+| *meshStack Platform* | ${display_name}<br>`${platform_identifier}` |
+| *Building Block Definition* | ${display_name} |
+| *STACKIT Project Service Account* | `${service_account_email}` |
+
+# Network Areas
+
+%{ if length(network_areas) == 0 ~}
+The export has no connectivity, so the run created no network area.
+%{ else ~}
+The run created the hub and spoke networking of the export.
+
+| Area | Network Area |
+|------|--------------|
+%{ for area, id in network_areas ~}
+| `${area}` | `${id}` ([Open in STACKIT Portal](https://portal.stackit.cloud/network-area/network-areas/${id}/overview?organization=${organization_id})) |
+%{ endfor ~}
+%{ endif ~}
+
+# Landing Zones
+
+%{ if length(landing_zones) == 0 ~}
+The export has no landing zones and no sandboxes folder, so the platform has no landing zones.
+%{ else ~}
+Order a landing zone's environment definition and enter a project name. The run creates the
+project, its tenant and its STACKIT project in the landing zone's folder, and then removes itself.
+
+| Landing Zone | Folder | Environment Definition |
+|--------------|--------|------------------------|
+%{ for name, lz in landing_zones ~}
+| ${lz.display_name}<br>`${name}` | `${lz.folder}` | ${lz.environment} |
+%{ endfor ~}
+%{ endif ~}
+
+%{ if playground_mode }
+> *Playground mode.* The platform identifier carries a random suffix so this deployment does not
+> occupy a name for good. This is not intended to be a published platform.
+%{ endif ~}
