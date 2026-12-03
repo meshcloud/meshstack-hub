@@ -17,12 +17,13 @@ ${membership_summary}
 
 ### ⚠️ Users Not Found
 
-STACKIT does not know these project users, so they did not get their project roles other than `owner`:
+These project users got no project role:
 
 %{ for email in unknown_users ~}
-- `${email}`
+- `${email}` → STACKIT does not know this user and refuses to invite them
 %{ endfor ~}
 
 **To resolve this**, each user must sign in to the [STACKIT Portal](https://portal.stackit.cloud)
 at least once. After they have signed in, re-run this building block and they will get their roles.
+A user who has left the company can be removed from the workspace instead.
 %{ endif ~}
