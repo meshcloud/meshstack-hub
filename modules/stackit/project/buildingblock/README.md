@@ -65,8 +65,9 @@ STACKIT can reject a project role for a user who is not a member of the organiza
 project user to the organization with `stackit_organization_member_role` (default
 `organization.viewer`):
 
-- It is best effort: a failed request is a warning in the run, not a failure. The role
-  assignment for that user may then fail.
+- It is best effort: a failed request is a warning in the run. The building block then looks the
+  user up, and when STACKIT does not know them it grants none of their roles and lists them in the
+  summary, so the run still succeeds.
 - It never removes a membership, not even on destroy, because a user may be in several projects.
 - The summary marks each user with ✅ once the organization role is assigned, and otherwise says
   what went wrong.
