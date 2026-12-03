@@ -56,6 +56,21 @@ run "meshstack_run_controller" {
   }
 
   assert {
+    condition     = data.external.cache_metrics.result.error == ""
+    error_message = "cache metrics could not be read: ${data.external.cache_metrics.result.error}"
+  }
+
+  assert {
+    condition     = sum(concat([0], [for s in local.cache_metrics : s.value if s.name == "building_block_runner_cache_requests_total" && try(s.labels.kind, "") == "provider-zip" && try(s.labels.result, "") != "error"])) >= 1
+    error_message = "cache metrics expected building_block_runner_cache_requests_total to count a provider zip of the noop run that the cache served, got ${jsonencode([for s in local.cache_metrics : s if s.name == "building_block_runner_cache_requests_total"])}"
+  }
+
+  assert {
+    condition     = sum(concat([0], [for s in local.cache_metrics : s.value if s.name == "building_block_runner_cache_requests_total" && try(s.labels.kind, "") == "nix" && try(s.labels.result, "") != "error"])) >= 1
+    error_message = "cache metrics expected building_block_runner_cache_requests_total to count a nix request for the aws cli of the noop run that the cache served, got ${jsonencode([for s in local.cache_metrics : s if s.name == "building_block_runner_cache_requests_total"])}"
+  }
+
+  assert {
     condition     = meshstack_building_block.github_workflow.status.succeeded
     error_message = "github workflow building block expected SUCCEEDED, got health status ${meshstack_building_block.github_workflow.status.health_status}, action ${meshstack_building_block.github_workflow.status.action}"
   }

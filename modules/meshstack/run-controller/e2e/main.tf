@@ -93,6 +93,11 @@ variable "run_controller_job_image" {
   default = "ghcr.io/meshcloud/building-block-runner:main"
 }
 
+variable "run_controller_cache_image" {
+  type    = string
+  default = "ghcr.io/meshcloud/building-block-runner-cache:latest"
+}
+
 locals {
   secrets_manager_address     = "https://prod.sm.eu01.stackit.cloud"
   secrets_manager_instance_id = var.test_context.fixtures.stackit.secrets_manager_instance_id
@@ -108,6 +113,8 @@ locals {
 
   # tflint-ignore: terraform_unused_declarations
   controller_metrics = jsondecode(data.external.controller_metrics.result.samples)
+  # tflint-ignore: terraform_unused_declarations
+  cache_metrics = jsondecode(data.external.cache_metrics.result.samples)
 }
 
 ephemeral "vault_kv_secret_v2" "ske_kubeconfig" {
@@ -155,10 +162,11 @@ module "run_controller" {
 
   bbd_display_name = "${var.test_context.run_id} Building Block Run Controller"
 
-  kubernetes_api_server_url = local.kube_host
-  kubernetes_backplane_name = "${var.test_context.run_id}-run-controller"
-  run_controller_image      = var.run_controller_image
-  run_controller_job_image  = var.run_controller_job_image
+  kubernetes_api_server_url  = local.kube_host
+  kubernetes_backplane_name  = "${var.test_context.run_id}-run-controller"
+  run_controller_image       = var.run_controller_image
+  run_controller_job_image   = var.run_controller_job_image
+  run_controller_cache_image = var.run_controller_cache_image
   # dev limits API keys to 90 days.
   runner_api_key_validity_days = 90
 
@@ -273,7 +281,7 @@ resource "meshstack_building_block" "noop" {
 data "external" "controller_metrics" {
   depends_on = [meshstack_building_block.noop]
 
-  program = ["python3", "${path.module}/read_controller_metrics.py"]
+  program = ["python3", "${path.module}/read_pod_metrics.py"]
   query = {
     secrets_manager_username = var.secrets_manager_username
     secrets_manager_password = var.secrets_manager_password
@@ -281,8 +289,26 @@ data "external" "controller_metrics" {
     kubeconfig_path          = "${var.test_context.fixtures.stackit.secrets_path_prefix}ske/cluster"
     namespace                = meshstack_tenant.this.spec.platform_tenant_id
     pod_label_selector       = "app=run-controller"
+    port                     = 2112
     metric_prefix            = "building_block_runner_tf_"
     wait_for                 = "building_block_runner_tf_provider_runs_total"
+  }
+}
+
+data "external" "cache_metrics" {
+  depends_on = [meshstack_building_block.noop]
+
+  program = ["python3", "${path.module}/read_pod_metrics.py"]
+  query = {
+    secrets_manager_username = var.secrets_manager_username
+    secrets_manager_password = var.secrets_manager_password
+    secrets_manager_mount    = local.secrets_manager_instance_id
+    kubeconfig_path          = "${var.test_context.fixtures.stackit.secrets_path_prefix}ske/cluster"
+    namespace                = meshstack_tenant.this.spec.platform_tenant_id
+    pod_label_selector       = "app=run-controller-cache"
+    port                     = 8080
+    metric_prefix            = "building_block_runner_cache_"
+    wait_for                 = "building_block_runner_cache_requests_total"
   }
 }
 

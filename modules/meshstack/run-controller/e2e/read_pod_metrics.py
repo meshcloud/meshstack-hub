@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the run-controller's metrics through the API server's pod proxy, for a `data "external"`.
+"""Read the metrics of a pod through the API server's pod proxy, for a `data "external"`.
 
 The admin kubeconfig is ephemeral in the e2e module and cannot go into a data source query, so the
 script reads it from the Secrets Manager itself. The controller sees a finished Job a little after
@@ -109,11 +109,14 @@ def read_samples(query: dict[str, str]) -> list[dict[str, Any]]:
             if p["status"].get("phase") == "Running" and "deletionTimestamp" not in p["metadata"]
         ]
         if len(running) != 1:
-            raise MetricsError(f"expected one running run-controller pod in {namespace}, found {len(running)}")
+            raise MetricsError(
+                f"expected one running pod {query['pod_label_selector']} in {namespace}, found {len(running)}"
+            )
         pod = path_of(running[0]["metadata"]["name"])
+        port = path_of(query["port"])
 
         metrics = request(
-            f"{server}/api/v1/namespaces/{namespace}/pods/{pod}:2112/proxy/metrics", headers, context=context
+            f"{server}/api/v1/namespaces/{namespace}/pods/{pod}:{port}/proxy/metrics", headers, context=context
         )
         samples = parse_samples(metrics.decode(), query["metric_prefix"])
         if any(s["name"] == query["wait_for"] for s in samples) or time.monotonic() >= deadline:
