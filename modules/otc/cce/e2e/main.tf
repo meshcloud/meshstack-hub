@@ -72,3 +72,10 @@ resource "meshstack_building_block" "this" {
     }
   }
 }
+
+# The kubeconfig carries the cluster's admin key, and a failed assertion prints every value it reads
+# into the test log. So the check runs here and only its verdict reaches the test.
+output "kubeconfig_has_cluster" {
+  # `try` because a failed run reports no kubeconfig, which is the assertion's to report.
+  value = try(yamldecode(jsondecode(meshstack_building_block.this.status.outputs["kubeconfig"].value)).clusters[0].cluster.server != "", false)
+}

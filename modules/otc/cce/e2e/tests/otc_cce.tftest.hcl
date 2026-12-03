@@ -28,7 +28,7 @@ run "otc_cce" {
   }
 
   assert {
-    condition     = strcontains(try(jsondecode(meshstack_building_block.this.status.outputs["kubeconfig"].value), ""), "clusters:")
-    error_message = "Expected a kubeconfig in kubeconfig."
+    condition     = output.kubeconfig_has_cluster
+    error_message = "Expected a kubeconfig naming the cluster's API server in kubeconfig."
   }
 }
