@@ -1,6 +1,16 @@
 locals {
   accelerator_inputs = provider::terraform::decode_tfvars(var.landing_zone_tfvars)
 
+  # The Configurator leaves rm_folders out of an export that keeps the accelerator's default folders.
+  rm_folders = lookup(local.accelerator_inputs, "rm_folders", {
+    for key, name in {
+      platform                = "Platform"
+      landing_zones_corporate = "Landing Zones - Corporate"
+      landing_zones_public    = "Landing Zones - Public"
+      sandboxes               = "Sandboxes"
+    } : key => { name = name, owner_emails = [], reader_emails = [] }
+  })
+
   # The provider reads a ref without a uuid as unknown, not as the shared runner.
   runner_ref = var.runner_ref.uuid == null ? null : var.runner_ref
 
@@ -45,7 +55,7 @@ locals {
         parent_container_id = module.accelerator.governance_folder_ids[lz.corporate ? "landing_zones_corporate" : "landing_zones_public"]
       }
     },
-    contains(keys(local.accelerator_inputs.rm_folders), "sandboxes") ? {
+    contains(keys(local.rm_folders), "sandboxes") ? {
       sandbox = {
         display_name        = "Sandbox"
         description         = "STACKIT projects in the sandboxes folder of the STACKIT Landing Zone Accelerator."
@@ -96,7 +106,7 @@ module "accelerator" {
   organization_id = local.accelerator_inputs.organization_id
   owner_email     = local.accelerator_inputs.owner_email
   region          = local.accelerator_inputs.region
-  rm_folders      = local.accelerator_inputs.rm_folders
+  rm_folders      = local.rm_folders
 
   rm_folder_parent_id = stackit_resourcemanager_folder.root.container_id
 
