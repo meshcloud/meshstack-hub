@@ -30,9 +30,7 @@ locals {
 output "summary" {
   description = "Markdown summary shown in meshPanel after the run."
   value       = <<-EOT
-    # OVHcloud Public Cloud project `${local.project_description}`
-
-    Project ID: `${ovh_cloud_project.this.project_id}`. Open it in the
+    OVHcloud Public Cloud project `${local.project_description}`, ID `${ovh_cloud_project.this.project_id}`. Open it in the
     [OVHcloud Control Panel](https://www.ovh.com/manager/#/public-cloud/pci/projects/${ovh_cloud_project.this.project_id}).
 
     | meshStack role | Members with access | IAM policy |
