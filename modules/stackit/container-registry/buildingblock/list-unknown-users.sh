@@ -9,10 +9,12 @@ set -euo pipefail
 query="$(cat)"
 resource_type="$(jq -r '.resource_type' <<<"${query}")"
 resource_id="$(jq -r '.resource_id' <<<"${query}")"
-mapfile -t emails < <(jq -r '.emails | split(",")[] | select(. != "")' <<<"${query}")
+emails_list="$(jq -r '.emails | split(",")[] | select(. != "")' <<<"${query}")"
+mapfile -t emails < <(printf '%s' "${emails_list}")
 
 # Minted here because an `external` data source's `query` and result are stored in state.
-access_token="$(bash "$(dirname "$0")/stackit-access-token.sh" | jq -r '.access_token')"
+script_dir="$(dirname "$0")"
+access_token="$(bash "${script_dir}/stackit-access-token.sh" | jq -r '.access_token')"
 
 api_get() {
   curl --silent --output - --write-out '\n%{http_code}' \
@@ -24,13 +26,14 @@ api_get() {
 result='{}'
 
 for email in "${emails[@]}"; do
-  response="$(api_get "https://authorization.api.stackit.cloud/v2/users/$(jq -rn --arg e "${email}" '$e | @uri')/memberships?resourceType=${resource_type}&resourceId=${resource_id}")"
+  encoded_email="$(jq -rn --arg e "${email}" '$e | @uri')"
+  response="$(api_get "https://authorization.api.stackit.cloud/v2/users/${encoded_email}/memberships?resourceType=${resource_type}&resourceId=${resource_id}")"
   status="${response##*$'\n'}"
   body="${response%$'\n'*}"
 
   if [[ "${status}" == 200 ]]; then
     state="$(jq -r '[.items[].role] | unique | join(",")' <<<"${body}")"
-  elif [[ "${status}" == 400 && "$(jq -r '.message // ""' <<<"${body}" 2>/dev/null)" == *"subject is not found"* ]]; then
+  elif [[ "${status}" == 400 ]] && jq -e '.message // "" | tostring | contains("subject is not found")' <<<"${body}" >/dev/null 2>&1; then
     state=unknown
   else
     echo "unexpected status ${status} looking up ${email}: ${body}" >&2
