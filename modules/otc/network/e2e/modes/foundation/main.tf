@@ -15,6 +15,7 @@ variable "test_context" {
 }
 
 # Hub mode's; the definition is deployed already.
+# tflint-ignore: terraform_unused_declarations
 variable "backplane_secrets" {
   type      = any
   sensitive = true

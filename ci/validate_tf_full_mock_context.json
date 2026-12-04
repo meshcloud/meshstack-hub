@@ -20,6 +20,10 @@
 
   "meshstack": {
     "project_identifier_suffix": "val",
+    "runner_ref": {
+      "kind": "meshBuildingBlockRunner",
+      "uuid": "00000000-0000-0000-0000-000000000000"
+    },
     "tag_schema": {
       "expiry_key": "validation-only",
       "mandatory": { "workspace": {}, "project": {}, "payment_method": {} }
@@ -60,6 +64,11 @@
       "dns": {
         "zone_name": "validation-only.example.invalid"
       }
+    },
+    "otc": {
+      "domain_name": "validation-only",
+      "region": "eu-de",
+      "mesh_tenant_id": "validation-only"
     },
     "github": {
       "owner": "meshcloud",
