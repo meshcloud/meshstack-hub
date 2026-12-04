@@ -1,0 +1,29 @@
+---
+name: OVHcloud Object Storage Bucket
+supportedPlatforms:
+  - ovh
+# The credential is the classic OVHcloud API credential of the OVHcloud Project building block,
+# created by hand, so a backplane has nothing to set up.
+requiresBackplane: false
+description: |
+  Creates an encrypted S3 Object Storage bucket in an OVHcloud Public Cloud project, with an access key that works only for that bucket.
+---
+
+# OVHcloud Object Storage Bucket Building Block
+
+Creates an S3 Object Storage bucket in the OVHcloud Public Cloud project of the tenant it is ordered
+on, encrypted with `AES256` and optionally versioned. The bucket belongs to a Public Cloud user the
+building block creates with the `objectstore_operator` role. The user's S3 credential is the
+building block's output, and its S3 policy allows this bucket only.
+
+The project ID comes from the tenant's platform tenant ID, which the OVHcloud Project building block
+sets. The default bucket name is derived from the project's description plus a random suffix.
+
+## Authentication
+
+The provider reads `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET` and `OVH_CONSUMER_KEY` from the
+environment, which the meshStack integration sets. The API endpoint is the `endpoint` input. It
+takes the same credential as the OVHcloud Project building block, see its README.
+
+<!-- BEGIN_TF_DOCS -->
+<!-- END_TF_DOCS -->
