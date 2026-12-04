@@ -11,19 +11,34 @@ variable "test_context" {
     condition     = can(var.test_context.fixtures.otc.mesh_tenant_id)
     error_message = "test_context must provide fixtures.otc.mesh_tenant_id, the tenant to order the building blocks for."
   }
+}
 
-  validation {
-    # meshstack-smoke-test has no T Cloud Public platform to build a definition against yet, so only
-    # a foundation that has deployed one can run this test.
-    condition     = try(var.test_context.mode, "hub") == "foundation"
-    error_message = "test_context.mode must be \"foundation\": this module has no hub mode yet."
-  }
+# The runner exports them as TF_VAR_<name>. Hub mode builds the backplane with them; a foundation
+# has deployed its own.
+variable "otc_access_key" {
+  type      = string
+  default   = null
+  sensitive = true
+}
+
+variable "otc_secret_key" {
+  type      = string
+  default   = null
+  sensitive = true
+}
+
+locals {
+  mode = try(var.test_context.mode, "hub")
 }
 
 module "definition" {
-  source = "./modes/foundation"
+  source = "./modes/${local.mode}"
 
   test_context = var.test_context
+  backplane_secrets = {
+    otc_access_key = var.otc_access_key
+    otc_secret_key = var.otc_secret_key
+  }
 }
 
 locals {
