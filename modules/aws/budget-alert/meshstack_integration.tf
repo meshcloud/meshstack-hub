@@ -256,12 +256,12 @@ terraform {
   required_providers {
     aws = {
       source                = "hashicorp/aws"
-      version               = ">= 5.0, < 6.0.0"
+      version               = ">= 5.0, < 6"
       configuration_aliases = [aws.management, aws.backplane]
     }
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.26.2"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

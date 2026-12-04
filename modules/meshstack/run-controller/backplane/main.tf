@@ -52,6 +52,12 @@ resource "kubernetes_cluster_role_v1" "backplane" {
     resources  = ["jobs"]
     verbs      = ["get", "list", "watch", "create", "patch"]
   }
+
+  rule {
+    api_groups = [""]
+    resources  = ["pods"]
+    verbs      = ["get", "list", "watch"]
+  }
 }
 
 resource "kubernetes_cluster_role_binding_v1" "backplane" {

@@ -4,11 +4,11 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = ">= 7.0, < 8.0.0"
+      version = ">= 7.0, < 8"
     }
     time = {
       source  = "hashicorp/time"
-      version = ">= 0.9, < 1.0.0"
+      version = ">= 0.14.0, < 0.15"
     }
   }
 }

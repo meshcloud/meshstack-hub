@@ -7,15 +7,15 @@ terraform {
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = ">= 3.0.0, < 4.0.0"
+      version = ">= 3.0.0, < 4"
     }
     stackit = {
       source  = "stackitcloud/stackit"
-      version = ">= 0.82.0, < 1.0.0"
+      version = ">= 0.123.0, < 0.124"
     }
     vault = {
       source  = "hashicorp/vault"
-      version = ">= 5.12.0, < 6.0.0"
+      version = ">= 5.12.0, < 6"
     }
   }
 }
