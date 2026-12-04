@@ -2,6 +2,9 @@ name: tofu-validate
 on:
   pull_request:
   merge_group:
+  # A pull request restores only caches of the default branch.
+  push:
+    branches: [main]
 
 concurrency:
   group: tofu-validate-${{ github.ref }}
@@ -16,6 +19,8 @@ jobs:
   validate:
     name: Validate all modules
     runs-on: ubuntu-latest
+    env:
+      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.tf-plugins
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,5 +31,11 @@ jobs:
         with:
           tofu_version: 1.13.9
           tofu_wrapper: false
+
+      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .tf-plugins
+          key: tf-plugins-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: tf-plugins-
 
       - run: bash ci/validate_tf_full.sh
