@@ -107,7 +107,7 @@ resource "meshstack_building_block_definition" "this" {
   spec = {
     display_name        = coalesce(var.bbd_display_name, "OVHcloud Object Storage Bucket")
     symbol              = "https://raw.githubusercontent.com/meshcloud/meshstack-hub/${var.hub.git_ref}/modules/ovh/storage-bucket/buildingblock/logo.png"
-    description         = coalesce(var.bbd_description, "Creates an encrypted S3 Object Storage bucket in your OVHcloud project, with an access key that works only for that bucket.")
+    description         = coalesce(var.bbd_description, "Creates an encrypted S3 Object Storage bucket in your OVHcloud project, owned by a user that may access only that bucket.")
     support_url         = "https://www.ovh.com/manager/#/public-cloud"
     target_type         = "TENANT_LEVEL"
     run_transparency    = true
@@ -115,8 +115,9 @@ resource "meshstack_building_block_definition" "this" {
 
     readme = coalesce(var.bbd_readme, chomp(<<-EOT
     This building block creates an encrypted S3 Object Storage bucket in your OVHcloud Public Cloud
-    project, and an access key that works for this bucket only. Your application talks to it
-    through the S3 endpoint with any S3 client.
+    project, owned by a Public Cloud user that may access this bucket only. You generate that user's
+    S3 credentials in the OVHcloud Control Panel, and your application talks to the bucket through
+    the S3 endpoint with any S3 client.
 
     ## 🎯 When to use it
 
@@ -127,8 +128,8 @@ resource "meshstack_building_block_definition" "this" {
     ## 💡 Usage examples
 
     **Example 1: Storing user uploads**
-    A web application stores uploaded documents in the bucket. It reads the endpoint and the access
-    and secret key from the building block outputs and uses any S3 client library.
+    A web application stores uploaded documents in the bucket. It uses the endpoint from the building
+    block outputs and the S3 credentials you generated, with any S3 client library.
 
     **Example 2: Backups with history**
     A nightly job writes database dumps to the bucket. With versioning on, an overwritten or deleted
@@ -137,16 +138,17 @@ resource "meshstack_building_block_definition" "this" {
     ## 📝 Good to know
 
     - Leave the bucket name empty to get one derived from your project and a random suffix.
-    - The access key belongs to an OVHcloud Public Cloud user that the building block creates in
-      your project. Its policy allows this bucket only.
+    - The building block creates no credentials, so none appear in meshStack. Open *Generate S3
+      Credentials*, pick the user named in the summary and generate its S3 credentials. Its policy
+      allows this bucket only.
 
     ## 📊 Shared Responsibility
 
     | Responsibility | Platform Team | Application Team |
     |---|:---:|:---:|
-    | Create the bucket and the scoped access user | ✅ | ❌ |
+    | Create the bucket and the user scoped to it | ✅ | ❌ |
     | Keep the bucket encrypted | ✅ | ❌ |
-    | Store the access and secret key safely in the application | ❌ | ✅ |
+    | Generate the S3 credentials and store them safely in the application | ❌ | ✅ |
     | Manage the objects, their lifecycle and their costs | ❌ | ✅ |
     EOT
     ))
@@ -270,17 +272,16 @@ resource "meshstack_building_block_definition" "this" {
         assignment_type = "NONE"
       }
 
-      access_key = {
-        display_name    = "Access Key"
+      s3_user = {
+        display_name    = "S3 User"
         type            = "STRING"
         assignment_type = "NONE"
       }
 
-      secret_key = {
-        display_name    = "Secret Key"
+      users_url = {
+        display_name    = "Generate S3 Credentials"
         type            = "STRING"
-        assignment_type = "NONE"
-        sensitive       = {}
+        assignment_type = "SIGN_IN_URL"
       }
 
       summary = {

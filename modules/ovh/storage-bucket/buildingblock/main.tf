@@ -17,19 +17,16 @@ locals {
 
   # Bucket regions are upper case in the API, lower case in the S3 endpoint.
   s3_endpoint = "https://s3.${lower(var.region)}.io.cloud.ovh.net"
+  users_url   = "https://www.ovh.com/manager/#/public-cloud/pci/projects/${var.project_id}/users"
 }
 
 # The application's S3 identity. It owns the bucket, so it keeps full control of it whatever its
-# policy says; the policy keeps it away from every other bucket in the project.
+# policy says; the policy keeps it away from every other bucket in the project. The application team
+# generates its S3 credentials in the Control Panel, so no key passes through meshStack or the state.
 resource "ovh_cloud_project_user" "this" {
   service_name = var.project_id
   description  = "S3 access to bucket ${local.bucket_name}"
   role_names   = ["objectstore_operator"]
-}
-
-resource "ovh_cloud_project_user_s3_credential" "this" {
-  service_name = var.project_id
-  user_id      = ovh_cloud_project_user.this.id
 }
 
 resource "ovh_cloud_project_user_s3_policy" "this" {
