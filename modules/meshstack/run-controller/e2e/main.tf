@@ -84,18 +84,18 @@ variable "azuredevops_personal_access_token" {
 
 variable "run_controller_image" {
   type        = string
-  default     = "ghcr.io/meshcloud/run-controller:main"
+  default     = "ghcr.io/meshcloud/run-controller:tf-cache-server"
   description = "Run-controller image. A controller built from runner `main` carries a version no image tag has, so the Job image needs a tag too."
 }
 
 variable "run_controller_job_image" {
   type    = string
-  default = "ghcr.io/meshcloud/building-block-runner:main"
+  default = "ghcr.io/meshcloud/building-block-runner:tf-cache-server"
 }
 
 variable "run_controller_cache_image" {
   type    = string
-  default = "ghcr.io/meshcloud/building-block-runner-cache:main"
+  default = "ghcr.io/meshcloud/building-block-runner-cache:tf-cache-server"
 }
 
 locals {
