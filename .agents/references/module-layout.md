@@ -153,7 +153,7 @@ inputs, secrets included. A flake that no `.tf` file next to its `nix/` folder c
 - [ ] `ref_name` uses `var.hub.git_ref` — no hardcoded `"main"`
 - [ ] `version_spec.draft` uses `var.hub.bbd_draft`
 - [ ] `spec.display_name`, `spec.description` and `spec.readme` are overridable via `coalesce(var.bbd_*, <the module's own text>)` — see [meshstack-integration.md](meshstack-integration.md)
-- [ ] `terraform_version` is `1.12.5` — never the panel's `1.9.0` prefill, which predates OpenTofu's short-circuiting `&&`/`||`
+- [ ] `terraform_version` is `~> 1.12`, so the runner uses the tofu of its image and downloads none — never the panel's `1.9.0` prefill, which predates OpenTofu's short-circuiting `&&`/`||`
 - [ ] `metadata.tags = var.meshstack.tags` in `meshstack_building_block_definition` resource
 - [ ] Tags are modeled via `var.meshstack.tags` (no separate top-level `variable "tags"` in integrations)
 - [ ] `building_block_definition` output is exposed as `{ uuid, version_ref }` with `version_ref` using `bbd_draft ? version_latest : version_latest_release`

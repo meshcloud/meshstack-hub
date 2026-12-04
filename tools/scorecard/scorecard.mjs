@@ -38,6 +38,8 @@ const byCodeUnits = (a, b) => (a < b ? -1 : Number(a > b));
 // 1.5.5 and an OpenTofu one above it. 1.10.0 is where OpenTofu started short-circuiting && and
 // ||, so anything below it faults on the common `var.x == null || var.x.attr` guard.
 const TERRAFORM_VERSION_FLOOR = "1.12.0";
+// A constraint lets the runner use the tofu binary of its image, so a run downloads none.
+const TERRAFORM_VERSION_CONSTRAINT = "~> 1.12";
 
 // Our own provider is still on 0.x, where a minor release is what carries breaking changes, so a
 // `< 1.0.0` bound would buy nothing. It is exempt from the upper-bound rule until it reaches 1.0.
@@ -553,7 +555,7 @@ const detectors = [
   {
     id: "bbd_terraform_version_floor",
     category: "integration",
-    name: `BBD terraform_version >= ${TERRAFORM_VERSION_FLOOR}`,
+    name: `BBD terraform_version is a constraint from ${TERRAFORM_VERSION_FLOOR}`,
     emoji: "🌱",
     fn: (mod) => {
       const content = readIntegrationTf(mod);
@@ -563,15 +565,18 @@ const detectors = [
 
       const found = [...content.matchAll(/terraform_version\s*=\s*"([^"]+)"/g)].map((m) => m[1]);
       if (found.length === 0) {
-        return { pass: false, detail: `terraform_version not set — pin "${TERRAFORM_VERSION_FLOOR}" or newer` };
+        return { pass: false, detail: `terraform_version not set — use "${TERRAFORM_VERSION_CONSTRAINT}"` };
       }
 
-      const stale = found.filter((v) => compareVersions(v, TERRAFORM_VERSION_FLOOR) < 0);
-      if (stale.length === 0) return { pass: true };
+      const failing = found.filter((v) => {
+        const lower = terraformVersionLowerBound(v);
+        return lower === null || compareVersions(lower, TERRAFORM_VERSION_FLOOR) < 0;
+      });
+      if (failing.length === 0) return { pass: true };
 
       return {
         pass: false,
-        detail: `${[...new Set(stale)].join(", ")} predates the hub floor ${TERRAFORM_VERSION_FLOOR}`,
+        detail: `${[...new Set(failing)].join(", ")} is not a constraint from ${TERRAFORM_VERSION_FLOOR} — use "${TERRAFORM_VERSION_CONSTRAINT}"`,
       };
     },
   },
@@ -1955,6 +1960,18 @@ function findExpressionEnd(text, startIndex) {
   }
 
   return text.length;
+}
+
+// Null for an exact version, an unreadable part, or no lower bound.
+export function terraformVersionLowerBound(constraint) {
+  let lower = null;
+  for (const part of constraint.split(",")) {
+    const m = /^\s*(~>|>=|>|<=|<|!=|=)?\s*(\d+(?:\.\d+)*)\s*$/.exec(part);
+    if (!m || m[1] === undefined || m[1] === "=") return null;
+    if (["<", "<=", "!="].includes(m[1])) continue;
+    if (lower === null || compareVersions(m[2], lower) > 0) lower = m[2];
+  }
+  return lower;
 }
 
 // A runner lookup describes the runner the definitions run on only if they pin it. So every call of
