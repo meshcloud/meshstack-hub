@@ -6,15 +6,16 @@ supportedPlatforms:
 # created by hand, so a backplane has nothing to set up.
 requiresBackplane: false
 description: |
-  Creates an encrypted S3 Object Storage bucket in an OVHcloud Public Cloud project, with an access key that works only for that bucket.
+  Creates an encrypted S3 Object Storage bucket in an OVHcloud Public Cloud project, owned by a user that may access only that bucket.
 ---
 
 # OVHcloud Object Storage Bucket Building Block
 
 Creates an S3 Object Storage bucket in the OVHcloud Public Cloud project of the tenant it is ordered
 on, encrypted with `AES256` and optionally versioned. The bucket belongs to a Public Cloud user the
-building block creates with the `objectstore_operator` role. The user's S3 credential is the
-building block's output, and its S3 policy allows this bucket only.
+building block creates with the `objectstore_operator` role, and whose S3 policy allows this bucket
+only. The building block creates no S3 credentials: the application team generates them for this
+user in the Control Panel, so no key passes through meshStack or the Terraform state.
 
 The project ID comes from the tenant's platform tenant ID, which the OVHcloud Project building block
 sets. The default bucket name is derived from the project's description plus a random suffix.
