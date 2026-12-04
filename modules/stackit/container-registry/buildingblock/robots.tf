@@ -126,14 +126,13 @@ resource "terraform_data" "mirrored_base_images" {
       set -euo pipefail
       export DOCKER_CONFIG="$(mktemp -d)"
       trap 'rm -rf "$DOCKER_CONFIG"' EXIT
-      printf '%s' "$REGISTRY_PASSWORD" | "$CRANE" auth login "$REGISTRY_HOST" --username "$REGISTRY_USERNAME" --password-stdin
-      "$CRANE" copy --platform linux/amd64 "$SOURCE_IMAGE" "$TARGET_IMAGE"
+      printf '%s' "$REGISTRY_PASSWORD" | crane auth login "$REGISTRY_HOST" --username "$REGISTRY_USERNAME" --password-stdin
+      crane copy --platform linux/amd64 "$SOURCE_IMAGE" "$TARGET_IMAGE"
     SH
 
     interpreter = ["bash", "-c"]
 
     environment = {
-      CRANE             = abspath("${path.module}/.crane/crane")
       SOURCE_IMAGE      = each.key
       TARGET_IMAGE      = "${local.registry_host}/${local.registry_name}/${reverse(split("/", each.key))[0]}"
       REGISTRY_HOST     = local.registry_host

@@ -114,9 +114,8 @@ Only the `linux/amd64` image is copied, because SKE nodes run on that architectu
 
 No Terraform provider copies images between registries with enough trust behind it, so the copy is
 `crane copy` from [`google/go-containerregistry`](https://github.com/google/go-containerregistry).
-`prerun.sh`, the definition's pre-run script, downloads a pinned `crane` release into `.crane/` and
-checks it against a pinned SHA-256 before anything runs it. To update `crane`, change the version and
-the checksum together, and take the checksum from the release's `checksums.txt`.
+The runner provides `crane`; on a runner without it, `prerun.sh`, the definition's pre-run script,
+installs it from nixpkgs.
 
 The copy pushes as the push robot, so it starts only once a robot is linked. An image is
 copied again when its reference or the registry name changes. Removing an image from the list leaves

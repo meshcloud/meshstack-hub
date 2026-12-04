@@ -351,30 +351,32 @@ const detectors = [
     },
   },
   {
-    id: "prerun_no_global_install",
+    id: "nix_install_guarded",
     category: "core",
-    name: "Pre-run scripts install no tools on the runner",
+    name: "Scripts install a tool with nix only where the runner lacks it",
     emoji: "🧼",
     fn: (mod) => {
       const offenders = [];
-      const scripts = collectFilesRecursive(mod.path).filter((file) => /^prerun\./.test(basename(file)));
+      let installs = false;
+      const scripts = collectFilesRecursive(mod.path).filter(
+        (file) => /^prerun\./.test(basename(file)) || file.endsWith(".tf"),
+      );
 
       for (const file of scripts) {
-        readFileSync(file, "utf-8").split("\n").forEach((line, index) => {
-          if (/\bnix\s+profile\s+(add|install)\b|\bnix-env\b.*\s(-[A-Za-z]*i[A-Za-z]*|--install)\b/.test(line)) {
-            offenders.push(`${relative(mod.path, file)}:${index + 1}`);
-          }
-        });
+        const content = readFileSync(file, "utf-8");
+        installs ||= NIX_INSTALL.test(content);
+        for (const line of unguardedNixInstallLines(content)) {
+          offenders.push(`${relative(mod.path, file)}:${line}`);
+        }
       }
 
-      if (scripts.length === 0) return { pass: null, detail: "no pre-run script" };
+      if (!installs) return { pass: null, detail: "installs no tool with nix" };
       if (offenders.length === 0) return { pass: true };
       return {
         pass: false,
         detail:
-          `installs into a nix profile, which changes the runner host (${offenders.join(", ")}). ` +
-          "Current recommendation: a flake in buildingblock/nix/ and Terraform calling `nix shell ./nix#<tool> --command …`. " +
-          "Found a better way? Use it and update .agents/references/module-layout.md#pre-run-scripts",
+          `installs into a nix profile without checking for the tool first (${offenders.join(", ")}). ` +
+          "Use `command -v <tool> >/dev/null || nix profile add nixpkgs#<attr>` — see .agents/references/module-layout.md#tools",
       };
     },
   },
@@ -415,7 +417,7 @@ const detectors = [
         pass: false,
         detail:
           `${problems.join("; ")}. A module flake lives in nix/ next to the .tf files and gives Terraform its tools through ` +
-          "`nix shell ./nix#<tool> --command …` — see .agents/references/module-layout.md#pre-run-scripts",
+          "`nix shell ./nix#<tool> --command …` — see .agents/references/module-layout.md#tools",
       };
     },
   },
@@ -2013,6 +2015,15 @@ export function summaryOutputBody(tfContent) {
   const open = masked.indexOf("{", m.index);
   const close = findMatchingBrace(masked, open);
   return close > open ? tfContent.slice(m.index, close + 1) : null;
+}
+
+const NIX_INSTALL = /\bnix\s+profile\s+(add|install)\b|\bnix-env\b.*\s(-[A-Za-z]*i[A-Za-z]*|--install)\b/;
+const GUARDED_NIX_INSTALL = /\bcommand\s+-v\s+\S+\s*>\s*\/dev\/null\s*\|\|\s*nix\s+profile\s+(add|install)\b/;
+
+export function unguardedNixInstallLines(content) {
+  return content
+    .split("\n")
+    .flatMap((line, index) => (NIX_INSTALL.test(line) && !GUARDED_NIX_INSTALL.test(line) ? [index + 1] : []));
 }
 
 export function explicitDefaultViolations(content) {

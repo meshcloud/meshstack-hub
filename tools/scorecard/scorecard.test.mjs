@@ -10,6 +10,7 @@ import {
   summaryOutputBody,
   summaryStyleViolations,
   supportedPlatformsViolations,
+  unguardedNixInstallLines,
   uuidRefLiterals,
 } from "./scorecard.mjs";
 
@@ -384,4 +385,13 @@ test("BBD outputs inside merge() are found", () => {
       var.extra_outputs,
     )`;
   assert.deepEqual(bbdOutputViolations(definitionWithOutputs(outputs), ""), ["summary (missing)"]);
+});
+
+test("a nix install behind a command -v check passes, a bare one fails", () => {
+  const script = `command -v aws >/dev/null || nix profile add nixpkgs#awscli2 >&2
+nix profile add nixpkgs#curl
+command -v jq > /dev/null || nix profile install nixpkgs#jq
+nix-env -iA nixpkgs.kubectl
+nix shell nixpkgs#gh --command gh --version`;
+  assert.deepEqual(unguardedNixInstallLines(script), [2, 4]);
 });
