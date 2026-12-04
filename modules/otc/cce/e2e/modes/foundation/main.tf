@@ -14,6 +14,12 @@ variable "test_context" {
   nullable = false
 }
 
+# Hub mode's; the definition is deployed already.
+variable "backplane_secrets" {
+  type      = any
+  sensitive = true
+}
+
 data "meshstack_building_block_definitions" "published" {
   owned_by_workspace = coalesce(var.test_context.definition_workspace, var.test_context.workspace)
 }
