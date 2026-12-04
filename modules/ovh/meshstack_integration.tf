@@ -426,7 +426,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.26.4" # meshstack_platform_type
+      version = ">= 0.29.1, < 0.30" # meshstack_platform_type
     }
   }
 }

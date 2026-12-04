@@ -7,6 +7,7 @@ import {
   identitiesFromVersions,
   issuerFromPinnedRunner,
   meshstackVariableViolation,
+  providerConstraintViolation,
   summaryOutputBody,
   summaryStyleViolations,
   supportedPlatformsViolations,
@@ -403,4 +404,25 @@ test("terraform_version lower bound comes from a constraint only", () => {
   assert.equal(terraformVersionLowerBound("1.12.5"), null);
   assert.equal(terraformVersionLowerBound("< 2.0.0"), null);
   assert.equal(terraformVersionLowerBound("latest"), null);
+});
+
+test("a provider constraint floating inside one major passes, also with a raised ceiling", () => {
+  assert.equal(providerConstraintViolation(">= 4.65.0, < 5"), null);
+  assert.equal(providerConstraintViolation(">= 4.65.0, < 6"), null);
+});
+
+test("a 0.x provider constraint floating inside one minor passes, also with a raised ceiling", () => {
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 0.30"), null);
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 0.31"), null);
+});
+
+test("a provider constraint without both bounds or with a ceiling off its line fails", () => {
+  assert.equal(providerConstraintViolation(">= 0.29.1"), "needs a < ceiling");
+  assert.equal(providerConstraintViolation("0.29.1"), "needs a >= floor");
+  assert.equal(providerConstraintViolation("~> 4.0"), "needs a >= floor");
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 0.29"), "ceiling must be a later minor, as `< 0.M`");
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 0.30.0"), "ceiling must be a later minor, as `< 0.M`");
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 1"), "ceiling must be a later minor, as `< 0.M`");
+  assert.equal(providerConstraintViolation(">= 4.65.0, < 5.0.0"), "ceiling must be a later major, as `< N`");
+  assert.equal(providerConstraintViolation(">= 4.65.0, < 4"), "ceiling must be a later major, as `< N`");
 });

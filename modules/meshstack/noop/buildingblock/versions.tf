@@ -5,7 +5,7 @@ terraform {
     # external is used to capture the AWS CLI version at apply time.
     external = {
       source  = "hashicorp/external"
-      version = ">= 2.3.0, < 3.0.0"
+      version = ">= 2.3.0, < 3"
     }
   }
 }

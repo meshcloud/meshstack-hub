@@ -4,19 +4,19 @@ terraform {
   required_providers {
     helm = {
       source  = "hashicorp/helm"
-      version = ">= 3.0.0, < 4.0.0"
+      version = ">= 3.0.0, < 4"
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = ">= 3.0.0, < 4.0.0"
+      version = ">= 3.0.0, < 4"
     }
     stackit = {
       source  = "stackitcloud/stackit"
-      version = ">= 0.98.0, < 1.0.0"
+      version = ">= 0.123.0, < 0.124"
     }
     time = {
       source  = "hashicorp/time"
-      version = ">= 0.11.0, < 1.0.0"
+      version = ">= 0.14.0, < 0.15"
     }
   }
 }

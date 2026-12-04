@@ -248,12 +248,12 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.24.0"
+      version = ">= 0.29.1, < 0.30"
     }
     aws = {
       source                = "hashicorp/aws"
       configuration_aliases = [aws.management, aws.meshcloud, aws.automation]
-      version               = ">= 6.0, < 7.0.0"
+      version               = ">= 6.0, < 7"
     }
   }
 }
