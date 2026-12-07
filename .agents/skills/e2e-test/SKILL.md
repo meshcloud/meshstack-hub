@@ -570,40 +570,10 @@ tofu destroy -auto-approve -var-file=/tmp/test-vars.tfvars.json -var="my_secret=
 
 ### Provider override for the meshstack provider snapshot
 
-The smoke tests run every e2e case against the meshstack provider built from provider `main`. Its
-snapshot is the public image `ghcr.io/meshcloud/terraform-provider-meshstack:main`, which holds the
-binary at `/terraform-provider-meshstack`. The action `override-provider` in `meshstack-smoke-test`
-copies the binary out of the image at the digest that the run resolved once, writes a CLI config
-with `dev_overrides` for `meshcloud/meshstack`, and exports `TF_CLI_CONFIG_FILE`. On meshcloud-dev the
-building block runner uses the same snapshot through the same technique.
-
-`tofu init` still resolves the module's `meshcloud/meshstack` constraint against the registry, so a
-constraint that no release satisfies fails on dev too. Plan and apply then run the snapshot,
-whatever version init selected.
-
-To use the snapshot in a local shell, do what the action does:
-
-```bash
-dir=$HOME/.cache/meshstack-provider-snapshot
-mkdir -p "$dir"
-docker pull ghcr.io/meshcloud/terraform-provider-meshstack:main
-container=$(docker create ghcr.io/meshcloud/terraform-provider-meshstack:main)
-docker cp "$container:/terraform-provider-meshstack" "$dir/"
-docker rm "$container"
-cat > "$dir/tofu.rc" <<EOF
-provider_installation {
-  dev_overrides {
-    "meshcloud/meshstack" = "$dir"
-    "registry.terraform.io/meshcloud/meshstack" = "$dir"
-  }
-  direct {}
-}
-EOF
-export TF_CLI_CONFIG_FILE=$dir/tofu.rc
-```
-
-For a provider branch, build the binary in `terraform-provider-meshstack` and point `dev_overrides`
-at its directory.
+The smoke tests and the building block runner on meshcloud-dev run every module against the meshstack
+provider built from provider `main`, through `dev_overrides`. A run on dev therefore says nothing
+about the pinned provider release. To do the same in a local shell, follow
+[Run the snapshot of `main` from OpenTofu](https://github.com/meshcloud/terraform-provider-meshstack/blob/main/DEVELOPMENT.md#run-the-snapshot-of-main-from-opentofu).
 
 ---
 
