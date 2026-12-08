@@ -25,8 +25,8 @@ output "summary" {
     It is encrypted${var.enable_versioning ? " and keeps previous object versions" : ""}.
 
     It belongs to the Public Cloud user `${ovh_cloud_project_user.this.username}`, which may use only
-    this bucket. Its S3 credentials are in the [Control Panel](${local.users_url}): enable S3 for
-    the user if it isn't yet, then view the secret key. Give them to your application, together with the endpoint above. With the AWS CLI, for example:
+    this bucket. OVHcloud has created S3 credentials for it: the access key and the secret key
+    are in the [Control Panel](${local.users_url}). Give them to your application, together with the endpoint above. With the AWS CLI, for example:
 
     ```
     aws s3 ls s3://${ovh_cloud_storage_object_bucket.this.name} --endpoint-url ${local.s3_endpoint}
