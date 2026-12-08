@@ -10,12 +10,12 @@ output "s3_endpoint" {
 
 output "s3_user" {
   value       = ovh_cloud_project_user.this.username
-  description = "Public Cloud user that may only use this bucket. Its S3 credentials are generated in the Control Panel."
+  description = "Public Cloud user that may only use this bucket. Its S3 credentials are in the Control Panel."
 }
 
 output "users_url" {
   value       = local.users_url
-  description = "Link to the project's Public Cloud users in the OVHcloud Control Panel."
+  description = "Link to the project's Object Storage users in the OVHcloud Control Panel, where the S3 credentials are."
 }
 
 output "summary" {
@@ -25,8 +25,8 @@ output "summary" {
     It is encrypted${var.enable_versioning ? " and keeps previous object versions" : ""}.
 
     It belongs to the Public Cloud user `${ovh_cloud_project_user.this.username}`, which may use only
-    this bucket. Generate its S3 credentials in the [Control Panel](${local.users_url}) and give
-    them to your application, together with the endpoint above. With the AWS CLI, for example:
+    this bucket. Its S3 credentials are in the [Control Panel](${local.users_url}): enable S3 for
+    the user if it isn't yet, then view the secret key. Give them to your application, together with the endpoint above. With the AWS CLI, for example:
 
     ```
     aws s3 ls s3://${ovh_cloud_storage_object_bucket.this.name} --endpoint-url ${local.s3_endpoint}

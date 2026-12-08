@@ -115,8 +115,8 @@ resource "meshstack_building_block_definition" "this" {
 
     readme = coalesce(var.bbd_readme, chomp(<<-EOT
     This building block creates an encrypted S3 Object Storage bucket in your OVHcloud Public Cloud
-    project, owned by a Public Cloud user that may access this bucket only. You generate that user's
-    S3 credentials in the OVHcloud Control Panel, and your application talks to the bucket through
+    project, owned by a Public Cloud user that may access this bucket only. You get that user's S3
+    credentials in the OVHcloud Control Panel, and your application talks to the bucket through
     the S3 endpoint with any S3 client.
 
     ## 🎯 When to use it
@@ -129,7 +129,7 @@ resource "meshstack_building_block_definition" "this" {
 
     **Example 1: Storing user uploads**
     A web application stores uploaded documents in the bucket. It uses the endpoint from the building
-    block outputs and the S3 credentials you generated, with any S3 client library.
+    block outputs and the user's S3 credentials, with any S3 client library.
 
     **Example 2: Backups with history**
     A nightly job writes database dumps to the bucket. With versioning on, an overwritten or deleted
@@ -138,9 +138,10 @@ resource "meshstack_building_block_definition" "this" {
     ## 📝 Good to know
 
     - Leave the bucket name empty to get one derived from your project and a random suffix.
-    - The building block creates no credentials, so none appear in meshStack. Open *Generate S3
-      Credentials*, pick the user named in the summary and generate its S3 credentials. Its policy
-      allows this bucket only.
+    - The building block creates no credentials, so none appear in meshStack. Open *S3 Credentials*,
+      find the user named in the summary and, in its menu, choose *Enable* if it isn't S3 enabled
+      yet, then *View the secret key*. The access key is shown in the table. Its policy allows this
+      bucket only.
 
     ## 📊 Shared Responsibility
 
@@ -279,7 +280,7 @@ resource "meshstack_building_block_definition" "this" {
       }
 
       users_url = {
-        display_name    = "Generate S3 Credentials"
+        display_name    = "S3 Credentials"
         type            = "STRING"
         assignment_type = "SIGN_IN_URL"
       }
