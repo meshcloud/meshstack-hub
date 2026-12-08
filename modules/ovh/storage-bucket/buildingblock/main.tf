@@ -21,8 +21,9 @@ locals {
 }
 
 # The application's S3 identity. It owns the bucket, so it keeps full control of it whatever its
-# policy says; the policy keeps it away from every other bucket in the project. The application team
-# gets its S3 credentials in the Control Panel (Object Storage, Users), so no key passes through meshStack or the state.
+# policy says; the policy keeps it away from every other bucket in the project. OVHcloud creates S3
+# credentials for the bucket owner by itself; the application team reads them in the Control Panel
+# (Object Storage, Users), so no key passes through meshStack or the state.
 resource "ovh_cloud_project_user" "this" {
   service_name = var.project_id
   description  = "S3 access to bucket ${local.bucket_name}"

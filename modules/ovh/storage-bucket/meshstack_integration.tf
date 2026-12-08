@@ -138,10 +138,11 @@ resource "meshstack_building_block_definition" "this" {
     ## 📝 Good to know
 
     - Leave the bucket name empty to get one derived from your project and a random suffix.
-    - The building block creates no credentials, so none appear in meshStack. Open *S3 Credentials*,
-      find the user named in the summary and, in its menu, choose *Enable* if it isn't S3 enabled
-      yet, then *View the secret key*. The access key is shown in the table. Its policy allows this
-      bucket only.
+    - OVHcloud creates S3 credentials for the user, but they never appear in meshStack. Open *S3
+      Credentials* and find the user named in the summary. The access key is in the table, and the
+      secret key is under *View the secret key* in the user's menu. Its policy allows this bucket
+      only.
+    - Anyone with access to the project in the OVHcloud Control Panel can read the secret key.
 
     ## 📊 Shared Responsibility
 
