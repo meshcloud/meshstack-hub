@@ -37,3 +37,10 @@ variable "project_id" {
   nullable    = false
   description = "ID of the OVHcloud Public Cloud project this building block is ordered on."
 }
+
+variable "check_empty" {
+  type        = bool
+  default     = false
+  nullable    = false
+  description = "Fail when the bucket still holds objects. Set by prerun.sh on DESTROY only."
+}
