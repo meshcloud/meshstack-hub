@@ -96,7 +96,7 @@ data "ovh_cloud_storage_object_bucket_objects" "remaining" {
 
     postcondition {
       condition     = (self.objects == null ? 0 : length(self.objects)) == 0
-      error_message = "The bucket ${local.bucket_name} still holds ${(self.objects == null ? 0 : length(self.objects))} objects or object versions. Empty it, old versions included, then delete the building block again."
+      error_message = "The bucket ${local.bucket_name} still holds objects or object versions (${(self.objects == null ? 0 : length(self.objects))}). Empty it, old versions included, then delete the building block again."
     }
   }
 }
