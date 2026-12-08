@@ -21,6 +21,9 @@ state.
 The project ID comes from the tenant's platform tenant ID, which the OVHcloud Project building block
 sets. The default bucket name is derived from the project's description plus a random suffix.
 
+The provider cannot empty a bucket. OVHcloud keeps a bucket that still holds objects in `DELETING`,
+so a destroy times out after 20 minutes, and succeeds on a retry once the bucket is empty.
+
 ## Authentication
 
 The provider reads `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET` and `OVH_CONSUMER_KEY` from the

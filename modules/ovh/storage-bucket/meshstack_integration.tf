@@ -143,6 +143,10 @@ resource "meshstack_building_block_definition" "this" {
       secret key is under *View the secret key* in the user's menu. Its policy allows this bucket
       only.
     - Anyone with access to the project in the OVHcloud Control Panel can read the secret key.
+    - Empty the bucket, old versions included, before you delete the building block. OVHcloud does
+      not delete a bucket that still holds objects: the deletion fails after 20 minutes, and you can
+      retry it once the bucket is empty. Deleting the building block deletes the user and its S3
+      credentials too.
 
     ## 📊 Shared Responsibility
 
@@ -150,8 +154,9 @@ resource "meshstack_building_block_definition" "this" {
     |---|:---:|:---:|
     | Create the bucket and the user scoped to it | ✅ | ❌ |
     | Keep the bucket encrypted | ✅ | ❌ |
-    | Generate the S3 credentials and store them safely in the application | ❌ | ✅ |
+    | Store the S3 credentials safely in the application | ❌ | ✅ |
     | Manage the objects, their lifecycle and their costs | ❌ | ✅ |
+    | Empty the bucket before deleting the building block | ❌ | ✅ |
     EOT
     ))
   }
