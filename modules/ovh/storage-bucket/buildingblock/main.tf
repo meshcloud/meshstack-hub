@@ -82,3 +82,21 @@ resource "ovh_cloud_storage_object_bucket" "this" {
     status = var.enable_versioning ? "ENABLED" : "SUSPENDED"
   }
 }
+
+# The provider cannot empty a bucket, and OVHcloud keeps a bucket that still holds objects in
+# DELETING, so a destroy would time out after 20 minutes. prerun.sh reads this listing on DESTROY
+# only, because it reads every page of the bucket.
+data "ovh_cloud_storage_object_bucket_objects" "remaining" {
+  count = var.check_empty ? 1 : 0
+
+  service_name  = var.project_id
+  bucket_id     = ovh_cloud_storage_object_bucket.this.id
+  with_versions = true
+
+  lifecycle {
+    postcondition {
+      condition     = (self.objects == null ? 0 : length(self.objects)) == 0
+      error_message = "The bucket ${local.bucket_name} still holds ${(self.objects == null ? 0 : length(self.objects))} objects or object versions. Empty it, old versions included, then delete the building block again."
+    }
+  }
+}

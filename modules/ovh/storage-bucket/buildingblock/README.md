@@ -22,7 +22,9 @@ The project ID comes from the tenant's platform tenant ID, which the OVHcloud Pr
 sets. The default bucket name is derived from the project's description plus a random suffix.
 
 The provider cannot empty a bucket. OVHcloud keeps a bucket that still holds objects in `DELETING`,
-so a destroy times out after 20 minutes, and succeeds on a retry once the bucket is empty.
+so a destroy would time out after 20 minutes. The pre-run script `prerun.sh` therefore lists the
+bucket, old versions included, on `DESTROY` and fails right away if it is not empty. On `APPLY` it
+does nothing, because the listing reads every page of the bucket.
 
 ## Authentication
 
