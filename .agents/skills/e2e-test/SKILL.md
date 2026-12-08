@@ -170,8 +170,8 @@ Add to the validation whatever else the root reads. A tenant-level block also re
   have a choice.
 - **Length budget.** 15 characters leaves room under every constraint in play: Azure storage account
   24, meshStack project identifier 30 (with the `-dev` suffix the dev instance requires), GCP WIF
-  pool 32, ske-starterkit `name` 24, STACKIT service account name 20 (so `<id>-sb`, not
-  `<id>-bucket-sa`). Keep discriminators short.
+  pool 32, ske-starterkit `name` 19 (with its random name suffix), STACKIT service account name 20
+  (so `<id>-sb`, not `<id>-bucket-sa`). Keep discriminators short.
 - **Transition.** `name_suffix` stays in `test_context` until every module has moved off it. Write
   new tests against `run_id` only.
 
