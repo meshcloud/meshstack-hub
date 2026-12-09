@@ -44,16 +44,18 @@ locals {
 data "meshstack_building_block_runner" "old" {
   count = local.runner_switch ? 1 : 0
 
-  spec = {
-    display_name = "meshcloud-hosted Runner (deprecated)"
+  # meshcloud-hosted Runner (deprecated)
+  metadata = {
+    uuid = "98520496-627d-43e6-82da-ce499179ff3f"
   }
 }
 
 data "meshstack_building_block_runner" "new" {
   count = local.runner_switch ? 1 : 0
 
-  spec = {
-    display_name = "meshcloud-hosted Runner (meshStack identity)"
+  # meshcloud-hosted Runner (meshStack identity)
+  metadata = {
+    uuid = "04c83558-6c0d-462a-ac0c-6a2326565dc2"
   }
 }
 
