@@ -14,5 +14,9 @@ terraform {
       source  = "hashicorp/tls"
       version = ">= 4.0, < 5.0.0"
     }
+    http = {
+      source  = "hashicorp/http"
+      version = ">= 3.4, < 4.0.0"
+    }
   }
 }
