@@ -68,6 +68,7 @@
     "otc": {
       "domain_name": "validation-only",
       "region": "eu-de",
+      "platform_type": "OTC",
       "mesh_tenant_id": "validation-only"
     },
     "github": {
