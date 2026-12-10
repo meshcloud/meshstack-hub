@@ -86,6 +86,8 @@ resource "ovh_cloud_storage_object_bucket" "this" {
 # The provider cannot empty a bucket, and OVHcloud keeps a bucket that still holds objects in
 # DELETING, so a destroy would time out after 20 minutes. prerun.sh reads this listing on DESTROY
 # only, because it reads every page of the bucket.
+# Nothing references it: its postcondition is the check.
+# tflint-ignore: terraform_unused_declarations
 data "ovh_cloud_storage_object_bucket_objects" "remaining" {
   service_name  = var.project_id
   bucket_id     = ovh_cloud_storage_object_bucket.this.id
