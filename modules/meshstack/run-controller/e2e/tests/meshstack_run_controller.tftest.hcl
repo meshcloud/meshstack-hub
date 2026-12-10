@@ -36,8 +36,23 @@ run "meshstack_run_controller" {
   }
 
   assert {
-    condition     = anytrue([for s in local.controller_metrics : s.name == "building_block_runner_tf_provider_runs_total" && try(s.labels.provider, "") == "hashicorp/external" && s.value >= 1])
-    error_message = "run-controller metrics expected a building_block_runner_tf_provider_runs_total series for hashicorp/external, the provider of the noop module, got ${jsonencode([for s in local.controller_metrics : s if s.name == "building_block_runner_tf_provider_runs_total"])}"
+    condition     = anytrue([for s in local.controller_metrics : s.name == "building_block_runner_tf_provider_runs_total" && try(s.labels.provider, "") == "hashicorp/external" && can(regex("^2\\.[0-9]+\\.[0-9]+$", s.labels.version)) && s.value >= 1])
+    error_message = "run-controller metrics expected a building_block_runner_tf_provider_runs_total series for hashicorp/external 2.x, the provider of the noop module, got ${jsonencode([for s in local.controller_metrics : s if s.name == "building_block_runner_tf_provider_runs_total"])}"
+  }
+
+  assert {
+    condition     = anytrue([for s in local.controller_metrics : s.name == "building_block_runner_tf_tool_runs_total" && s.labels == { tool = "awscli2", source = "wrapper" } && s.value >= 1])
+    error_message = "run-controller metrics expected building_block_runner_tf_tool_runs_total to count the aws wrapper that the noop run calls, got ${jsonencode([for s in local.controller_metrics : s if s.name == "building_block_runner_tf_tool_runs_total"])}"
+  }
+
+  # The noop state holds only terraform_data, whose built-in provider is no main provider.
+  assert {
+    condition = alltrue([for metric in ["building_block_runner_tf_state_size_bytes", "building_block_runner_tf_state_resources"] : anytrue([
+      for s in local.controller_metrics : s.name == "${metric}_count" && s.labels == { main_provider = "none" } && s.value >= 1
+      ]) && anytrue([
+      for s in local.controller_metrics : s.name == "${metric}_sum" && s.labels == { main_provider = "none" } && s.value >= 1
+    ])])
+    error_message = "run-controller metrics expected building_block_runner_tf_state_size_bytes and building_block_runner_tf_state_resources to observe the noop state with main_provider none, got ${jsonencode([for s in local.controller_metrics : s if startswith(s.name, "building_block_runner_tf_state_") && !endswith(s.name, "_bucket")])}"
   }
 
   assert {
