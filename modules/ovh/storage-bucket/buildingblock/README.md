@@ -30,7 +30,11 @@ does nothing, because the listing reads every page of the bucket.
 
 The provider reads `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET` and `OVH_CONSUMER_KEY` from the
 environment, which the meshStack integration sets. The API endpoint is the `endpoint` input. It
-takes the same credential as the OVHcloud Project building block, see its README.
+takes the same credential as the OVHcloud Project building block, see its README. Besides
+`/cloud/project/*`, which that README already lists, the bucket and its object listing use the v2
+API, so the consumer key also needs `GET`, `POST`, `PUT` and `DELETE` on:
+
+- `/v2/publicCloud/project/*`
 
 <!-- BEGIN_TF_DOCS -->
 <!-- END_TF_DOCS -->
