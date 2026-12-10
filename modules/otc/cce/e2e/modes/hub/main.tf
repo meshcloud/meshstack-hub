@@ -15,6 +15,9 @@ variable "test_context" {
       otc = object({
         domain_name = string
         region      = string
+        # The custom platform type the instance registered T Cloud Public as; the definition lists
+        # it as its supported platform. Names differ per instance, see `otc_platform_type`.
+        platform_type = string
       })
     })
   })
@@ -45,6 +48,7 @@ locals {
   meshstack = {
     owning_workspace_identifier = var.test_context.workspace
     runner_ref                  = var.test_context.meshstack.runner_ref
+    supported_platforms         = [{ name = local.otc.platform_type }]
   }
 }
 
