@@ -31,6 +31,11 @@ resource "ovh_cloud_project_user" "this" {
 }
 
 resource "ovh_cloud_project_user_s3_policy" "this" {
+  # OVHcloud creates the S3 bucket asynchronously as its owner, this user. A policy already in place
+  # denies that creation, as it allows no s3:CreateBucket, and leaves a bucket entry without an S3
+  # bucket behind.
+  depends_on = [ovh_cloud_storage_object_bucket.this]
+
   service_name = var.project_id
   user_id      = ovh_cloud_project_user.this.id
 
