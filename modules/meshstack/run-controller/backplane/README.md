@@ -46,9 +46,9 @@ static inputs. Replacing the API key reaches each runner with its building block
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4.0.0 |
-| <a name="requirement_meshstack"></a> [meshstack](#requirement\_meshstack) | >= 0.27.0 |
-| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.12, < 1.0.0 |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4 |
+| <a name="requirement_meshstack"></a> [meshstack](#requirement\_meshstack) | >= 0.29.1, < 0.30 |
+| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.14.0, < 0.15 |
 
 ## Modules
 

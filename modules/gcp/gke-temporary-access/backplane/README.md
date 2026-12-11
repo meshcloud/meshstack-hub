@@ -128,9 +128,9 @@ backplane.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_google"></a> [google](#requirement\_google) | >= 7.0, < 8.0.0 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4.0.0 |
-| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.9, < 1.0.0 |
+| <a name="requirement_google"></a> [google](#requirement\_google) | >= 7.0, < 8 |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4 |
+| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.14.0, < 0.15 |
 
 ## Modules
 

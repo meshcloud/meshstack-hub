@@ -21,8 +21,8 @@ else is closed inbound; outbound uses the network router's NAT.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.98.0, < 1.0.0 |
-| <a name="requirement_tls"></a> [tls](#requirement\_tls) | >= 4.0.0, < 5.0.0 |
+| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.124 |
+| <a name="requirement_tls"></a> [tls](#requirement\_tls) | >= 4.0.0, < 5 |
 
 ## Modules
 

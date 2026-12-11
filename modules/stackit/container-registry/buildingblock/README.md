@@ -127,11 +127,11 @@ it in the registry. The default is an empty list, which mirrors nothing.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_external"></a> [external](#requirement\_external) | >= 2.3.0, < 3.0.0 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.5.0, < 4.0.0 |
-| <a name="requirement_restapi"></a> [restapi](#requirement\_restapi) | >= 3.0.0, < 4.0.0 |
-| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.98.0, < 1.0.0 |
-| <a name="requirement_vault"></a> [vault](#requirement\_vault) | >= 5.12.0, < 6.0.0 |
+| <a name="requirement_external"></a> [external](#requirement\_external) | >= 2.3.0, < 3 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.5.0, < 4 |
+| <a name="requirement_restapi"></a> [restapi](#requirement\_restapi) | >= 3.0.0, < 4 |
+| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.124 |
+| <a name="requirement_vault"></a> [vault](#requirement\_vault) | >= 5.12.0, < 6 |
 
 ## Modules
 

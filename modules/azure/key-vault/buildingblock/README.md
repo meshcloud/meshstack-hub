@@ -68,8 +68,8 @@ targets `hub_subscription_id`.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.18.0, < 5.0.0 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.6.3, < 4.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.18.0, < 5 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.6.3, < 4 |
 
 ## Modules
 

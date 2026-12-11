@@ -36,9 +36,9 @@ proxy, set `cache_enabled = false`.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4.0.0 |
-| <a name="requirement_meshstack"></a> [meshstack](#requirement\_meshstack) | >= 0.25.0 |
-| <a name="requirement_tls"></a> [tls](#requirement\_tls) | >= 4.0.0, < 5.0.0 |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4 |
+| <a name="requirement_meshstack"></a> [meshstack](#requirement\_meshstack) | >= 0.29.1, < 0.30 |
+| <a name="requirement_tls"></a> [tls](#requirement\_tls) | >= 4.0.0, < 5 |
 
 ## Modules
 
@@ -48,11 +48,14 @@ No modules.
 
 | Name | Type |
 |------|------|
+| [kubernetes_deployment_v1.cache](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/deployment_v1) | resource |
 | [kubernetes_deployment_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/deployment_v1) | resource |
+| [kubernetes_persistent_volume_claim_v1.cache](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/persistent_volume_claim_v1) | resource |
 | [kubernetes_role_binding_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/role_binding_v1) | resource |
 | [kubernetes_role_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/role_v1) | resource |
 | [kubernetes_secret_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret_v1) | resource |
 | [kubernetes_service_account_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_account_v1) | resource |
+| [kubernetes_service_v1.cache](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_v1) | resource |
 | [meshstack_building_block_runner.this](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs/resources/building_block_runner) | resource |
 | [tls_private_key.this](https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key) | resource |
 | [meshstack_instance.this](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs/data-sources/instance) | data source |
@@ -61,6 +64,10 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| <a name="input_cache_enabled"></a> [cache\_enabled](#input\_cache\_enabled) | Runs the pull-through cache of the provider registries and of cache.nixos.org that the Jobs use. | `bool` | n/a | yes |
+| <a name="input_cache_image"></a> [cache\_image](#input\_cache\_image) | Image of the cache. | `string` | n/a | yes |
+| <a name="input_cache_storage_class"></a> [cache\_storage\_class](#input\_cache\_storage\_class) | Storage class of the cache's volume. `null` takes the cluster's default. | `string` | `null` | no |
+| <a name="input_cache_storage_gib"></a> [cache\_storage\_gib](#input\_cache\_storage\_gib) | Size of the cache's ReadWriteOnce volume in GiB. | `number` | n/a | yes |
 | <a name="input_image"></a> [image](#input\_image) | Image of the run-controller. | `string` | n/a | yes |
 | <a name="input_job_image"></a> [job\_image](#input\_job\_image) | Image of the Jobs that execute the runs. Without a tag, the run-controller appends its own version. | `string` | n/a | yes |
 | <a name="input_kubernetes_api"></a> [kubernetes\_api](#input\_kubernetes\_api) | Kubernetes API server connection data. | <pre>object({<br/>    server                 = string<br/>    cluster_ca_certificate = string<br/>    token                  = string<br/>  })</pre> | n/a | yes |

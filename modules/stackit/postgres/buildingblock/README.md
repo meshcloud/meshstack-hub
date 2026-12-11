@@ -278,7 +278,7 @@ resource "meshstack_building_block" "postgres" {
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.110.0, < 1.0.0 |
+| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.124 |
 
 ## Modules
 

@@ -48,7 +48,7 @@ the resources created in it are billed pay-as-you-go.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_ovh"></a> [ovh](#requirement\_ovh) | >= 2.0.0, < 3.0.0 |
+| <a name="requirement_ovh"></a> [ovh](#requirement\_ovh) | >= 2.0.0, < 3 |
 
 ## Modules
 
