@@ -4,7 +4,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">= 4.4.0, < 5"
+      version = ">= 4.4.0, < 6"
     }
 
     random = {
@@ -14,7 +14,7 @@ terraform {
 
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = ">= 2.35.1, < 3"
+      version = ">= 2.35.1, < 4"
     }
   }
 }

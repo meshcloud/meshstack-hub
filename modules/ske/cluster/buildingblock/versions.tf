@@ -9,7 +9,7 @@ terraform {
     stackit = {
       source = "stackitcloud/stackit"
       # 0.113 is the first release with the ephemeral SKE kubeconfig.
-      version = ">= 0.123.0, < 0.124"
+      version = ">= 0.123.0, < 0.125"
     }
     vault = {
       source  = "hashicorp/vault"
