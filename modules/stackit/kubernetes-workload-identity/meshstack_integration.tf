@@ -308,7 +308,7 @@ terraform {
     }
     stackit = {
       source  = "stackitcloud/stackit"
-      version = ">= 0.123.0, < 0.124"
+      version = ">= 0.123.0, < 0.125"
     }
   }
 }

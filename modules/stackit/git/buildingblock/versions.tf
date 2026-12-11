@@ -6,7 +6,7 @@ terraform {
       source = "stackitcloud/stackit"
       # 0.83 is the first release carrying the `stackit_git` resource this module needs. It is still
       # a beta resource as of 0.116.0 (September 2026), hence `enable_beta_resources` in provider.tf.
-      version = ">= 0.123.0, < 0.124"
+      version = ">= 0.123.0, < 0.125"
     }
     restapi = {
       source  = "Mastercard/restapi"

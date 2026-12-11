@@ -365,7 +365,7 @@ terraform {
     }
     google = {
       source  = "hashicorp/google"
-      version = ">= 7.0, < 8"
+      version = ">= 7.0, < 9"
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"

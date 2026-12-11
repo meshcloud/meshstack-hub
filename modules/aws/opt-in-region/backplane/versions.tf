@@ -3,7 +3,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.77.0, < 6"
+      version = ">= 5.77.0, < 7"
 
       configuration_aliases = [
         # This provider needs to point at the account owning your AWS Organization (organization master account)
