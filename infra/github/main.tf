@@ -71,6 +71,18 @@ resource "github_repository_ruleset" "protect_default_branch" {
       required_approving_review_count   = 1
       required_review_thread_resolution = true
     }
+    required_status_checks {
+      strict_required_status_checks_policy = false
+      required_check {
+        context = "Lint scripts and workflows"
+      }
+      required_check {
+        context = "Validate all modules"
+      }
+      required_check {
+        context = "build / build"
+      }
+    }
   }
 }
 
