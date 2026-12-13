@@ -39,7 +39,7 @@ case "${status}" in
 200) ;;
 403)
   # The first apply enables the service. Before that the project has no registry to link.
-  if [[ "$(printf '%s' "${body}" | jq -r '.message // ""')" == "Service not enabled" ]]; then
+  if printf '%s' "${body}" | jq -e '.message == "Service not enabled"' >/dev/null; then
     report false
   fi
   fail "unexpected status 403 listing ${list_url}: ${body}"
@@ -49,8 +49,9 @@ case "${status}" in
   ;;
 esac
 
-mapfile -t registries < <(printf '%s' "${body}" | jq -r --arg pattern "${registry_name_pattern}" \
-  '.artifactories[] | select(.state == "Active" and (.name | test($pattern))) | .name')
+registry_names="$(printf '%s' "${body}" | jq -r --arg pattern "${registry_name_pattern}" \
+  '.artifactories[] | select(.state == "Active" and (.name | test($pattern))) | .name')"
+mapfile -t registries < <(printf '%s' "${registry_names}")
 
 case "${#registries[@]}" in
 0) report false ;;
