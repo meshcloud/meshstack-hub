@@ -41,6 +41,13 @@
       "entra_tenant_id": "00000000-0000-0000-0000-000000000000",
       "mesh_tenant_id": "validation-only"
     },
+    "aks": {
+      "subscription_id": "00000000-0000-0000-0000-000000000000",
+      "resource_group_name": "validation-only",
+      "cluster_name": "validation-only",
+      "platform_uuid": "00000000-0000-0000-0000-000000000000",
+      "landing_zone_name": "validation-only"
+    },
     "gcp": {
       "project_id": "validation-only",
       "mesh_tenant_id": "validation-only",
