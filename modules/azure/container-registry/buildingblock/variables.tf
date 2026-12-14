@@ -142,12 +142,6 @@ variable "retention_days" {
   }
 }
 
-variable "trust_policy_enabled" {
-  type        = bool
-  description = "Enable content trust policy (Premium SKU only)"
-  default     = false
-}
-
 variable "private_dns_zone_id" {
   type        = string
   description = "Private DNS Zone ID for private endpoint. Use 'System' for Azure-managed zone, or provide custom zone ID. Only used when private_endpoint_enabled is true."

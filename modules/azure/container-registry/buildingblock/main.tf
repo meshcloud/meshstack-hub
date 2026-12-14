@@ -69,7 +69,6 @@ resource "azurerm_container_registry" "acr" {
   data_endpoint_enabled         = var.data_endpoint_enabled && var.sku == "Premium" ? true : false
   network_rule_bypass_option    = var.network_rule_bypass_option
   retention_policy_in_days      = var.sku == "Premium" && var.retention_days > 0 ? var.retention_days : 0
-  trust_policy_enabled          = var.sku == "Premium" ? var.trust_policy_enabled : false
 
   dynamic "network_rule_set" {
     for_each = length(var.allowed_ip_ranges) > 0 ? [1] : []
@@ -137,12 +136,11 @@ resource "azurerm_private_dns_zone" "acr_dns" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "acr_dns_link" {
-  count                 = var.private_endpoint_enabled && var.sku == "Premium" && var.private_dns_zone_id == "System" ? 1 : 0
-  name                  = "${var.acr_name}-dns-link"
-  resource_group_name   = azurerm_resource_group.acr.name
-  private_dns_zone_name = azurerm_private_dns_zone.acr_dns[0].name
-  virtual_network_id    = local.vnet_id
-  tags                  = var.tags
+  count               = var.private_endpoint_enabled && var.sku == "Premium" && var.private_dns_zone_id == "System" ? 1 : 0
+  name                = "${var.acr_name}-dns-link"
+  private_dns_zone_id = azurerm_private_dns_zone.acr_dns[0].id
+  virtual_network_id  = local.vnet_id
+  tags                = var.tags
 
   depends_on = [
     azurerm_private_dns_zone.acr_dns,
