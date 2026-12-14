@@ -65,8 +65,8 @@ validate_dir() {
 	log="$workdir/$(tr '/' '_' <<< "$1").log"
 	# The provider registry occasionally resets a connection under this many
 	# parallel inits. One retry costs a second and removes the flake.
-	(cd "$dir" && { tofu init -backend=false -input=false -no-color ||
-		tofu init -backend=false -input=false -no-color; } &&
+	(cd "$dir" && { tofu init -upgrade -backend=false -input=false -no-color ||
+		tofu init -upgrade -backend=false -input=false -no-color; } &&
 		tofu validate -no-color) > "$log" 2>&1 ||
 		echo "$dir" >> "$workdir/failed"
 }
