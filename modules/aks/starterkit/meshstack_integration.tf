@@ -35,8 +35,8 @@ variable "landing_zone_refs" {
 
 variable "archive_repo_on_destroy" {
   type        = bool
-  default     = true
-  description = "Archive the GitHub repository when the starter kit is deleted. Set to false to delete it."
+  default     = false
+  description = "Archive the GitHub repository when the starter kit is deleted, instead of deleting it."
 }
 
 variable "notification_subscribers" {
