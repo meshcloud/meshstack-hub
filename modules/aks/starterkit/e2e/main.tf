@@ -14,17 +14,7 @@ variable "test_context" {
   }
 }
 
-variable "github_app_id" {
-  type    = string
-  default = null
-}
-
-variable "github_app_installation_id" {
-  type    = string
-  default = null
-}
-
-variable "github_app_private_key" {
+variable "aks_starterkit_github_app_private_key" {
   type      = string
   sensitive = true
   default   = null
@@ -39,9 +29,7 @@ module "definition" {
 
   test_context = var.test_context
   backplane_secrets = {
-    github_app_id              = var.github_app_id
-    github_app_installation_id = var.github_app_installation_id
-    github_app_private_key     = var.github_app_private_key
+    github_app_private_key = var.aks_starterkit_github_app_private_key
   }
 }
 

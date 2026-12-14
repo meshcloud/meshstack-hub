@@ -46,7 +46,12 @@
       "resource_group_name": "validation-only",
       "cluster_name": "validation-only",
       "platform_uuid": "00000000-0000-0000-0000-000000000000",
-      "landing_zone_name": "validation-only"
+      "landing_zone_name": "validation-only",
+      "github": {
+        "owner": "validation-only",
+        "app_id": "0",
+        "app_installation_id": "0"
+      }
     },
     "gcp": {
       "project_id": "validation-only",

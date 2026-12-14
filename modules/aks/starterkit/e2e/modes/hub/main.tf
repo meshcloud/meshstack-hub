@@ -11,15 +11,17 @@ variable "test_context" {
       azure = object({
         entra_tenant_id = string
       })
-      github = object({
-        owner = string
-      })
       aks = object({
         subscription_id     = string
         resource_group_name = string
         cluster_name        = string
         platform_uuid       = string
         landing_zone_name   = string
+        github = object({
+          owner               = string
+          app_id              = string
+          app_installation_id = string
+        })
       })
     })
   })
@@ -28,9 +30,7 @@ variable "test_context" {
 
 variable "backplane_secrets" {
   type = object({
-    github_app_id              = string
-    github_app_installation_id = string
-    github_app_private_key     = string
+    github_app_private_key = string
   })
   sensitive = true
   nullable  = false
@@ -44,7 +44,7 @@ variable "backplane_secrets" {
 
 locals {
   aks    = var.test_context.fixtures.aks
-  github = var.test_context.fixtures.github
+  github = var.test_context.fixtures.aks.github
 
   meshstack = {
     owning_workspace_identifier = var.test_context.workspace
@@ -87,8 +87,8 @@ module "github_repository" {
 
   github = {
     org                 = local.github.owner
-    app_id              = var.backplane_secrets.github_app_id
-    app_installation_id = var.backplane_secrets.github_app_installation_id
+    app_id              = local.github.app_id
+    app_installation_id = local.github.app_installation_id
     app_pem_file        = var.backplane_secrets.github_app_private_key
   }
 }
@@ -104,8 +104,8 @@ module "github_connector" {
   github = {
     repo_definition_uuid = module.github_repository.building_block_definition.uuid
     org                  = local.github.owner
-    app_id               = var.backplane_secrets.github_app_id
-    app_installation_id  = var.backplane_secrets.github_app_installation_id
+    app_id               = local.github.app_id
+    app_installation_id  = local.github.app_installation_id
     app_pem_file         = var.backplane_secrets.github_app_private_key
   }
 
@@ -138,7 +138,6 @@ module "aks_starterkit" {
   # in DNS, so nothing probes the app.
   github_template_repo_path = "likvid-bank/aks-starterkit-template"
   apps_base_domain          = "likvid-k8s.msh.host"
-  archive_repo_on_destroy   = false
 
   project_tags = {
     dev = {
