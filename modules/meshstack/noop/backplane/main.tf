@@ -42,8 +42,9 @@ resource "google_secret_manager_secret" "runner_private_key" {
 }
 
 resource "google_secret_manager_secret_version" "runner_private_key" {
-  secret         = google_secret_manager_secret.runner_private_key.id
-  secret_data_wo = resource.tls_private_key.runner.private_key_pem_pkcs8
+  secret                 = google_secret_manager_secret.runner_private_key.id
+  secret_data_wo         = resource.tls_private_key.runner.private_key_pem_pkcs8
+  secret_data_wo_version = "1"
 }
 
 resource "google_secret_manager_secret" "runner_config" {
