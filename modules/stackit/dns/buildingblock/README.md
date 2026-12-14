@@ -34,6 +34,12 @@ pass the `kubeconfig.yaml` of the cluster that runs cert-manager. The block inst
 with a service account key that has `dns.admin` on the project. Pass the `dns01_solver` from the
 summary to `wildcard_certs` of `kubernetes/ingress-controller`.
 
+Before destroy removes the webhook, it deletes the open Challenges this webhook solves for names in
+the zone and every Certificate behind them that is not Ready yet, then waits up to five minutes until
+cert-manager has cleaned the Challenges up. Without the webhook, the finalizer of an open Challenge
+blocks its namespace forever. This step uses `kubectl` and `jq` from the runner and never fails the
+destroy.
+
 ## Permissions
 
 The run authenticates via Workload Identity Federation as the platform's STACKIT service account,
