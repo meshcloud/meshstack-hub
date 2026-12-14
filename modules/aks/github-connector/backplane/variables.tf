@@ -24,3 +24,8 @@ variable "acr" {
   }
 }
 
+variable "create_clusterissuer_reader" {
+  type        = bool
+  default     = true
+  description = "Create the cluster-wide `clusterissuer-reader` ClusterRole that connector building blocks bind to. Set to false when another backplane on the same cluster already created it."
+}
