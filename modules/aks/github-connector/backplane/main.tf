@@ -37,12 +37,16 @@ resource "azurerm_container_registry" "acr" {
 # Service principal used by GitHub Actions to push images to ACR.
 # Granted AcrPush (not Contributor) — scoped to this registry only.
 
+data "azuread_client_config" "current" {}
+
 resource "azuread_application" "bb_github_connector_acr" {
   display_name = "${var.resource_prefix}-acr"
+  owners       = [data.azuread_client_config.current.object_id]
 }
 
 resource "azuread_service_principal" "bb_github_connector_acr" {
   client_id = azuread_application.bb_github_connector_acr.client_id
+  owners    = [data.azuread_client_config.current.object_id]
 }
 
 resource "azuread_service_principal_password" "bb_github_connector_acr" {
