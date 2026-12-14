@@ -11,7 +11,7 @@ locals {
 }
 
 provider "helm" {
-  kubernetes {
+  kubernetes = {
     host                   = local.kubeconfig_cluster["server"]
     cluster_ca_certificate = base64decode(local.kubeconfig_cluster["certificate-authority-data"])
 
