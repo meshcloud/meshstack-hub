@@ -53,6 +53,8 @@ module "ai_llm_integration" {
   # STACKIT offers AI Model Serving only in eu01.
   stackit_region = "eu01"
 
+  secrets_manager_definition_ref = module.secrets_manager_integration.building_block_definition.ref
+
   approval_policies = var.approval_policies
 
   meshstack = { owning_workspace_identifier = var.workspace, tags = var.tags.building_block, runner_ref = local.runner_ref }
@@ -92,6 +94,8 @@ resource "meshstack_building_block" "ai_llm" {
 
 module "git_integration" {
   source = "github.com/meshcloud/meshstack-hub//modules/stackit/git?ref=${var.hub.git_ref}"
+
+  secrets_manager_definition_ref = module.secrets_manager_integration.building_block_definition.ref
 
   approval_policies = var.approval_policies
 
@@ -141,6 +145,8 @@ module "container_registry_integration" {
 
   # STACKIT offers Container Registry only in eu01.
   stackit_region = "eu01"
+
+  secrets_manager_definition_ref = module.secrets_manager_integration.building_block_definition.ref
 
   approval_policies = var.approval_policies
 

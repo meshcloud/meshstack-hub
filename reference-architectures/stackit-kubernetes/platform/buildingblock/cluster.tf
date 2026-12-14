@@ -7,6 +7,8 @@ locals {
 module "cluster_integration" {
   source = "github.com/meshcloud/meshstack-hub//modules/ske/cluster?ref=${var.hub.git_ref}"
 
+  secrets_manager_definition_ref = module.secrets_manager_integration.building_block_definition.ref
+
   approval_policies = var.approval_policies
 
   meshstack = { owning_workspace_identifier = var.workspace, tags = var.tags.building_block, runner_ref = local.runner_ref }
