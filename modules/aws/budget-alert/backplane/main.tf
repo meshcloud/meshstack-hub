@@ -104,6 +104,6 @@ resource "aws_cloudformation_stack_set_instance" "permissions_in_target_accounts
     organizational_unit_ids = var.building_block_target_ou_ids
   }
 
-  region         = "eu-central-1"
-  stack_set_name = aws_cloudformation_stack_set.permissions_in_target_accounts.name
+  stack_set_instance_region = "eu-central-1"
+  stack_set_name            = aws_cloudformation_stack_set.permissions_in_target_accounts.name
 }
