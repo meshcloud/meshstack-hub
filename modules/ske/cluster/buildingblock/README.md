@@ -30,7 +30,7 @@ place. `release_on_destroy` cannot change once the cluster is managed.
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
 | <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4 |
-| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.124 |
+| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.125 |
 | <a name="requirement_vault"></a> [vault](#requirement\_vault) | >= 5.12.0, < 6 |
 
 ## Modules

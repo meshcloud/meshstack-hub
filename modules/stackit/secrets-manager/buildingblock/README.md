@@ -31,7 +31,7 @@ The roles are project-wide: they open every Secrets Manager instance in the proj
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
 | <a name="requirement_external"></a> [external](#requirement\_external) | >= 2.3.0, < 3 |
-| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.124 |
+| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.125 |
 
 ## Modules
 
