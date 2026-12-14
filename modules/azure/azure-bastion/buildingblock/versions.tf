@@ -6,7 +6,7 @@ terraform {
     # validate on 4.x. Add `location` to those four before raising this floor.
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">= 4.0.0, < 5"
+      version = ">= 4.0.0, < 6"
     }
     time = {
       source  = "hashicorp/time"

@@ -134,7 +134,7 @@ resource "azurerm_lb_rule" "vmss_lb_rule" {
   frontend_ip_configuration_name = "PublicIPAddress"
   backend_address_pool_ids       = [azurerm_lb_backend_address_pool.vmss_backend_pool[0].id]
   probe_id                       = azurerm_lb_probe.vmss_health_probe[0].id
-  enable_floating_ip             = false
+  floating_ip_enabled            = false
   idle_timeout_in_minutes        = 4
 }
 

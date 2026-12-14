@@ -24,7 +24,7 @@ resource "azurerm_storage_account" "tfstates" {
 
 resource "azurerm_storage_container" "tfstates" {
   name                  = "tfstates"
-  storage_account_name  = azurerm_storage_account.tfstates.name
+  storage_account_id    = azurerm_storage_account.tfstates.id
   container_access_type = "private"
 }
 
@@ -55,6 +55,6 @@ resource "azurerm_role_assignment" "ghaction_tfstate" {
   description          = "allows the ${azurerm_user_assigned_identity.ghactions.name} UAMI to read/write terraform state"
 
   principal_id = azurerm_user_assigned_identity.ghactions.principal_id
-  scope        = azurerm_storage_container.tfstates.resource_manager_id
+  scope        = azurerm_storage_container.tfstates.id
 }
 

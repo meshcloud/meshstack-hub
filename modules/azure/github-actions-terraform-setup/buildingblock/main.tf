@@ -23,5 +23,5 @@ resource "azurerm_role_assignment" "project_admins_blobs" {
   description          = "Allow developer assigned the 'Project Admin' role via meshStack to work directly with terraform state"
 
   principal_id = data.azuread_group.project_admins.object_id
-  scope        = azurerm_storage_container.tfstates.resource_manager_id
+  scope        = azurerm_storage_container.tfstates.id
 }

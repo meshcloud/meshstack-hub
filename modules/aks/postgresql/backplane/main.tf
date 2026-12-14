@@ -42,9 +42,9 @@ resource "azurerm_subnet" "bb_postgresql" {
 
   address_prefixes = ["10.226.0.0/16"]
 
-  service_endpoints = [
-    "Microsoft.Storage",
-  ]
+  service_endpoint {
+    service = "Microsoft.Storage"
+  }
 
   delegation {
     name = "delegation"
@@ -65,9 +65,8 @@ resource "azurerm_private_dns_zone" "bb_postgresql" {
 
 }
 resource "azurerm_private_dns_zone_virtual_network_link" "bb_postgresql" {
-  name                  = "bb-postgresql"
-  resource_group_name   = azurerm_resource_group.bb_postgresql.name
-  private_dns_zone_name = azurerm_private_dns_zone.bb_postgresql.name
-  virtual_network_id    = data.azurerm_virtual_network.aks.id
+  name                = "bb-postgresql"
+  private_dns_zone_id = azurerm_private_dns_zone.bb_postgresql.id
+  virtual_network_id  = data.azurerm_virtual_network.aks.id
 }
 

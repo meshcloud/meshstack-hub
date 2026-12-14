@@ -64,7 +64,7 @@ resource "azurerm_key_vault" "key_vault" {
   sku_name                      = "standard"
   soft_delete_retention_days    = 7
   purge_protection_enabled      = true
-  enable_rbac_authorization     = true
+  rbac_authorization_enabled    = true
   public_network_access_enabled = var.public_network_access_enabled
   tags                          = var.tags
 }
@@ -106,12 +106,11 @@ resource "azurerm_private_dns_zone" "key_vault_dns" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "key_vault_dns_link" {
-  count                 = var.private_endpoint_enabled && var.private_dns_zone_id == "System" ? 1 : 0
-  name                  = "${var.key_vault_name}-dns-link"
-  resource_group_name   = azurerm_resource_group.key_vault.name
-  private_dns_zone_name = azurerm_private_dns_zone.key_vault_dns[0].name
-  virtual_network_id    = local.vnet_id
-  tags                  = var.tags
+  count               = var.private_endpoint_enabled && var.private_dns_zone_id == "System" ? 1 : 0
+  name                = "${var.key_vault_name}-dns-link"
+  private_dns_zone_id = azurerm_private_dns_zone.key_vault_dns[0].id
+  virtual_network_id  = local.vnet_id
+  tags                = var.tags
 
   depends_on = [
     azurerm_private_dns_zone.key_vault_dns,
