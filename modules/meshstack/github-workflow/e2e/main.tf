@@ -7,12 +7,14 @@ variable "test_context" {
 
     fixtures = object({
       github = object({
-        owner      = string
-        repository = string
+        repository = object({
+          owner = string
+          name  = string
 
-        # Base branch the per-run ephemeral branch forks from — normally the fixture repository's
-        # default branch. Workflow files are NOT committed here; see `github_branch.ephemeral`.
-        branch = optional(string, "main")
+          # Base branch the per-run ephemeral branch forks from — normally the fixture repository's
+          # default branch. Workflow files are NOT committed here; see `github_branch.ephemeral`.
+          branch = optional(string, "main")
+        })
       })
     })
   })
@@ -49,9 +51,9 @@ variable "github_async" {
 }
 
 locals {
-  execution_mode = var.github_async ? "async" : "sync"
+  github_repo = var.test_context.fixtures.github.repository
 
-  github_repository_name = one(slice(split("/", var.test_context.fixtures.github.repository), 1, 2))
+  execution_mode = var.github_async ? "async" : "sync"
 
   # The variant is part of the name so a leaked branch is attributable to a run *and* a case, and so
   # a leak can never block the sibling test file later in the same run.
@@ -67,9 +69,9 @@ locals {
 # This lives in the e2e module rather than the backplane on purpose: a real platform team wants the
 # workflows on a durable branch they chose. The ephemeral branch is a property of the test.
 resource "github_branch" "ephemeral" {
-  repository    = local.github_repository_name
+  repository    = local.github_repo.name
   branch        = local.ephemeral_branch
-  source_branch = var.test_context.fixtures.github.branch
+  source_branch = local.github_repo.branch
 }
 
 module "github_workflow" {
@@ -78,11 +80,11 @@ module "github_workflow" {
   bbd_display_name         = "${var.test_context.run_id} GitHub Workflow Building Block"
   integration_display_name = "${var.test_context.run_id} GitHub Integration"
 
-  github_owner               = var.test_context.fixtures.github.owner
+  github_owner               = local.github_repo.owner
   github_app_id              = var.github_app_id
   github_app_installation_id = var.github_app_installation_id
   github_app_private_key     = var.github_app_private_key
-  github_repository          = var.test_context.fixtures.github.repository
+  github_repository          = "${local.github_repo.owner}/${local.github_repo.name}"
   github_branch              = github_branch.ephemeral.branch
   github_async               = var.github_async
 

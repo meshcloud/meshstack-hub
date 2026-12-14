@@ -178,7 +178,8 @@ Add to the validation whatever else the root reads. A tenant-level block also re
 Two groups keep `test_context` navigable: **`fixtures.<cloud>`** for resources inside the instance,
 **`meshstack`** for settings of the instance itself (its tag schema, its identifier rules). Neither
 is a place for a loose new top-level key. `workspace`, `project` and `meshstack_endpoint` predate
-the second group.
+the second group. `fixtures.github` is grouped by e2e purpose: `repository` for workflow tests, `app`
+for modules that create repositories.
 
 ### The mode modules
 
@@ -333,9 +334,9 @@ Give each case its **own ephemeral slice of the fixture**, created and destroyed
 
 ```hcl
 resource "github_branch" "ephemeral" {
-  repository    = local.github_repository_name
+  repository    = var.test_context.fixtures.github.repository.name
   branch        = "${var.test_context.run_id}/github-workflow-${local.execution_mode}"
-  source_branch = var.test_context.fixtures.github.branch # base branch to fork from
+  source_branch = var.test_context.fixtures.github.repository.branch # base branch to fork from
 }
 ```
 

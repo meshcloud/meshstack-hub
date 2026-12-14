@@ -16,9 +16,11 @@ variable "test_context" {
 
     fixtures = object({
       github = object({
-        owner      = string
-        repository = string
-        branch     = optional(string, "main")
+        repository = object({
+          owner  = string
+          name   = string
+          branch = optional(string, "main")
+        })
       })
       gitlab = object({
         project_id = string
@@ -99,6 +101,8 @@ variable "run_controller_cache_image" {
 }
 
 locals {
+  github_repo = var.test_context.fixtures.github.repository
+
   secrets_manager_address     = "https://prod.sm.eu01.stackit.cloud"
   secrets_manager_instance_id = var.test_context.fixtures.stackit.secrets_manager_instance_id
 
@@ -108,8 +112,6 @@ locals {
   project_identifier = "${var.test_context.run_id}-rc${var.test_context.meshstack.project_identifier_suffix}"
 
   runner_ref = jsondecode(jsondecode(meshstack_building_block.run_controller.status.outputs["runner_ref"].value))
-
-  github_repository_name = one(slice(split("/", var.test_context.fixtures.github.repository), 1, 2))
 
   # tflint-ignore: terraform_unused_declarations
   controller_metrics = jsondecode(data.external.controller_metrics.result.samples)
@@ -313,9 +315,9 @@ data "external" "cache_metrics" {
 }
 
 resource "github_branch" "ephemeral" {
-  repository    = local.github_repository_name
+  repository    = local.github_repo.name
   branch        = "${var.test_context.run_id}/run-controller-github-workflow"
-  source_branch = var.test_context.fixtures.github.branch
+  source_branch = local.github_repo.branch
 }
 
 module "github_workflow" {
@@ -324,11 +326,11 @@ module "github_workflow" {
   bbd_display_name         = "${var.test_context.run_id} Run Controller GitHub Workflow"
   integration_display_name = "${var.test_context.run_id} Run Controller GitHub Integration"
 
-  github_owner               = var.test_context.fixtures.github.owner
+  github_owner               = local.github_repo.owner
   github_app_id              = var.github_app_id
   github_app_installation_id = var.github_app_installation_id
   github_app_private_key     = var.github_app_private_key
-  github_repository          = var.test_context.fixtures.github.repository
+  github_repository          = "${local.github_repo.owner}/${local.github_repo.name}"
   github_branch              = github_branch.ephemeral.branch
   github_async               = false
   github_destroy_workflow    = "destroy.yml"

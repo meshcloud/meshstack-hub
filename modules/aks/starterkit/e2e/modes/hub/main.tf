@@ -17,7 +17,9 @@ variable "test_context" {
         cluster_name        = string
         platform_uuid       = string
         landing_zone_name   = string
-        github = object({
+      })
+      github = object({
+        app = object({
           owner               = string
           app_id              = string
           app_installation_id = string
@@ -43,8 +45,8 @@ variable "backplane_secrets" {
 }
 
 locals {
-  aks    = var.test_context.fixtures.aks
-  github = var.test_context.fixtures.aks.github
+  aks        = var.test_context.fixtures.aks
+  github_app = var.test_context.fixtures.github.app
 
   meshstack = {
     owning_workspace_identifier = var.test_context.workspace
@@ -86,9 +88,9 @@ module "github_repository" {
   bbd_display_name = "${var.test_context.run_id} GitHub Repository"
 
   github = {
-    org                 = local.github.owner
-    app_id              = local.github.app_id
-    app_installation_id = local.github.app_installation_id
+    org                 = local.github_app.owner
+    app_id              = local.github_app.app_id
+    app_installation_id = local.github_app.app_installation_id
     app_pem_file        = var.backplane_secrets.github_app_private_key
   }
 }
@@ -103,9 +105,9 @@ module "github_connector" {
 
   github = {
     repo_definition_uuid = module.github_repository.building_block_definition.uuid
-    org                  = local.github.owner
-    app_id               = local.github.app_id
-    app_installation_id  = local.github.app_installation_id
+    org                  = local.github_app.owner
+    app_id               = local.github_app.app_id
+    app_installation_id  = local.github_app.app_installation_id
     app_pem_file         = var.backplane_secrets.github_app_private_key
   }
 
@@ -133,7 +135,7 @@ module "aks_starterkit" {
     "github-actions-connector" = module.github_connector.building_block_definition.version_ref
   }
 
-  github_org = local.github.owner
+  github_org = local.github_app.owner
   # Its manifests need the `letsencrypt` ClusterIssuer the dev cluster has. Its ingress host is not
   # in DNS, so nothing probes the app.
   github_template_repo_path = "likvid-bank/aks-starterkit-template"

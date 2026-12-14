@@ -47,7 +47,7 @@ provider "vault" {
 }
 
 provider "github" {
-  owner = var.test_context.fixtures.github.owner
+  owner = local.github_repo.owner
 
   app_auth {
     id              = var.github_app_id
