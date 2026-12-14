@@ -268,6 +268,7 @@ resource "azurerm_monitor_activity_log_alert" "service_health" {
 
   name                = "${var.name}-service-health-alert"
   resource_group_name = var.resource_group_name
+  location            = "global"
   scopes              = ["/subscriptions/${data.azurerm_client_config.current.subscription_id}"]
   description         = "Service Health issues affecting the sandbox subscription"
 
@@ -295,6 +296,7 @@ resource "azurerm_monitor_activity_log_alert" "bastion_resource_health" {
 
   name                = "${var.name}-bastion-resource-health"
   resource_group_name = azurerm_resource_group.bastion.name
+  location            = "global"
   scopes              = [azurerm_bastion_host.bastion.id]
   description         = "Resource health issues with Azure Bastion Host"
 
@@ -322,6 +324,7 @@ resource "azurerm_monitor_activity_log_alert" "subscription_resource_health" {
 
   name                = "${var.name}-subscription-resource-health"
   resource_group_name = azurerm_resource_group.bastion.name
+  location            = "global"
   scopes              = ["/subscriptions/${data.azurerm_client_config.current.subscription_id}"]
   description         = "Resource health issues for any resource in the sandbox subscription"
 
@@ -349,6 +352,7 @@ resource "azurerm_monitor_activity_log_alert" "admin_activity" {
 
   name                = "${var.name}-admin-activity-alert"
   resource_group_name = azurerm_resource_group.bastion.name
+  location            = "global"
   scopes              = ["/subscriptions/${data.azurerm_client_config.current.subscription_id}"]
   description         = "Administrative activities and failures in the sandbox subscription"
 
