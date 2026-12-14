@@ -33,6 +33,12 @@ variable "landing_zone_refs" {
   description = "Landing zone references keyed by stage (usually dev and prod), e.g. the `.ref` outputs of the meshstack_landingzone resources/backplane that owns them."
 }
 
+variable "archive_repo_on_destroy" {
+  type        = bool
+  default     = true
+  description = "Archive the GitHub repository when the starter kit is deleted. Set to false to delete it."
+}
+
 variable "notification_subscribers" {
   type    = list(string)
   default = []
@@ -224,6 +230,14 @@ EOT
         display_name           = "Github Org"
         is_environment         = false
         type                   = "STRING"
+        updateable_by_consumer = false
+      }
+      "archive_repo_on_destroy" = {
+        argument               = jsonencode(var.archive_repo_on_destroy)
+        assignment_type        = "STATIC"
+        display_name           = "Archive Repo on Destroy"
+        is_environment         = false
+        type                   = "BOOLEAN"
         updateable_by_consumer = false
       }
       "github_repo_input_repo_visibility" = {
