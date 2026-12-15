@@ -60,11 +60,44 @@ resource "ionoscloud_group" "this" {
   manage_dbaas                   = each.value.privileged
 }
 
-resource "ionoscloud_share" "this" {
-  for_each = local.roles
-
-  group_id        = ionoscloud_group.this[each.key].id
+# One share per role, created one after another: the IONOS API answers concurrent shares of the same
+# datacenter with a 500, so only one of them succeeds per apply.
+resource "ionoscloud_share" "admin" {
+  group_id        = ionoscloud_group.this["admin"].id
   resource_id     = ionoscloud_datacenter.this.id
-  edit_privilege  = each.value.edit_privilege
-  share_privilege = each.value.share_privilege
+  edit_privilege  = local.roles.admin.edit_privilege
+  share_privilege = local.roles.admin.share_privilege
+}
+
+resource "ionoscloud_share" "user" {
+  group_id        = ionoscloud_group.this["user"].id
+  resource_id     = ionoscloud_datacenter.this.id
+  edit_privilege  = local.roles.user.edit_privilege
+  share_privilege = local.roles.user.share_privilege
+
+  depends_on = [ionoscloud_share.admin]
+}
+
+resource "ionoscloud_share" "reader" {
+  group_id        = ionoscloud_group.this["reader"].id
+  resource_id     = ionoscloud_datacenter.this.id
+  edit_privilege  = local.roles.reader.edit_privilege
+  share_privilege = local.roles.reader.share_privilege
+
+  depends_on = [ionoscloud_share.user]
+}
+
+moved {
+  from = ionoscloud_share.this["admin"]
+  to   = ionoscloud_share.admin
+}
+
+moved {
+  from = ionoscloud_share.this["user"]
+  to   = ionoscloud_share.user
+}
+
+moved {
+  from = ionoscloud_share.this["reader"]
+  to   = ionoscloud_share.reader
 }
