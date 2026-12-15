@@ -13,6 +13,8 @@
 #     is writing a lock file that only covers this machine's platform; only the
 #     lock file check below needs a complete one.
 #   * the directories are independent, so they run in parallel.
+#
+# With --fix-lock-files it only regenerates the lock files that fail the check.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
@@ -99,9 +101,23 @@ check_lock_file() {
 	if ((status)); then
 		echo "Regenerate it with tofu in $1 and commit it:"
 		echo "  tofu init -backend=false"
-		echo "  tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64"
+		echo "  $lock_cmd"
 	fi
 	return "$status"
+}
+
+# shellcheck disable=SC2329 # invoked through xargs below
+fix_lock_file() {
+	local log
+	log="$workdir/$(tr '/' '_' <<< "$1").log"
+	check_lock_file "$1" "$log.lock" > /dev/null 2>&1 && return
+	echo "Regenerating $1/.terraform.lock.hcl"
+	# shellcheck disable=SC2086 # lock_cmd holds a command line
+	(cd "$1" && tofu_init && $lock_cmd -no-color) > "$log" 2>&1 || {
+		echo "::error::regenerating the lock file of $1 failed"
+		cat "$log"
+		return 1
+	}
 }
 
 # shellcheck disable=SC2329 # invoked through xargs below
@@ -118,8 +134,13 @@ validate_dir() {
 			echo "$dir" >> "$workdir/failed"
 	fi
 }
-export -f tofu_init check_lock_file validate_dir
-export workdir
+export -f tofu_init check_lock_file fix_lock_file validate_dir
+export workdir lock_cmd="tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64"
+
+if [[ ${1:-} == --fix-lock-files ]]; then
+	xargs -P "$jobs" -I{} bash -c 'fix_lock_file "$@"' _ {} < "$workdir/lock_dirs"
+	exit
+fi
 
 xargs -P "$jobs" -I{} bash -c 'validate_dir "$@"' _ {} <<< "$dirs"
 

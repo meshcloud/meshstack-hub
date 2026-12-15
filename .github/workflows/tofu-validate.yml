@@ -1,7 +1,9 @@
 name: tofu-validate
+# dependabot-lock-files.yml dispatches this for the commit it pushes.
 on:
   pull_request:
   merge_group:
+  workflow_dispatch:
   # A pull request restores only caches of the default branch.
   push:
     branches: [main]

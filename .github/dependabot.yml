@@ -15,6 +15,7 @@ updates:
           - minor
           - patch
           - major
+  # dependabot-lock-files.yml regenerates the lock files on these pull requests.
   # Raises only the ceiling of a provider constraint; a person raises the floor when a module needs it.
   - package-ecosystem: opentofu
     directories:

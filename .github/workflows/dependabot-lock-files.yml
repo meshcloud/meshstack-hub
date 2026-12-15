@@ -1,0 +1,59 @@
+name: Dependabot lock files
+
+# Dependabot keeps the old `constraints` of a lock file when it raises a constraint ceiling, which
+# fails the lock file check of tofu-validate.yml.
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lock-files:
+    name: Regenerate lock files
+    if: github.actor == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/opentofu/') # zizmor: ignore[bot-conditions] a person's push to the branch must not get a commit on top
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # pushes the lock file commit to the pull request branch
+      actions: write # dispatches the workflows that check the pushed commit
+    env:
+      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.tf-plugins
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }} # zizmor: ignore[artipacked] the push step needs the persisted token
+
+      # Keep the version in step with flake.nix.
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.9
+          tofu_wrapper: false
+
+      - uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .tf-plugins
+          key: tf-plugins-${{ github.run_id }}
+          restore-keys: tf-plugins-
+
+      - run: bash ci/validate_tf_full.sh --fix-lock-files
+
+      # A push with GITHUB_TOKEN starts no workflow runs, a workflow_dispatch is the exception, so
+      # this dispatches every workflow that posts a required check on the pushed commit.
+      # `@dependabot recreate` drops the commit, and the next run of this job adds it again.
+      - name: Push lock files and run the checks on them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git add --all -- '*.terraform.lock.hcl'
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deps): regenerate lock files"
+          git push
+          for workflow in tofu-validate.yml build.yml lint.yml; do
+            gh workflow run "$workflow" --ref "$BRANCH"
+          done

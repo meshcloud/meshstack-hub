@@ -99,7 +99,9 @@ start with `tofu init -upgrade -backend=false`. The lock file covers providers o
 
 `ci/validate_tf_full.sh` fails a pull request when such a folder has no lock file, or when
 regenerating it at the recorded versions does not give the committed bytes, for example after a
-constraint changed.
+constraint changed. `ci/validate_tf_full.sh --fix-lock-files` regenerates every lock file that fails
+this check. On a Dependabot pull request, which leaves the old `constraints` in a lock file,
+`.github/workflows/dependabot-lock-files.yml` runs it and pushes the result.
 
 <!-- scorecard-checks: try_explained -->
 ## Guarding Expressions with `try`
