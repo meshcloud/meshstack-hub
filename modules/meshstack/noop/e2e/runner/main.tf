@@ -28,8 +28,8 @@ resource "meshstack_payment_method" "noop_e2e" {
   }
 }
 
-# Cloud Run pulls Docker Hub images through mirror.gcr.io, which can serve an old build of a moving
-# tag for hours. GHCR and Docker Hub have the same digest, so the e2e pins the runner to the current one.
+# Cloud Run pulls Docker Hub images through mirror.gcr.io, which misses new builds of this image for
+# hours. Cloud Run pulls public GHCR images directly, so the e2e pins the current GHCR digest.
 data "http" "runner_image_token" {
   url = "https://ghcr.io/token?scope=repository:meshcloud/tf-block-runner:pull"
 }
@@ -46,7 +46,7 @@ data "http" "runner_image_manifest" {
 module "backplane" {
   source = "../../backplane"
 
-  gcp_runner_image = "docker.io/meshcloud/tf-block-runner@${data.http.runner_image_manifest.response_headers["Docker-Content-Digest"]}"
+  gcp_runner_image = "ghcr.io/meshcloud/tf-block-runner@${data.http.runner_image_manifest.response_headers["Docker-Content-Digest"]}"
 
   meshstack_workspace_identifier = var.test_context.workspace
   meshstack_endpoint             = var.test_context.meshstack_endpoint
