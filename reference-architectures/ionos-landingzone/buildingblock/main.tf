@@ -51,10 +51,9 @@ module "datacenter_integration" {
   ionos_datacenter_name_prefix = var.datacenter_name_prefix
   ionos_user_force_sec_auth    = var.ionos_user_force_sec_auth
 
-  # A platform type of its own, named after the platform: its name is unique across the meshStack
-  # instance, so a shared `IONOS` would make a second landing zone in the same instance fail.
-  ionos_platform_type              = upper("IONOS-${var.platform_identifier}")
-  ionos_platform_type_display_name = "IONOS Cloud (${var.platform_identifier})"
+  # The display name is unique across the meshStack instance too, like the name.
+  ionos_platform_type              = var.platform_type
+  ionos_platform_type_display_name = var.platform_type == "IONOS" ? "IONOS Cloud" : "IONOS Cloud (${var.platform_type})"
   ionos_platform_type_create       = true
 
   hub = var.hub

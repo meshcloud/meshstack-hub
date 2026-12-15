@@ -51,10 +51,10 @@ Running this reference architecture:
 1. Checks that the administrator can sign in and list the contract's users.
 2. Creates a **meshStack location**, unless the global location is chosen.
 3. Sources the [`ionos/datacenter`](../../modules/ionos/datacenter) integration, which creates the
-   meshStack **platform type** `IONOS-<PLATFORM IDENTIFIER>`, one per landing zone so that several
-   can share a meshStack instance, and registers the **IONOS Cloud Datacenter** platform, its default
-   landing zone and the datacenter building block definition as the landing zone's mandatory building
-   block.
+   meshStack **platform type**, `IONOS` by default, and registers the **IONOS Cloud Datacenter**
+   platform, its default landing zone and the datacenter building block definition as the landing
+   zone's mandatory building block. A platform type name is unique across the meshStack instance,
+   so a second IONOS Cloud landing zone in the same instance names another one.
 
 For every meshStack project in the landing zone, the datacenter building block then:
 

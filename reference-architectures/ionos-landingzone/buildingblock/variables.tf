@@ -9,6 +9,17 @@ variable "platform_identifier" {
   }
 }
 
+variable "platform_type" {
+  type        = string
+  nullable    = false
+  description = "Name of the meshStack platform type the platform is registered as, which this run creates: uppercase letters, digits and dashes. It is unique across the meshStack instance, so a second landing zone in the same instance needs another one."
+
+  validation {
+    condition     = can(regex("^[A-Z0-9-]{1,30}$", var.platform_type))
+    error_message = "platform_type must be 1-30 uppercase letters, digits, or dashes."
+  }
+}
+
 variable "ionos_username" {
   type        = string
   nullable    = false

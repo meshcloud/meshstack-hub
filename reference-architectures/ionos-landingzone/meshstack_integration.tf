@@ -173,8 +173,8 @@ resource "meshstack_building_block_definition" "this" {
     ## 📦 Resources created
 
     - **meshStack location** – named after the platform identifier, unless the global one is used.
-    - **IONOS Cloud Datacenter platform** – its own platform type `IONOS-PLATFORM` (PLATFORM being the
-      platform identifier), the platform and its default landing zone.
+    - **IONOS Cloud Datacenter platform** – the platform type, `IONOS` unless you name another one,
+      the platform and its default landing zone.
     - **IONOS Cloud Datacenter building block definition** – the landing zone's mandatory building
       block. Per project it creates a virtual datacenter, one group per meshStack role with a share on
       the datacenter, and an IONOS Cloud user for every member who has none yet.
@@ -238,6 +238,17 @@ resource "meshstack_building_block_definition" "this" {
         value_validation_regex         = "^[a-z0-9-]{1,30}$"
         validation_regex_error_message = "platform_identifier must be 1-30 lowercase letters, digits, or dashes."
         display_order                  = 10
+      }
+
+      platform_type = {
+        display_name                   = "Platform Type"
+        description                    = "Name of the meshStack platform type this run creates. It is unique across the meshStack instance: a second IONOS Cloud landing zone in the same instance needs another one."
+        type                           = "STRING"
+        assignment_type                = "USER_INPUT"
+        default_value                  = jsonencode("IONOS")
+        value_validation_regex         = "^[A-Z0-9-]{1,30}$"
+        validation_regex_error_message = "platform_type must be 1-30 uppercase letters, digits, or dashes."
+        display_order                  = 15
       }
 
       ionos_username = {
