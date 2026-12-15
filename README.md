@@ -144,6 +144,9 @@ This prepares the environment with `opentofu`, `terraform-docs`, `pre-commit`, a
 - Include:
   - `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `providers.tf`, `APP_TEAM_README.md`
   - A `summary` output written in the [summary style](.agents/references/terraform-conventions.md#summary-output).
+  - A `.terraform.lock.hcl` in `buildingblock/`, generated with
+    `tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64`
+    after `tofu init` (see [Dependency Lock File](.agents/references/terraform-conventions.md#dependency-lock-file)).
   - A `README.md` describing the module’s purpose and usage.
 
 ---
