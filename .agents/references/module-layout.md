@@ -143,6 +143,7 @@ inputs, secrets included. A flake that no `.tf` file next to its `nix/` folder c
 - [ ] `meshstack_integration.tf` present at the module root
 - [ ] Provider versions float within one breaking-change line (`>= X.Y.Z, < N`, on 0.x `< 0.M`) in `versions.tf` and `meshstack_integration.tf`
 - [ ] `buildingblock/.terraform.lock.hcl` generated with tofu for all three platforms — see [terraform-conventions.md § Dependency Lock File](terraform-conventions.md#dependency-lock-file)
+- [ ] Every terraform implementation in `meshstack_integration.tf` sets `enforce_lock_file = true` — see [meshstack-integration.md](meshstack-integration.md#dependency-lock-file-enforce_lock_file)
 - [ ] Variables in `snake_case` with cloud-provider prefix in `meshstack_integration.tf` (e.g. `azure_tenant_id`)
 - [ ] `buildingblock/README.md` with YAML front-matter
 - [ ] BBD `readme` field uses `chomp(<<-EOT)` inline (no `file()`), starts with plain-text description (no `#` heading), and includes usage motivation, 1–2 examples, and a shared responsibility table with ✅ / ❌ — see [bbd-readme.md](bbd-readme.md)

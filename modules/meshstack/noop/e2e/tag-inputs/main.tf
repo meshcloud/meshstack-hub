@@ -318,6 +318,7 @@ resource "meshstack_building_block_definition" "noop_tag_inputs" {
         repository_path   = "modules/meshstack/noop/e2e/tag-inputs/buildingblock"
         repository_url    = "https://github.com/meshcloud/meshstack-hub.git"
         terraform_version = "~> 1.12"
+        enforce_lock_file = true
       }
     }
 

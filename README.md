@@ -146,7 +146,8 @@ This prepares the environment with `opentofu`, `terraform-docs`, `pre-commit`, a
   - A `summary` output written in the [summary style](.agents/references/terraform-conventions.md#summary-output).
   - A `.terraform.lock.hcl` in `buildingblock/`, generated with
     `tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64`
-    after `tofu init` (see [Dependency Lock File](.agents/references/terraform-conventions.md#dependency-lock-file)).
+    after `tofu init` (see [Dependency Lock File](.agents/references/terraform-conventions.md#dependency-lock-file)),
+    and `enforce_lock_file = true` in the definition's terraform implementation.
   - A `README.md` describing the module’s purpose and usage.
 
 ---

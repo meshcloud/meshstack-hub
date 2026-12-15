@@ -247,8 +247,9 @@ Some modules have only `buildingblock/`, and maybe `backplane/`. Create the defi
 [Create a building block definition](https://raw.githubusercontent.com/meshcloud/terraform-provider-meshstack/main/skills/terraform-provider-meshstack/SKILL.md#create-a-building-block-definition)
 shows. Point its OpenTofu implementation at the repository
 `https://github.com/meshcloud/meshstack-hub.git`, the path `modules/<platform>/<service>/buildingblock`
-and a commit SHA as the ref. Take its inputs from `variables.tf` and the README in `buildingblock/`,
-and call `backplane/` as a module with the same `?ref=`.
+and a commit SHA as the ref, and set `enforce_lock_file = true`: every `buildingblock/` commits its
+`.terraform.lock.hcl`, and the runner then checks it. Take its inputs from `variables.tf` and the
+README in `buildingblock/`, and call `backplane/` as a module with the same `?ref=`.
 
 ## Set up the backplane
 

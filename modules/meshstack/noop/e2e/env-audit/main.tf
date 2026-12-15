@@ -36,6 +36,7 @@ resource "meshstack_building_block_definition" "env_audit" {
         repository_path   = "modules/meshstack/noop/e2e/env-audit/buildingblock"
         repository_url    = "https://github.com/meshcloud/meshstack-hub.git"
         terraform_version = "~> 1.12"
+        enforce_lock_file = true
         pre_run_script    = file("${path.module}/buildingblock/prerun.sh")
       }
     }

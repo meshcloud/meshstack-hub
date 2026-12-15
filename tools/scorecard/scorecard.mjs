@@ -572,6 +572,22 @@ const detectors = [
     },
   },
   {
+    id: "bbd_enforce_lock_file",
+    category: "integration",
+    name: "every terraform implementation sets enforce_lock_file = true",
+    emoji: "🔏",
+    fn: (mod) => {
+      const content = readIntegrationTf(mod);
+      if (!content) return { pass: false, detail: "no integration file" };
+
+      if (!runsTerraform(mod)) return { pass: null, detail: "not applicable — non-terraform implementation" };
+
+      const missing = terraformImplementationsWithoutEnforcedLockFile(content);
+      if (missing === 0) return { pass: true };
+      return { pass: false, detail: `${missing} terraform implementation(s) without \`enforce_lock_file = true\`` };
+    },
+  },
+  {
     id: "bbd_draft",
     category: "integration",
     name: "version_spec.draft uses var.hub.bbd_draft",
@@ -1974,6 +1990,12 @@ function findExpressionEnd(text, startIndex) {
   }
 
   return text.length;
+}
+
+export function terraformImplementationsWithoutEnforcedLockFile(content) {
+  const implementations = content.match(/^[ \t]*terraform\s*=\s*\{/gm)?.length ?? 0;
+  const enforced = content.match(/^[ \t]*enforce_lock_file\s*=\s*true\b/gm)?.length ?? 0;
+  return Math.max(implementations - enforced, 0);
 }
 
 // Null for an exact version, an unreadable part, or no lower bound.

@@ -85,6 +85,8 @@ another name needs its own exception in `.gitignore`, which ignores lock files e
 constraints above stay: the lock file records the provider version the constraint resolved to and
 the hashes of its packages. A provider release that is published again under the same version with
 other content no longer matches those hashes, and only the lock file detects that.
+The runner checks the lock file only for a definition that sets `enforce_lock_file = true`, see
+[meshstack-integration.md](meshstack-integration.md#dependency-lock-file-enforce_lock_file).
 
 Generate it with OpenTofu. Terraform records `registry.terraform.io` providers, which OpenTofu does
 not match. Record the platforms of the runner images and of developers:

@@ -182,6 +182,7 @@ EOT
       terraform = {
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         terraform_version              = "~> 1.12"
+        enforce_lock_file              = true
         ref_name                       = var.hub.git_ref
         repository_path                = "modules/aks/starterkit/buildingblock"
         use_mesh_http_backend_fallback = true
@@ -347,7 +348,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.29.1, < 0.30"
+      version = ">= 0.29.3, < 0.30"
     }
   }
 }

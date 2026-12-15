@@ -37,7 +37,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.29.1, < 0.30"
+      version = ">= 0.29.3, < 0.30"
     }
   }
 }
@@ -70,6 +70,16 @@ The scorecard fails an exact version and a constraint whose lower bound is below
 reports `➖` for every implementation type that has no such field: `manual`, `github_workflows`,
 `gitlab_pipeline` and `azure_devops_pipeline`. The `ref_name` check is skipped for the same types — a pipeline
 implementation's `ref_name` is a branch in the customer's own repository, not a hub release.
+
+<!-- scorecard-checks: bbd_enforce_lock_file -->
+## Dependency lock file (`enforce_lock_file`)
+
+Every terraform implementation sets `enforce_lock_file = true`. The runner then runs `tofu init`
+without `-upgrade` and fails a run when the `.terraform.lock.hcl` of
+[Dependency Lock File](terraform-conventions.md#dependency-lock-file) is missing or does not match.
+Set it explicitly: the provider defaults it to `true` only when it creates a definition, so a
+definition created before keeps `false`. It needs meshstack provider 0.29.3, meshStack 2026.53.0
+and building-block-runner 2.3.0; an older runner ignores it.
 
 <!-- scorecard-checks: variable_hub, variable_meshstack, bbd_draft, bbd_tags_forwarded, bbd_inputs_explicit_defaults -->
 ## Shared Variable Conventions
@@ -146,9 +156,10 @@ resource "meshstack_building_block_definition" "this" {
   # ... other required fields ...
     implementation = {
       terraform = {
-        repository_url  = "https://github.com/meshcloud/meshstack-hub.git"
-        repository_path = "modules/<provider>/<service>/buildingblock"
-        ref_name        = var.hub.git_ref   # always use var.hub.git_ref, never hardcode "main"
+        repository_url    = "https://github.com/meshcloud/meshstack-hub.git"
+        repository_path   = "modules/<provider>/<service>/buildingblock"
+        ref_name          = var.hub.git_ref   # always use var.hub.git_ref, never hardcode "main"
+        enforce_lock_file = true
       }
     }
   # ...

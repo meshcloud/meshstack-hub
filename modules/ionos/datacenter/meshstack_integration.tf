@@ -282,6 +282,7 @@ resource "meshstack_building_block_definition" "this" {
         repository_path                = "modules/ionos/datacenter/buildingblock"
         ref_name                       = var.hub.git_ref
         async                          = false
+        enforce_lock_file              = true
         use_mesh_http_backend_fallback = true
         pre_run_script                 = <<-SH
           exec python3 ./prerun.py "$@"
@@ -395,7 +396,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.28.1"
+      version = ">= 0.29.3"
     }
   }
 }

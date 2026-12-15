@@ -196,6 +196,7 @@ resource "meshstack_building_block_definition" "this" {
     implementation = {
       terraform = {
         terraform_version              = "~> 1.12"
+        enforce_lock_file              = true
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "modules/ske/forgejo-connector/buildingblock"
         ref_name                       = var.hub.git_ref
@@ -351,9 +352,8 @@ terraform {
 
   required_providers {
     meshstack = {
-      source = "meshcloud/meshstack"
-      # 0.25.2 is the first release that accepts `spec.approval_policies`.
-      version = ">= 0.29.1, < 0.30"
+      source  = "meshcloud/meshstack"
+      version = ">= 0.29.3, < 0.30"
     }
   }
 }

@@ -11,6 +11,7 @@ import {
   summaryOutputBody,
   summaryStyleViolations,
   supportedPlatformsViolations,
+  terraformImplementationsWithoutEnforcedLockFile,
   terraformVersionLowerBound,
   unguardedNixInstallLines,
   unguardedOutputReads,
@@ -397,6 +398,19 @@ command -v jq > /dev/null || nix profile install nixpkgs#jq
 nix-env -iA nixpkgs.kubectl
 nix shell nixpkgs#gh --command gh --version`;
   assert.deepEqual(unguardedNixInstallLines(script), [2, 4]);
+});
+
+test("each terraform implementation needs its own enforce_lock_file = true", () => {
+  const impl = (extra) => `
+    implementation = {
+      terraform = {
+        terraform_version = "~> 1.12"${extra}
+      }
+    }`;
+  assert.equal(terraformImplementationsWithoutEnforcedLockFile(impl("\n        enforce_lock_file = true")), 0);
+  assert.equal(terraformImplementationsWithoutEnforcedLockFile(impl("")), 1);
+  assert.equal(terraformImplementationsWithoutEnforcedLockFile(impl("\n        enforce_lock_file = false")), 1);
+  assert.equal(terraformImplementationsWithoutEnforcedLockFile(impl("\n        enforce_lock_file = true") + impl("")), 1);
 });
 
 test("terraform_version lower bound comes from a constraint only", () => {
