@@ -28,6 +28,12 @@ variable "ionos_location" {
   description = "IONOS Cloud location datacenters are created in."
 }
 
+variable "ionos_datacenter_name_prefix" {
+  type        = string
+  default     = ""
+  description = "Prefix of every datacenter name, which is `<prefix>-<workspace>-<project>`. Tells apart the datacenters of several meshStack instances that share one contract. Empty for none."
+}
+
 variable "ionos_user_force_sec_auth" {
   type        = bool
   default     = true
@@ -287,16 +293,24 @@ resource "meshstack_building_block_definition" "this" {
         argument        = jsonencode(var.ionos_location)
       }
 
+      datacenter_name_prefix = {
+        display_name    = "Datacenter Name Prefix"
+        description     = "Prefix of the datacenter name, empty for none."
+        type            = "STRING"
+        assignment_type = "STATIC"
+        argument        = jsonencode(var.ionos_datacenter_name_prefix)
+      }
+
       workspace_identifier = {
         display_name    = "Workspace Identifier"
-        description     = "First part of the datacenter name."
+        description     = "Part of the datacenter name after the prefix."
         type            = "STRING"
         assignment_type = "WORKSPACE_IDENTIFIER"
       }
 
       project_identifier = {
         display_name    = "Project Identifier"
-        description     = "Second part of the datacenter name."
+        description     = "Last part of the datacenter name."
         type            = "STRING"
         assignment_type = "PROJECT_IDENTIFIER"
       }

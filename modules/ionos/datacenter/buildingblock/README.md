@@ -7,9 +7,9 @@ description: Creates an IONOS Cloud virtual datacenter with one group per meshSt
 
 # IONOS Cloud Datacenter Building Block
 
-Creates an IONOS Cloud virtual datacenter named `<workspace>-<project>`, one group per meshStack
-project role (`admin`, `user`, `reader`) and a share that grants each group access to the
-datacenter.
+Creates an IONOS Cloud virtual datacenter named `<prefix>-<workspace>-<project>` (the prefix is
+optional), one group per meshStack project role (`admin`, `user`, `reader`) and a share that grants
+each group access to the datacenter.
 
 ## Users
 

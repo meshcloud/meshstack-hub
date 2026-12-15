@@ -1,5 +1,5 @@
 locals {
-  datacenter_name = "${var.workspace_identifier}-${var.project_identifier}"
+  datacenter_name = join("-", compact([var.datacenter_name_prefix, var.workspace_identifier, var.project_identifier]))
 
   # What each meshStack project role may do. Group privileges apply contract-wide, the share limits
   # them to this datacenter. Nobody gets create_datacenter: a team's datacenter is this one.
