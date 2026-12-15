@@ -19,6 +19,10 @@ yarn-error.log*
 *.tfstate*
 *tfvars*
 .terraform.lock.hcl
+# The folders a building block definition runs; ci/validate_tf_full.sh checks them.
+!**/buildingblock/.terraform.lock.hcl
+!/modules/kubernetes/platform/.terraform.lock.hcl
+!/modules/stackit/service-account-federation/e2e/probe/.terraform.lock.hcl
 .env
 __pycache__/
 *.pyc
