@@ -9,9 +9,9 @@
 #   * one plugin cache for the whole run, so each provider version is fetched
 #     once instead of once per directory,
 #   * TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE, without which OpenTofu
-#     re-fetches every provider it cannot match against a committed lock file -
-#     and this repo commits none. The "break" is writing a lock file that only
-#     covers this machine's platform; we throw those away.
+#     re-fetches every provider it cannot match against a lock file. The "break"
+#     is writing a lock file that only covers this machine's platform; only the
+#     lock file check below needs a complete one.
 #   * the directories are independent, so they run in parallel.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -59,18 +59,66 @@ dirs=$(find modules infra reference-architectures -name '*.tf' \
 	-not -path '*/.terraform/*' \
 	-print0 | xargs -0 -n1 dirname | sort -u)
 
+# Every buildingblock folder, plus whatever else a terraform implementation names.
+{
+	find modules reference-architectures -type d -name buildingblock -not -path '*/.terraform/*' \
+		-exec sh -c 'ls "$1"/*.tf > /dev/null 2>&1 && echo "$1"' _ {} \;
+	grep -rhoE --include='*.tf' \
+		'repository_path[[:space:]]*=[[:space:]]*"(modules|reference-architectures)/[^"]+"' \
+		modules reference-architectures | cut -d'"' -f2
+} | sort -u > "$workdir/lock_dirs"
+
+# The provider registry occasionally resets a connection under this many
+# parallel inits. One retry costs a second and removes the flake.
+# shellcheck disable=SC2329 # invoked through xargs below
+tofu_init() {
+	tofu init "$@" -backend=false -input=false -no-color ||
+		tofu init "$@" -backend=false -input=false -no-color
+}
+
+# Rebuilt from its recorded versions alone, a current lock file comes out byte for
+# byte the same, which catches a missing provider or hash and a changed constraint.
+# Without recorded hashes the cache cannot serve a package, so this fetches each
+# provider once more.
+# shellcheck disable=SC2329 # invoked through xargs below
+check_lock_file() {
+	local lock="$1/.terraform.lock.hcl" committed="$2" status=0
+	if [[ ! -f $lock ]]; then
+		echo "$lock is missing."
+		return 1
+	fi
+	cp "$lock" "$committed"
+	awk '/^#/ || /^provider / || /^  version / || /^}/' "$committed" > "$lock"
+	if ! (cd "$1" && unset TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE && tofu_init); then
+		status=1
+	elif ! diff -u "$committed" "$lock"; then
+		echo "$lock is not current."
+		status=1
+	fi
+	cp "$committed" "$lock"
+	if ((status)); then
+		echo "Regenerate it with tofu in $1 and commit it:"
+		echo "  tofu init -backend=false"
+		echo "  tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64"
+	fi
+	return "$status"
+}
+
 # shellcheck disable=SC2329 # invoked through xargs below
 validate_dir() {
 	local dir="$1" log
 	log="$workdir/$(tr '/' '_' <<< "$1").log"
-	# The provider registry occasionally resets a connection under this many
-	# parallel inits. One retry costs a second and removes the flake.
-	(cd "$dir" && { tofu init -upgrade -backend=false -input=false -no-color ||
-		tofu init -upgrade -backend=false -input=false -no-color; } &&
-		tofu validate -no-color) > "$log" 2>&1 ||
-		echo "$dir" >> "$workdir/failed"
+	if grep -qxF "$dir" "$workdir/lock_dirs"; then
+		check_lock_file "$dir" "$log.lock" > "$log.lock_check" 2>&1 ||
+			echo "$dir" >> "$workdir/lock_failed"
+		(cd "$dir" && tofu_init && tofu validate -no-color) > "$log" 2>&1 ||
+			echo "$dir" >> "$workdir/failed"
+	else
+		(cd "$dir" && tofu_init -upgrade && tofu validate -no-color) > "$log" 2>&1 ||
+			echo "$dir" >> "$workdir/failed"
+	fi
 }
-export -f validate_dir
+export -f tofu_init check_lock_file validate_dir
 export workdir
 
 xargs -P "$jobs" -I{} bash -c 'validate_dir "$@"' _ {} <<< "$dirs"
@@ -80,6 +128,12 @@ sort -o "$workdir/failed" "$workdir/failed"
 sed 's/#.*//; s/[[:space:]]*$//' "$known_failures" | grep -v '^$' | sort > "$workdir/known"
 
 status=0
+while read -r dir; do
+	echo "::error::$dir has no current lock file"
+	cat "$workdir/$(tr '/' '_' <<< "$dir").log.lock_check"
+	status=1
+done < <(sort "$workdir/lock_failed" 2> /dev/null)
+
 while read -r dir; do
 	echo "::error::$dir does not load"
 	cat "$workdir/$(tr '/' '_' <<< "$dir").log"
