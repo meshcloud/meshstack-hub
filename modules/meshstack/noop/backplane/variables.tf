@@ -28,7 +28,7 @@ variable "gcp_region" {
 variable "gcp_runner_image" {
   type        = string
   description = "Container image URI for the meshStack runner."
-  default     = "docker.io/meshcloud/tf-block-runner:main"
+  default     = "ghcr.io/meshcloud/tf-block-runner:main"
 }
 
 variable "gcp_resource_name_prefix" {

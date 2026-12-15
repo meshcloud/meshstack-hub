@@ -183,11 +183,11 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.21.0"
+      version = ">= 0.29.1, < 0.30"
     }
     azuread = {
       source  = "hashicorp/azuread"
-      version = ">= 3.8, < 4.0.0"
+      version = ">= 3.8, < 4"
     }
   }
 }

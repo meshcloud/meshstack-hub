@@ -64,7 +64,7 @@ the docs.
 ## Instruction files — load the ones matching the files you touch
 
 - `modules/*/*/**` — two-tier layout, `README.md` front-matter, logos, which readme the app team
-  reads, pre-run scripts, checklist for new modules →
+  reads, tools of pre-run scripts and Terraform programs, checklist for new modules →
   [module-layout.md](.agents/references/module-layout.md). For the create/update workflow use the
   [`module` skill](.agents/skills/module/SKILL.md).
 - `*/meshstack_integration.tf` — variable and block order, `variable "hub"` / `variable
@@ -75,7 +75,8 @@ the docs.
   lifecycle, run-status postcondition on every child building block →
   [meshstack-resources.md](.agents/references/meshstack-resources.md)
 - Any `.tf` — OpenTofu-only toolchain, `lifecycle.enabled` over `count`, `snake_case`, provider
-  versions floating inside one major, commenting what a `try` swallows →
+  versions floating inside one breaking-change line, the dependency lock file of a building block,
+  commenting what a `try` swallows, the style of the `summary` output →
   [terraform-conventions.md](.agents/references/terraform-conventions.md)
 - The app-team readme — the BBD `readme` field, or `**/buildingblock/APP_TEAM_README.md` →
   [bbd-readme.md](.agents/references/bbd-readme.md)

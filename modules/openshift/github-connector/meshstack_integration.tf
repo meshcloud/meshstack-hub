@@ -179,7 +179,7 @@ resource "meshstack_building_block_definition" "this" {
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "modules/openshift/github-connector/buildingblock"
         ref_name                       = var.hub.git_ref
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         use_mesh_http_backend_fallback = true
       }
     }
@@ -296,7 +296,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.24.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

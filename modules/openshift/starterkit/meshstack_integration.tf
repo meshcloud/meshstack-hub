@@ -180,7 +180,7 @@ resource "meshstack_building_block_definition" "this" {
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "modules/openshift/starterkit/buildingblock"
         ref_name                       = var.hub.git_ref
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         use_mesh_http_backend_fallback = true
         pre_run_script                 = file("${path.module}/buildingblock/prerun.sh")
       }
@@ -292,6 +292,7 @@ resource "meshstack_building_block_definition" "this" {
 
     permissions = [
       "BUILDINGBLOCK_LIST",
+      "BUILDINGBLOCKRUN_LIST",
       "BUILDINGBLOCK_SAVE",
       "BUILDINGBLOCK_DELETE",
       "PROJECTPRINCIPALROLE_LIST",
@@ -313,7 +314,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

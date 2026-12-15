@@ -7,8 +7,12 @@ import {
   identitiesFromVersions,
   issuerFromPinnedRunner,
   meshstackVariableViolation,
+  providerConstraintViolation,
   summaryOutputBody,
+  summaryStyleViolations,
   supportedPlatformsViolations,
+  terraformVersionLowerBound,
+  unguardedNixInstallLines,
   uuidRefLiterals,
 } from "./scorecard.mjs";
 
@@ -73,6 +77,14 @@ output "after" {
   assert.match(body, /^output "summary"/);
   assert.match(body, /EOT\n}$/);
   assert.equal(summaryOutputBody(`output "other" {\n  value = 1\n}\n`), null);
+});
+
+test("a summary with a title line, a heading below # or bold text breaks the style", () => {
+  assert.deepEqual(summaryStyleViolations("VM `a` is running.\n\n| | |\n|---|---|\n| *Host* | `h` |\n\n# Access\n\nUse SSH.\n"), []);
+  assert.deepEqual(summaryStyleViolations("Ready.\n\n```sh\n# a shell comment\n```\n"), []);
+  assert.deepEqual(summaryStyleViolations("%{ if x ~}\n# VM\n%{ endif ~}\n"), ["a title line"]);
+  assert.deepEqual(summaryStyleViolations("Ready.\n\n## Access\n\nReachable at **h**.\n"), ["a heading below #", "bold text"]);
+  assert.deepEqual(summaryStyleViolations("Ready.\n\n> [!TIP]\n> ## Next\n"), ["a heading below #"]);
 });
 
 test("a SUMMARY assignment in the integration is detected", () => {
@@ -375,4 +387,42 @@ test("BBD outputs inside merge() are found", () => {
       var.extra_outputs,
     )`;
   assert.deepEqual(bbdOutputViolations(definitionWithOutputs(outputs), ""), ["summary (missing)"]);
+});
+
+test("a nix install behind a command -v check passes, a bare one fails", () => {
+  const script = `command -v aws >/dev/null || nix profile add nixpkgs#awscli2 >&2
+nix profile add nixpkgs#curl
+command -v jq > /dev/null || nix profile install nixpkgs#jq
+nix-env -iA nixpkgs.kubectl
+nix shell nixpkgs#gh --command gh --version`;
+  assert.deepEqual(unguardedNixInstallLines(script), [2, 4]);
+});
+
+test("terraform_version lower bound comes from a constraint only", () => {
+  assert.equal(terraformVersionLowerBound("~> 1.12"), "1.12");
+  assert.equal(terraformVersionLowerBound(">= 1.12.0, < 2.0.0"), "1.12.0");
+  assert.equal(terraformVersionLowerBound("1.12.5"), null);
+  assert.equal(terraformVersionLowerBound("< 2.0.0"), null);
+  assert.equal(terraformVersionLowerBound("latest"), null);
+});
+
+test("a provider constraint floating inside one major passes, also with a raised ceiling", () => {
+  assert.equal(providerConstraintViolation(">= 4.65.0, < 5"), null);
+  assert.equal(providerConstraintViolation(">= 4.65.0, < 6"), null);
+});
+
+test("a 0.x provider constraint floating inside one minor passes, also with a raised ceiling", () => {
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 0.30"), null);
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 0.31"), null);
+});
+
+test("a provider constraint without both bounds or with a ceiling off its line fails", () => {
+  assert.equal(providerConstraintViolation(">= 0.29.1"), "needs a < ceiling");
+  assert.equal(providerConstraintViolation("0.29.1"), "needs a >= floor");
+  assert.equal(providerConstraintViolation("~> 4.0"), "needs a >= floor");
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 0.29"), "ceiling must be a later minor, as `< 0.M`");
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 0.30.0"), "ceiling must be a later minor, as `< 0.M`");
+  assert.equal(providerConstraintViolation(">= 0.29.1, < 1"), "ceiling must be a later minor, as `< 0.M`");
+  assert.equal(providerConstraintViolation(">= 4.65.0, < 5.0.0"), "ceiling must be a later major, as `< N`");
+  assert.equal(providerConstraintViolation(">= 4.65.0, < 4"), "ceiling must be a later major, as `< N`");
 });

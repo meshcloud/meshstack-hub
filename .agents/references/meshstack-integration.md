@@ -29,15 +29,15 @@ A secondary purpose of these files is to serve as a ready-to-use Terraform modul
 ## Required providers
 
 Every `meshstack_integration.tf` must declare the `meshcloud/meshstack` provider in a
-`required_providers` block, with a bare `>=` constraint (e.g. `>= 0.20.0`) — it is the one
-provider exempt from the upper bound under [terraform-conventions.md § Variable Conventions](terraform-conventions.md#variable-conventions).
+`required_providers` block. Its constraint floats inside one minor, as
+[terraform-conventions.md § Variable Conventions](terraform-conventions.md#variable-conventions) sets out for a 0.x provider.
 
 ```hcl
 terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.20.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }
@@ -52,7 +52,9 @@ runner downloads and executes. Despite the name it is **not always Terraform**: 
 release**. Every hub module is therefore an OpenTofu module, and any published OpenTofu version is
 selectable — meshStack applies no allow-list and has no default (the field is required).
 
-**Pin `1.12.5` in new modules.** Two reasons not to go lower:
+**Set the constraint `~> 1.12` in every module.** The runner then uses the tofu binary of its
+image and downloads none; an exact version that the image lacks makes every run download one. Two
+reasons not to go lower:
 
 - OpenTofu only started short-circuiting `&&` and `||` in **1.10.0**. Below that, a guard like
   `var.x == null || var.x.attr == "y"` evaluates the right operand against a `null` and faults at
@@ -64,9 +66,9 @@ selectable — meshStack applies no allow-list and has no default (the field is 
 The meshStack panel prefills `1.9.0` when you create a definition through the UI. Do not carry that
 value into a hub module.
 
-The scorecard enforces a floor of `1.12.0` rather than an exact value, and reports `➖` for every
-implementation type that has no such field: `manual`, `github_workflows`, `gitlab_pipeline` and
-`azure_devops_pipeline`. The `ref_name` check is skipped for the same types — a pipeline
+The scorecard fails an exact version and a constraint whose lower bound is below `1.12.0`, and
+reports `➖` for every implementation type that has no such field: `manual`, `github_workflows`,
+`gitlab_pipeline` and `azure_devops_pipeline`. The `ref_name` check is skipped for the same types — a pipeline
 implementation's `ref_name` is a branch in the customer's own repository, not a hub release.
 
 <!-- scorecard-checks: variable_hub, variable_meshstack, bbd_draft, bbd_tags_forwarded, bbd_inputs_explicit_defaults -->
@@ -359,7 +361,7 @@ What a backplane does with the identities depends on the cloud:
 |---|---|---|
 | AWS | `runner_identities = module.runner.identities` | one statement per runner in the trust policy of the role |
 | Azure, STACKIT | `trusted_runner_identities = module.runner.trusted_identities`, next to `workload_identity_federation` for the current runner | one federated credential per trusted runner |
-| GCP | `trusted_runner_identities`, the identity of the current runner in `workload_identity_federation_trust`, the uuid of the current runner and of `meshstack.original_runner_ref` | one identity provider per runner |
+| GCP, OTC | `trusted_runner_identities`, the identity of the current runner (GCP: `workload_identity_federation_trust`, OTC: `workload_identity_federation`), the uuid of the current runner and of `meshstack.original_runner_ref` | one identity provider per runner |
 
 The module takes the subject of an entry from a version. So the entry of a trusted runner has a
 null subject if no version uses the runner. The AWS backplane then omits the entry from the trust
@@ -369,15 +371,16 @@ same apply changes the runner.
 So list a runner only for a module whose definition has a released version that uses it. Do not
 pass one list to all modules.
 
-#### `meshstack.original_runner_ref` (GCP)
+#### `meshstack.original_runner_ref` (GCP and OTC)
 
-On GCP the backplane creates one identity provider per runner, as a pool provider. A static input
-of each version contains the name of the identity provider for the runner of that version. This
-input is `CREDENTIALS_FILE`. Nobody can edit a released version. So the backplane must not rename
-an identity provider while a building block is on such a version.
+On GCP and OTC the backplane creates one identity provider per runner. A static input of each
+version contains the name of the identity provider for the runner of that version. On GCP this
+input is `CREDENTIALS_FILE`, on OTC it is `OTC_IDENTITY_PROVIDER`. Nobody can edit a released
+version. So the backplane must not rename an identity provider while a building block is on such a
+version.
 
 The *base name* is the name of the identity provider in a module without trusted runners. On GCP it
-is `workload_identity.pool_identifier`.
+is `workload_identity.pool_identifier`, on OTC it is the `name` of the backplane.
 
 - While `original_runner_ref` is null, the backplane gives the base name to the identity provider
   for the current runner. Every deployment is in this state before its first switch.

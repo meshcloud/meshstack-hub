@@ -48,6 +48,15 @@ variable "approval_policies" {
   description = "Run triggers that need an operator's approval on this definition."
 }
 
+variable "secrets_manager_definition_ref" {
+  type = object({
+    kind = string
+    uuid = string
+  })
+  default     = null
+  description = "Ref of the Secrets Manager definition (`stackit/secrets-manager`) whose building blocks parent this definition's building blocks; null declares no dependency."
+}
+
 variable "meshstack" {
   type = object({
     owning_workspace_identifier = string
@@ -152,13 +161,14 @@ resource "meshstack_building_block_definition" "this" {
   }
 
   version_spec = {
-    draft         = var.hub.bbd_draft
-    runner_ref    = module.runner.ref
-    deletion_mode = "DELETE"
+    draft           = var.hub.bbd_draft
+    runner_ref      = module.runner.ref
+    deletion_mode   = "DELETE"
+    dependency_refs = var.secrets_manager_definition_ref == null ? null : [var.secrets_manager_definition_ref]
 
     implementation = {
       terraform = {
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "modules/stackit/git/buildingblock"
         ref_name                       = var.hub.git_ref
@@ -387,7 +397,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.2"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

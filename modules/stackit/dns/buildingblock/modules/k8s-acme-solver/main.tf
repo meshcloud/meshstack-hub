@@ -56,7 +56,38 @@ resource "helm_release" "webhook" {
 }
 
 locals {
-  group_name = "acme.stackit.de"
+  group_name  = "acme.stackit.de"
+  solver_name = "stackit"
+}
+
+# Without the webhook and its RBAC, the finalizer of an open Challenge blocks its namespace forever.
+resource "terraform_data" "delete_challenges" {
+  input = {
+    module_dir  = path.module
+    group_name  = local.group_name
+    solver_name = local.solver_name
+    zone_name   = var.zone_name
+  }
+
+  provisioner "local-exec" {
+    when        = destroy
+    on_failure  = continue
+    interpreter = ["bash", "-c"]
+    command     = <<-EOT
+      command -v kubectl >/dev/null || nix profile add nixpkgs#kubectl
+      command -v jq >/dev/null || nix profile add nixpkgs#jq
+      export KUBECONFIG="$PWD/kubeconfig.yaml"
+      timeout 360 bash '${self.input.module_dir}/delete-challenges.sh'
+    EOT
+    environment = {
+      GROUP_NAME      = self.input.group_name
+      SOLVER_NAME     = self.input.solver_name
+      ZONE_NAME       = self.input.zone_name
+      TIMEOUT_SECONDS = "300"
+    }
+  }
+
+  depends_on = [helm_release.webhook, stackit_authorization_project_role_assignment.dns_admin]
 }
 
 # Helm waits for the webhook pod only; the aggregator marks the APIService Available seconds later.

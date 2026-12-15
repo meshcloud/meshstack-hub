@@ -3,11 +3,11 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 6.32, < 7.0.0"
+      version = ">= 6.32, < 7"
     }
     random = {
       source  = "hashicorp/random"
-      version = ">= 3.0, < 4.0.0"
+      version = ">= 3.0, < 4"
     }
   }
 }

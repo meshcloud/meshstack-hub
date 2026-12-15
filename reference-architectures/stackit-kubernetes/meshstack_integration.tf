@@ -188,6 +188,7 @@ resource "meshstack_building_block_definition" "this" {
       "BUILDINGBLOCKDEFINITION_SAVE",
       "BUILDINGBLOCKDEFINITION_DELETE",
       "BUILDINGBLOCK_LIST",
+      "BUILDINGBLOCKRUN_LIST",
       "BUILDINGBLOCK_SAVE",
       "BUILDINGBLOCK_DELETE",
       "BUILDINGBLOCKRUNNER_LIST",
@@ -211,7 +212,7 @@ resource "meshstack_building_block_definition" "this" {
 
     implementation = {
       terraform = {
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "reference-architectures/stackit-kubernetes/buildingblock"
         ref_name                       = var.hub.git_ref
@@ -528,7 +529,7 @@ resource "meshstack_building_block_definition" "this" {
 
       starterkit_approval_policies = {
         display_name           = "Starterkit Approval Policies"
-        description            = "Run triggers that need an operator's approval before a run of an application team building block (Git repository, Forgejo connector, starterkit) is applied."
+        description            = "Run triggers that need an operator's approval before a run of an application team building block (Git repository, Forgejo connector, starterkit) is applied. A version upgrade is gated on the starter kit only."
         type                   = "JSON"
         assignment_type        = "USER_INPUT"
         updateable_by_consumer = true
@@ -702,7 +703,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

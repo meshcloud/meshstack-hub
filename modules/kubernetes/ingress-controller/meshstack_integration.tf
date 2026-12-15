@@ -191,7 +191,7 @@ resource "meshstack_building_block_definition" "this" {
 
     implementation = {
       terraform = {
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "modules/kubernetes/ingress-controller/buildingblock"
         ref_name                       = var.hub.git_ref
@@ -304,7 +304,7 @@ terraform {
     meshstack = {
       source = "meshcloud/meshstack"
       # 0.25.2 is the first release that accepts `spec.approval_policies`.
-      version = ">= 0.25.2"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

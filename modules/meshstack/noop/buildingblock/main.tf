@@ -3,11 +3,10 @@ resource "terraform_data" "noop" {
 }
 
 data "external" "aws_version" {
-  # Demonstrate that Terraform can call a tool from the module's own flake, so the pre-run
-  # does not have to install it on the runner.
   program = ["bash", "-c", <<-EOT
     set -euo pipefail
-    version=$(nix shell ./nix#awscli2 --command aws --version)
+    command -v aws >/dev/null || nix profile add nixpkgs#awscli2 >&2
+    version=$(aws --version)
     echo "{\"version\": \"$version\"}"
   EOT
   ]

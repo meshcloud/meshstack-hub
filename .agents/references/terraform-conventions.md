@@ -1,5 +1,5 @@
 ---
-description: Core OpenTofu coding conventions for meshstack-hub HCL — always develop and validate against OpenTofu (not Terraform), prefer the `lifecycle.enabled` meta-argument over `count = condition ? 1 : 0`, `snake_case` variable naming, provider version constraints that float inside one major, commenting what every `try` swallows, and building block outputs that are never sensitive.
+description: Core OpenTofu coding conventions for meshstack-hub HCL — always develop and validate against OpenTofu (not Terraform), prefer the `lifecycle.enabled` meta-argument over `count = condition ? 1 : 0`, `snake_case` variable naming, provider version constraints that float inside one breaking-change line, a committed dependency lock file for every building block, commenting what every `try` swallows, and building block outputs that are never sensitive.
 ---
 
 # Terraform / OpenTofu Conventions
@@ -72,10 +72,36 @@ retrofitted as part of introducing this convention; apply `lifecycle.enabled` go
 - **Cross-cutting concerns** like workload identity federation settings may be grouped into an `object({})` typed variable (e.g. `variable "workload_identity"`) when the fields are logically inseparable
 - **An optional feature** whose fields only mean something together may be one prefixed, nullable `object({})` variable whose null switches the feature off (e.g. `variable "stackit_network"` for the spoke landing zone). Keep whether it is null known at plan time, so callers build it with one ternary on a known condition
 - Only `variable "meshstack"` and `variable "hub"` use shared `object({})` conventions across all integrations
-- Every provider constraint floats inside one major: `version = ">= 4.65.0, < 5.0.0"`. Never `~>`, never an exact pin. This holds for **every** `required_providers` block in the module — both tiers (`backplane/` and `buildingblock/`, including nested submodules) and `meshstack_integration.tf`, in whichever file declares them (`versions.tf`, `provider.tf`, …).
-  The floor stays loose so a root configuration that combines several hub modules resolves one version for all of them; a pin in either tier caps the whole configuration, which is how `modules/meshstack/noop` capped the e2e suite. The ceiling keeps a bare `>=` from taking the next major on the next `init`, which is how azurerm 5.0 reached buildingblock code written for 4.x. Strict pinning belongs to the root configurations in foundation repositories, via `.terraform.lock.hcl`.
-  `meshcloud/meshstack` is the exception and keeps a bare `>=`: it is still on 0.x, where breaking changes ride on a minor release, so `< 1.0.0` would protect nothing. The scorecard exempts it.
+- Every provider constraint floats inside one breaking-change line, with both bounds: `version = ">= 4.65.0, < 5"`. On 0.x a minor release carries the breaking changes, so the ceiling of a 0.x provider is the next minor: `version = ">= 0.29.1, < 0.30"`. The ceiling has only the segments of its line, because Dependabot raises it at that precision: `< 5` becomes `< 6`. A ceiling of `< 5.0.0` would become a patch ceiling such as `< 5.0.1`. Never `~>`, never an exact pin. This holds for **every** `required_providers` block in the module — both tiers (`backplane/` and `buildingblock/`, including nested submodules) and `meshstack_integration.tf`, in whichever file declares them (`versions.tf`, `provider.tf`, …).
+  The floor stays loose so a root configuration that combines several hub modules resolves one version for all of them; a pin in either tier caps the whole configuration, which is how `modules/meshstack/noop` capped the e2e suite. The ceiling keeps a bare `>=` from taking the next major on the next `init`, which is how azurerm 5.0 reached buildingblock code written for 4.x. Every root that a building block definition runs commits its `.terraform.lock.hcl` as well, see [Dependency Lock File](#dependency-lock-file); other strict pinning belongs to the root configurations in foundation repositories.
+  Dependabot raises only the ceiling, once a month in one pull request; the scorecard accepts a ceiling at a later line, and a person raises the floor when a module needs a newer release. meshcloud-dev and the smoke tests run `meshcloud/meshstack` from the snapshot of provider `main` through `dev_overrides`, so a breaking change of that provider shows there before anyone raises the bound. `tofu init` still resolves the constraint against the registry, so the floor names a published release.
 - Terraform baseline: `>= 1.12.0` to cover OpenTofu v1.12.0 with `const` variable support (requires OpenTofu ≥ 1.12 or Terraform ≥ 1.15)
+
+## Dependency Lock File
+
+Every folder a building block definition runs from — each `buildingblock/`, and any other folder a
+terraform implementation names in `repository_path` — commits its `.terraform.lock.hcl`. A folder of
+another name needs its own exception in `.gitignore`, which ignores lock files elsewhere. The floating
+constraints above stay: the lock file records the provider version the constraint resolved to and
+the hashes of its packages. A provider release that is published again under the same version with
+other content no longer matches those hashes, and only the lock file detects that.
+
+Generate it with OpenTofu. Terraform records `registry.terraform.io` providers, which OpenTofu does
+not match. Record the platforms of the runner images and of developers:
+
+```sh
+tofu init -backend=false
+tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64
+```
+
+`tofu init` keeps the versions a lock file records. After a constraint excluded one, it fails; then
+start with `tofu init -upgrade -backend=false`. The lock file covers providers only. A module from outside the repository needs an exact `?ref=`.
+
+`ci/validate_tf_full.sh` fails a pull request when such a folder has no lock file, or when
+regenerating it at the recorded versions does not give the committed bytes, for example after a
+constraint changed. `ci/validate_tf_full.sh --fix-lock-files` regenerates every lock file that fails
+this check. On a Dependabot pull request, which leaves the old `constraints` in a lock file,
+`.github/workflows/dependabot-lock-files.yml` runs it and pushes the result.
 
 <!-- scorecard-checks: try_explained -->
 ## Guarding Expressions with `try`
@@ -101,22 +127,48 @@ The comment sits directly above the `try`, or above the attribute that owns the 
 Every building block with an integration has a `summary` output, declared in the BBD with
 `assignment_type = "SUMMARY"`, so meshPanel shows the result of a run.
 
-## Output Content: Inline Heredoc Over a Template File
+meshPanel shows the summary in a small *Summary* card on the building block overview, below the
+building block's display name as its title. The card renders a markdown heading at body size in
+semibold, the same as that title, so bold text looks like one more heading and heading levels look
+alike. Write every summary in this style:
 
-Write a markdown output's content — the `summary` output most of all — **inline with a `<<-EOT`
-heredoc** in `outputs.tf`, interpolating values directly. Most summaries are a handful of lines, and
-a heredoc keeps the text next to the values it renders, with no second file to open:
+- Short and to the point: what was created and how to reach it.
+- No title line. The card already shows the display name as the title, so a title line repeats it.
+- A simple building block has no sections: one table or a few lines. A summary with several distinct
+  parts, mostly that of a reference architecture that creates several kinds of things, may use a few
+  sections. A section heading is a single `#`, with nothing nested below it: no `##` or deeper. The
+  content before the first section, usually the main table, stands without a heading.
+- Tables are fine, and links to the created resources are wanted: the portal or console page, the
+  repository, the URL of the created thing. In a table, put the value first and the link after it
+  in parentheses: `` `${id}` ([Open in STACKIT Portal](${url})) ``.
+- Keep a table value short. Where a cell holds two values, such as a name and an ID, separate them
+  with an explicit `<br>` so the card breaks the line there and not in the middle of a value.
+- No bold. Where a label needs a marker, use italic (`*Label*`). Values are plain text or code.
+- Notes, such as the playground-mode notice, go at the end in one or two sentences.
 
 ```hcl
 output "summary" {
   description = "Markdown summary shown in meshPanel after the run."
   value       = <<-EOT
-    # VM `${var.name}`
+    VM `${var.name}` is running at `${stackit_public_ip.this.ip}`.
 
-    Reachable at **`${stackit_public_ip.this.ip}`**.
+    | | |
+    |---|---|
+    | Server | `${stackit_server.this.server_id}` ([Open in STACKIT Portal](${local.server_url})) |
+    | SSH | `ssh ${var.ssh_username}@${stackit_public_ip.this.ip}` |
   EOT
 }
 ```
+
+The scorecard flags a title line, a `##` or deeper heading and `**` in a summary heredoc or
+`SUMMARY.md.tftpl`.
+
+## Output Content: Inline Heredoc Over a Template File
+
+Write a markdown output's content — the `summary` output most of all — **inline with a `<<-EOT`
+heredoc** in `outputs.tf`, interpolating values directly, as in the example above. Most summaries
+are a handful of lines, and a heredoc keeps the text next to the values it renders, with no second
+file to open.
 
 Reach for `templatefile("${path.module}/SUMMARY.md.tftpl", { … })` only when the content earns its
 own file: it is long, it is reused, or it needs template directives (`%{ for … }`, `%{ if … }`) that

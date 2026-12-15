@@ -34,6 +34,12 @@ pass the `kubeconfig.yaml` of the cluster that runs cert-manager. The block inst
 with a service account key that has `dns.admin` on the project. Pass the `dns01_solver` from the
 summary to `wildcard_certs` of `kubernetes/ingress-controller`.
 
+Before destroy removes the webhook, it deletes the open Challenges this webhook solves for names in
+the zone and every Certificate behind them that is not Ready yet, then waits up to five minutes until
+cert-manager has cleaned the Challenges up. Without the webhook, the finalizer of an open Challenge
+blocks its namespace forever. This step uses `kubectl` and `jq` from the runner and never fails the
+destroy.
+
 ## Permissions
 
 The run authenticates via Workload Identity Federation as the platform's STACKIT service account,
@@ -54,10 +60,10 @@ With `imports = {zone_id, record_set_id}`, the building block takes over an exis
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_helm"></a> [helm](#requirement\_helm) | >= 3.0.0, < 4.0.0 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4.0.0 |
-| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.98.0, < 1.0.0 |
-| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.11.0, < 1.0.0 |
+| <a name="requirement_helm"></a> [helm](#requirement\_helm) | >= 3.0.0, < 4 |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4 |
+| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.125 |
+| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.14.0, < 0.15 |
 
 ## Modules
 

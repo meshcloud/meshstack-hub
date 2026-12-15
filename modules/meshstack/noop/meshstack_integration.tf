@@ -117,7 +117,7 @@ resource "meshstack_building_block_definition" "this" {
         ref_name          = var.hub.git_ref
         repository_path   = "modules/meshstack/noop/buildingblock"
         repository_url    = "https://github.com/meshcloud/meshstack-hub.git"
-        terraform_version = "1.12.5"
+        terraform_version = "~> 1.12"
         pre_run_script    = file("${path.module}/buildingblock/prerun.sh")
       }
     }
@@ -375,7 +375,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

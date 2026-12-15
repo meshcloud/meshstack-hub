@@ -38,8 +38,8 @@ never gets its Platform Tenant ID. The block orders the building block on the te
 run, and deletes it before the tenant. Its version is left to the platform team that owns the
 definition.
 
-The backplane's key then also gets `ADM_BUILDINGBLOCK_LIST`, `_SAVE` and `_DELETE`. Admin scope is
-needed: the block lives in the workspace the run creates, and meshStack lets only an admin key or
+The backplane's key then also gets `ADM_BUILDINGBLOCK_LIST`, `ADM_BUILDINGBLOCKRUN_LIST`, `_SAVE`
+and `_DELETE`. Admin scope is needed: the block lives in the workspace the run creates, and meshStack lets only an admin key or
 that workspace's own key create a building block there. `MANAGED_BUILDINGBLOCK_SAVE` only updates
 existing blocks of the key's own definitions. With admin scope, the definition may be a draft or
 unpublished definition of another workspace. If the definition declares permissions for its runs,
@@ -79,9 +79,9 @@ Two of those variables are less obvious:
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_meshstack"></a> [meshstack](#requirement\_meshstack) | >= 0.29.0 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.6.0, < 4.0.0 |
-| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.11.0, < 1.0.0 |
+| <a name="requirement_meshstack"></a> [meshstack](#requirement\_meshstack) | >= 0.29.1, < 0.30 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.6.0, < 4 |
+| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.14.0, < 0.15 |
 
 ## Modules
 

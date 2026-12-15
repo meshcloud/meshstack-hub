@@ -34,13 +34,14 @@
               <span class="font-semibold text-amber-900">Official Integration</span>
               <p class="text-sm text-amber-800">This is an officially maintained meshStack platform integration with guaranteed support and regular updates.</p>
             </div>
-            <div class="flex-shrink-0" *ngIf="hasIntegration">
-              <a [routerLink]="['/platforms', currentPlatformType, 'integrate']"
-                 class="btn btn-primary whitespace-nowrap flex items-center gap-2">
-                <i class="fa-solid fa-code"></i>
-                Integrate Platform
-              </a>
-            </div>
+          </div>
+
+          <div *ngIf="hasIntegration">
+            <a [routerLink]="['/platforms', currentPlatformType, 'integrate']"
+               class="btn btn-primary whitespace-nowrap inline-flex items-center gap-2">
+              <i class="fa-solid fa-code"></i>
+              Integrate Platform
+            </a>
           </div>
         </div>
       </div>

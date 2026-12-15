@@ -225,7 +225,7 @@ module "backplane" {
   api_key_lifetime_days          = var.api_key_lifetime_days
   additional_api_key_permissions = concat(
     var.additional_api_key_permissions,
-    var.tenant_building_block == null ? [] : ["ADM_BUILDINGBLOCK_LIST", "ADM_BUILDINGBLOCK_SAVE", "ADM_BUILDINGBLOCK_DELETE"],
+    var.tenant_building_block == null ? [] : ["ADM_BUILDINGBLOCK_LIST", "ADM_BUILDINGBLOCKRUN_LIST", "ADM_BUILDINGBLOCK_SAVE", "ADM_BUILDINGBLOCK_DELETE"],
   )
 }
 
@@ -259,7 +259,7 @@ resource "meshstack_building_block_definition" "this" {
 
     implementation = {
       terraform = {
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "modules/meshstack/workspace-starterkit/buildingblock"
         ref_name                       = var.hub.git_ref
@@ -459,7 +459,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

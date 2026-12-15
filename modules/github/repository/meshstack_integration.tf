@@ -123,7 +123,7 @@ EOT
     implementation = {
       terraform = {
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         ref_name                       = var.hub.git_ref
         repository_path                = "modules/github/repository/buildingblock"
         use_mesh_http_backend_fallback = true
@@ -278,7 +278,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.21.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

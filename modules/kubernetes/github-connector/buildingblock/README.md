@@ -30,8 +30,8 @@ The GitHub environment receives:
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_github"></a> [github](#requirement\_github) | >= 6.5.0, < 7.0.0 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4.0.0 |
+| <a name="requirement_github"></a> [github](#requirement\_github) | >= 6.5.0, < 7 |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4 |
 
 ## Modules
 

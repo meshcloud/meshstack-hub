@@ -7,8 +7,9 @@ Sets up what the run-controller building block needs on one Kubernetes cluster.
 - A namespace (`meshstack-run-controller` by default) holding a service account and its long-lived
   token secret.
 - A cluster role and binding that let the service account manage the run-controller's service
-  account, Role, RoleBinding, Secret and Deployment, and that hold every verb the run-controller's
-  Role grants on Jobs, Secrets and service accounts, because RBAC only lets it grant what it holds.
+  account, Role, RoleBinding, Secret and Deployment and the cache's Deployment, Service and
+  PersistentVolumeClaim, and that hold every verb the run-controller's Role grants on Jobs, pods,
+  Secrets and service accounts, because RBAC only lets it grant what it holds.
 - A `ValidatingAdmissionPolicy` and binding that reject every create, update or delete by the
   service account outside namespaces labeled `io.meshcloud/meshstack.managed-entity=true`, the
   label meshStack puts on the namespaces it manages.
@@ -22,8 +23,9 @@ Sets up what the run-controller building block needs on one Kubernetes cluster.
 
 RBAC cannot select namespaces by label, so the cluster role applies everywhere. The admission policy
 limits writes to managed namespaces. Reads cannot be limited by admission. The cluster role grants
-`get` on everything it manages, and `list` and `watch` on Jobs only, because the run-controller's
-Role needs them. The building block run can therefore list the Jobs of every namespace.
+`get` on everything it manages, `get` on pods, and `list` and `watch` on Jobs and pods only, because
+the run-controller's Role needs them. The building block run can therefore list the Jobs and pods of
+every namespace.
 
 The `kubernetes_api` output carries the API server URL, the CA bundle and the token. The
 integration module passes it and `runner_api_key` to the building block definition as sensitive
@@ -44,9 +46,9 @@ static inputs. Replacing the API key reaches each runner with its building block
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4.0.0 |
-| <a name="requirement_meshstack"></a> [meshstack](#requirement\_meshstack) | >= 0.27.0 |
-| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.12, < 1.0.0 |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0.0, < 4 |
+| <a name="requirement_meshstack"></a> [meshstack](#requirement\_meshstack) | >= 0.29.1, < 0.30 |
+| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.14.0, < 0.15 |
 
 ## Modules
 

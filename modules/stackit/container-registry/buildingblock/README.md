@@ -114,9 +114,8 @@ Only the `linux/amd64` image is copied, because SKE nodes run on that architectu
 
 No Terraform provider copies images between registries with enough trust behind it, so the copy is
 `crane copy` from [`google/go-containerregistry`](https://github.com/google/go-containerregistry).
-`prerun.sh`, the definition's pre-run script, downloads a pinned `crane` release into `.crane/` and
-checks it against a pinned SHA-256 before anything runs it. To update `crane`, change the version and
-the checksum together, and take the checksum from the release's `checksums.txt`.
+The runner provides `crane`; on a runner without it, `prerun.sh`, the definition's pre-run script,
+installs it from nixpkgs.
 
 The copy pushes as the push robot, so it starts only once a robot is linked. An image is
 copied again when its reference or the registry name changes. Removing an image from the list leaves
@@ -128,11 +127,11 @@ it in the registry. The default is an empty list, which mirrors nothing.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
-| <a name="requirement_external"></a> [external](#requirement\_external) | >= 2.3.0, < 3.0.0 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.5.0, < 4.0.0 |
-| <a name="requirement_restapi"></a> [restapi](#requirement\_restapi) | >= 3.0.0, < 4.0.0 |
-| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.98.0, < 1.0.0 |
-| <a name="requirement_vault"></a> [vault](#requirement\_vault) | >= 5.12.0, < 6.0.0 |
+| <a name="requirement_external"></a> [external](#requirement\_external) | >= 2.3.0, < 3 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.5.0, < 4 |
+| <a name="requirement_restapi"></a> [restapi](#requirement\_restapi) | >= 3.0.0, < 4 |
+| <a name="requirement_stackit"></a> [stackit](#requirement\_stackit) | >= 0.123.0, < 0.125 |
+| <a name="requirement_vault"></a> [vault](#requirement\_vault) | >= 5.12.0, < 6 |
 
 ## Modules
 

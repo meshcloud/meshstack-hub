@@ -15,3 +15,22 @@ updates:
           - minor
           - patch
           - major
+  # dependabot-lock-files.yml regenerates the lock files on these pull requests.
+  # Raises only the ceiling of a provider constraint; a person raises the floor when a module needs it.
+  - package-ecosystem: opentofu
+    directories:
+      - /modules/**/*
+      - /reference-architectures/**/*
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    # Module refs are raised by hand.
+    ignore:
+      - dependency-name: "*::*"
+      - dependency-name: "*/*/*"
+    groups:
+      opentofu-providers:
+        patterns:
+          - "*"

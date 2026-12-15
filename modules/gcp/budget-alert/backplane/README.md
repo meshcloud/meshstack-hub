@@ -88,8 +88,8 @@ automatically. Set it to 0 when the backplane is always provisioned well ahead o
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11.0 |
-| <a name="requirement_google"></a> [google](#requirement\_google) | >= 6.12.0, < 7.0.0 |
-| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.9, < 1.0.0 |
+| <a name="requirement_google"></a> [google](#requirement\_google) | >= 6.12.0, < 7 |
+| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.14.0, < 0.15 |
 
 ## Modules
 

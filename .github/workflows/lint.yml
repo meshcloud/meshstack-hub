@@ -1,10 +1,12 @@
 name: lint
 
+# dependabot-lock-files.yml dispatches this for the commit it pushes.
 on:
   push:
     branches: [main]
   pull_request:
   merge_group:
+  workflow_dispatch:
 
 concurrency:
   group: lint-${{ github.ref }}

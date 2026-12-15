@@ -33,6 +33,12 @@ variable "landing_zone_refs" {
   description = "Landing zone references keyed by stage (usually dev and prod), e.g. the `.ref` outputs of the meshstack_landingzone resources/backplane that owns them."
 }
 
+variable "archive_repo_on_destroy" {
+  type        = bool
+  default     = false
+  description = "Archive the GitHub repository when the starter kit is deleted, instead of deleting it."
+}
+
 variable "notification_subscribers" {
   type    = list(string)
   default = []
@@ -175,7 +181,7 @@ EOT
     implementation = {
       terraform = {
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         ref_name                       = var.hub.git_ref
         repository_path                = "modules/aks/starterkit/buildingblock"
         use_mesh_http_backend_fallback = true
@@ -224,6 +230,14 @@ EOT
         display_name           = "Github Org"
         is_environment         = false
         type                   = "STRING"
+        updateable_by_consumer = false
+      }
+      "archive_repo_on_destroy" = {
+        argument               = jsonencode(var.archive_repo_on_destroy)
+        assignment_type        = "STATIC"
+        display_name           = "Archive Repo on Destroy"
+        is_environment         = false
+        type                   = "BOOLEAN"
         updateable_by_consumer = false
       }
       "github_repo_input_repo_visibility" = {
@@ -312,6 +326,7 @@ EOT
     permissions = [
       "BUILDINGBLOCK_DELETE",
       "BUILDINGBLOCK_LIST",
+      "BUILDINGBLOCKRUN_LIST",
       "BUILDINGBLOCK_SAVE",
       "PROJECTPRINCIPALROLE_DELETE",
       "PROJECTPRINCIPALROLE_LIST",
@@ -332,7 +347,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

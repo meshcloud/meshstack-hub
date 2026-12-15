@@ -16,9 +16,11 @@ variable "test_context" {
 
     fixtures = object({
       github = object({
-        owner      = string
-        repository = string
-        branch     = optional(string, "main")
+        repository = object({
+          owner  = string
+          name   = string
+          branch = optional(string, "main")
+        })
       })
       gitlab = object({
         project_id = string
@@ -93,7 +95,14 @@ variable "run_controller_job_image" {
   default = "ghcr.io/meshcloud/building-block-runner:main"
 }
 
+variable "run_controller_cache_image" {
+  type    = string
+  default = "ghcr.io/meshcloud/building-block-runner-cache:latest"
+}
+
 locals {
+  github_repo = var.test_context.fixtures.github.repository
+
   secrets_manager_address     = "https://prod.sm.eu01.stackit.cloud"
   secrets_manager_instance_id = var.test_context.fixtures.stackit.secrets_manager_instance_id
 
@@ -104,7 +113,10 @@ locals {
 
   runner_ref = jsondecode(jsondecode(meshstack_building_block.run_controller.status.outputs["runner_ref"].value))
 
-  github_repository_name = one(slice(split("/", var.test_context.fixtures.github.repository), 1, 2))
+  # tflint-ignore: terraform_unused_declarations
+  controller_metrics = jsondecode(data.external.controller_metrics.result.samples)
+  # tflint-ignore: terraform_unused_declarations
+  cache_metrics = jsondecode(data.external.cache_metrics.result.samples)
 }
 
 ephemeral "vault_kv_secret_v2" "ske_kubeconfig" {
@@ -152,10 +164,11 @@ module "run_controller" {
 
   bbd_display_name = "${var.test_context.run_id} Building Block Run Controller"
 
-  kubernetes_api_server_url = local.kube_host
-  kubernetes_backplane_name = "${var.test_context.run_id}-run-controller"
-  run_controller_image      = var.run_controller_image
-  run_controller_job_image  = var.run_controller_job_image
+  kubernetes_api_server_url  = local.kube_host
+  kubernetes_backplane_name  = "${var.test_context.run_id}-run-controller"
+  run_controller_image       = var.run_controller_image
+  run_controller_job_image   = var.run_controller_job_image
+  run_controller_cache_image = var.run_controller_cache_image
   # dev limits API keys to 90 days.
   runner_api_key_validity_days = 90
 
@@ -267,10 +280,44 @@ resource "meshstack_building_block" "noop" {
   }
 }
 
+data "external" "controller_metrics" {
+  depends_on = [meshstack_building_block.noop]
+
+  program = ["python3", "${path.module}/read_pod_metrics.py"]
+  query = {
+    secrets_manager_username = var.secrets_manager_username
+    secrets_manager_password = var.secrets_manager_password
+    secrets_manager_mount    = local.secrets_manager_instance_id
+    kubeconfig_path          = "${var.test_context.fixtures.stackit.secrets_path_prefix}ske/cluster"
+    namespace                = meshstack_tenant.this.spec.platform_tenant_id
+    pod_label_selector       = "app=run-controller"
+    port                     = 2112
+    metric_prefix            = "building_block_runner_tf_"
+    wait_for                 = "building_block_runner_tf_provider_runs_total"
+  }
+}
+
+data "external" "cache_metrics" {
+  depends_on = [meshstack_building_block.noop]
+
+  program = ["python3", "${path.module}/read_pod_metrics.py"]
+  query = {
+    secrets_manager_username = var.secrets_manager_username
+    secrets_manager_password = var.secrets_manager_password
+    secrets_manager_mount    = local.secrets_manager_instance_id
+    kubeconfig_path          = "${var.test_context.fixtures.stackit.secrets_path_prefix}ske/cluster"
+    namespace                = meshstack_tenant.this.spec.platform_tenant_id
+    pod_label_selector       = "app=run-controller-cache"
+    port                     = 8080
+    metric_prefix            = "building_block_runner_cache_"
+    wait_for                 = "building_block_runner_cache_requests_total"
+  }
+}
+
 resource "github_branch" "ephemeral" {
-  repository    = local.github_repository_name
+  repository    = local.github_repo.name
   branch        = "${var.test_context.run_id}/run-controller-github-workflow"
-  source_branch = var.test_context.fixtures.github.branch
+  source_branch = local.github_repo.branch
 }
 
 module "github_workflow" {
@@ -279,11 +326,11 @@ module "github_workflow" {
   bbd_display_name         = "${var.test_context.run_id} Run Controller GitHub Workflow"
   integration_display_name = "${var.test_context.run_id} Run Controller GitHub Integration"
 
-  github_owner               = var.test_context.fixtures.github.owner
+  github_owner               = local.github_repo.owner
   github_app_id              = var.github_app_id
   github_app_installation_id = var.github_app_installation_id
   github_app_private_key     = var.github_app_private_key
-  github_repository          = var.test_context.fixtures.github.repository
+  github_repository          = "${local.github_repo.owner}/${local.github_repo.name}"
   github_branch              = github_branch.ephemeral.branch
   github_async               = false
   github_destroy_workflow    = "destroy.yml"

@@ -227,11 +227,11 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.23.0"
+      version = ">= 0.29.1, < 0.30"
     }
     google = {
       source  = "hashicorp/google"
-      version = ">= 5.0, < 6.0.0"
+      version = ">= 5.0, < 6"
     }
   }
 }

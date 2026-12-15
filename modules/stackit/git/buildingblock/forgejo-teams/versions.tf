@@ -4,7 +4,7 @@ terraform {
   required_providers {
     restapi = {
       source  = "Mastercard/restapi"
-      version = ">= 3.0.0, < 4.0.0"
+      version = ">= 3.0.0, < 4"
       # Forgejo answers the membership PUT with 204 No Content.
       configuration_aliases = [restapi.without_returned_object]
     }

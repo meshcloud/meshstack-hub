@@ -23,9 +23,8 @@ ls -lah
 echo ""
 
 echo "--- Tools ---"
-echo "Terraform takes the aws cli from this building block's flake, which needs nix on the runner"
-command -v nix >/dev/null || { echo "nix not found: this building block needs nix on the runner" >&2; exit 1; }
-nix --version
+command -v aws >/dev/null || nix profile add nixpkgs#awscli2
+aws --version
 echo ""
 
 echo "--- Terraform State Manipulation ---"

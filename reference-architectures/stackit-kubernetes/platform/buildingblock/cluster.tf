@@ -7,6 +7,8 @@ locals {
 module "cluster_integration" {
   source = "github.com/meshcloud/meshstack-hub//modules/ske/cluster?ref=${var.hub.git_ref}"
 
+  secrets_manager_definition_ref = module.secrets_manager_integration.building_block_definition.ref
+
   approval_policies = var.approval_policies
 
   meshstack = { owning_workspace_identifier = var.workspace, tags = var.tags.building_block, runner_ref = local.runner_ref }
@@ -24,7 +26,7 @@ resource "meshstack_building_block" "cluster" {
   }
 
   spec = {
-    parent_building_block_refs            = [meshstack_building_block.platform_federation.ref]
+    parent_building_block_refs            = [meshstack_building_block.platform_federation.ref, meshstack_building_block.secrets_manager.ref]
     building_block_definition_version_ref = module.cluster_integration.building_block_definition.version_ref
     display_name                          = "SKE Cluster"
     target_ref                            = local.tenant_ref

@@ -170,15 +170,16 @@ Add to the validation whatever else the root reads. A tenant-level block also re
   have a choice.
 - **Length budget.** 15 characters leaves room under every constraint in play: Azure storage account
   24, meshStack project identifier 30 (with the `-dev` suffix the dev instance requires), GCP WIF
-  pool 32, ske-starterkit `name` 24, STACKIT service account name 20 (so `<id>-sb`, not
-  `<id>-bucket-sa`). Keep discriminators short.
+  pool 32, ske-starterkit `name` 19 (with its random name suffix), STACKIT service account name 20
+  (so `<id>-sb`, not `<id>-bucket-sa`). Keep discriminators short.
 - **Transition.** `name_suffix` stays in `test_context` until every module has moved off it. Write
   new tests against `run_id` only.
 
 Two groups keep `test_context` navigable: **`fixtures.<cloud>`** for resources inside the instance,
 **`meshstack`** for settings of the instance itself (its tag schema, its identifier rules). Neither
 is a place for a loose new top-level key. `workspace`, `project` and `meshstack_endpoint` predate
-the second group.
+the second group. `fixtures.github` is grouped by e2e purpose: `repository` for workflow tests, `app`
+for modules that create repositories.
 
 ### The mode modules
 
@@ -333,9 +334,9 @@ Give each case its **own ephemeral slice of the fixture**, created and destroyed
 
 ```hcl
 resource "github_branch" "ephemeral" {
-  repository    = local.github_repository_name
+  repository    = var.test_context.fixtures.github.repository.name
   branch        = "${var.test_context.run_id}/github-workflow-${local.execution_mode}"
-  source_branch = var.test_context.fixtures.github.branch # base branch to fork from
+  source_branch = var.test_context.fixtures.github.repository.branch # base branch to fork from
 }
 ```
 
@@ -568,21 +569,12 @@ After debugging, **always destroy explicitly**:
 tofu destroy -auto-approve -var-file=/tmp/test-vars.tfvars.json -var="my_secret=$SECRET"
 ```
 
-### Provider override for local meshstack provider binary
+### Provider override for the meshstack provider snapshot
 
-When testing against pre-release versions of the meshStack terraform provider is required, ie. due to impending breaking
-changes or using pre-release features:
-
-`source setup-override-provider.sh` in `meshstack-smoke-test` must be run from the
-`meshstack-smoke-test` directory itself, not from the hub repo. When sourced from a different
-working directory, the script correctly resolves its own path via `BASH_SOURCE[0]`.
-
-After sourcing, export the config file to affect all tofu invocations in the current shell:
-```bash
-cd /path/to/meshstack-smoke-test
-source setup-override-provider.sh
-# TF_CLI_CONFIG_FILE is now exported — all tofu calls in this shell use the local binary
-```
+The smoke tests and the building block runner on meshcloud-dev run every module against the meshstack
+provider built from provider `main`, through `dev_overrides`. A run on dev therefore says nothing
+about the pinned provider release. To do the same in a local shell, follow
+[Run the snapshot of `main` from OpenTofu](https://github.com/meshcloud/terraform-provider-meshstack/blob/main/DEVELOPMENT.md#run-the-snapshot-of-main-from-opentofu).
 
 ---
 

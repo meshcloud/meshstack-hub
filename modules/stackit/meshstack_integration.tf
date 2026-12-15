@@ -109,6 +109,12 @@ variable "stackit_network_definition_version_ref" {
   }
 }
 
+variable "platform_display_name" {
+  type        = string
+  default     = null
+  description = "Overrides the name of the platform application teams see when they add a tenant."
+}
+
 variable "bbd_display_name" {
   type        = string
   default     = null
@@ -253,7 +259,7 @@ resource "meshstack_platform" "this" {
   }
 
   spec = {
-    display_name = "STACKIT Project"
+    display_name = coalesce(var.platform_display_name, "STACKIT Project")
     description  = "Create a STACKIT project with configurable role-based access control."
     endpoint     = "https://portal.stackit.cloud"
 
@@ -377,7 +383,7 @@ resource "meshstack_building_block_definition" "this" {
 
     implementation = {
       terraform = {
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "modules/stackit/project/buildingblock"
         ref_name                       = var.hub.git_ref
@@ -595,6 +601,7 @@ resource "meshstack_building_block_definition" "this" {
     # credentials to plan even where no network is ordered.
     permissions = [
       "BUILDINGBLOCK_LIST",
+      "BUILDINGBLOCKRUN_LIST",
       "BUILDINGBLOCK_SAVE",
       "BUILDINGBLOCK_DELETE",
     ]
@@ -620,11 +627,11 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.28.1"
+      version = ">= 0.29.1, < 0.30"
     }
     stackit = {
       source  = "stackitcloud/stackit"
-      version = ">= 0.98.0, < 1.0.0"
+      version = ">= 0.123.0, < 0.125"
     }
   }
 }

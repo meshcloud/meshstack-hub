@@ -5,11 +5,11 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.29.0"
+      version = ">= 0.29.1, < 0.30"
     }
     random = {
       source  = "hashicorp/random"
-      version = ">= 3.8.1, < 4.0.0"
+      version = ">= 3.8.1, < 4"
     }
   }
 }

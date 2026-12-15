@@ -30,7 +30,7 @@ resource "kubernetes_cluster_role_v1" "backplane" {
 
   rule {
     api_groups = [""]
-    resources  = ["serviceaccounts", "secrets"]
+    resources  = ["serviceaccounts", "secrets", "services", "persistentvolumeclaims"]
     verbs      = ["get", "create", "update", "patch", "delete"]
   }
 
@@ -51,6 +51,12 @@ resource "kubernetes_cluster_role_v1" "backplane" {
     api_groups = ["batch"]
     resources  = ["jobs"]
     verbs      = ["get", "list", "watch", "create", "patch"]
+  }
+
+  rule {
+    api_groups = [""]
+    resources  = ["pods"]
+    verbs      = ["get", "list", "watch"]
   }
 }
 
@@ -90,7 +96,7 @@ resource "kubernetes_validating_admission_policy_v1" "managed_namespaces_only" {
         api_groups   = ["", "rbac.authorization.k8s.io", "apps", "batch"]
         api_versions = ["*"]
         operations   = ["CREATE", "UPDATE", "DELETE"]
-        resources    = ["serviceaccounts", "secrets", "roles", "rolebindings", "deployments", "jobs"]
+        resources    = ["serviceaccounts", "secrets", "services", "persistentvolumeclaims", "roles", "rolebindings", "deployments", "jobs"]
       }]
     }
 

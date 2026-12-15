@@ -210,7 +210,8 @@ the integration also passes `additional_trusted_runner_refs` and the `versions` 
 ## Provider Version
 
 The `stackit_service_account_federated_identity_provider` resource requires provider version
-`>= 0.95.0`, so use `>= 0.98.0` in backplane `versions.tf`.
+`>= 0.95.0`. The hub constrains the STACKIT provider like every 0.x provider, to one minor:
+`>= 0.123.0, < 0.124` (see [terraform-conventions.md](terraform-conventions.md#variable-conventions)).
 
 ## What to Avoid
 
@@ -229,7 +230,7 @@ The `stackit_service_account_federated_identity_provider` resource requires prov
 - [ ] Required role assignments present (`stackit_authorization_project_role_assignment` or `stackit_authorization_organization_role_assignment`)
 - [ ] `service_account_email` output present (not sensitive, not `service_account_key_json`)
 - [ ] `workload_identity_federation` variable present (`object({ issuer, audience, subjects })`, `nullable = false`)
-- [ ] Backplane `versions.tf` uses `>= 0.98.0` for the STACKIT provider
+- [ ] Backplane `versions.tf` constrains the STACKIT provider to the minor the hub uses
 - [ ] Buildingblock `provider.tf` carries no auth arguments — no `service_account_email`, `use_oidc` or `service_account_key`
 - [ ] No `service_account_key_json` variable or output anywhere
 - [ ] `meshstack_integration.tf` follows [meshstack-integration.md § Runner identity](meshstack-integration.md#runner-identity) for issuer, audience and subject

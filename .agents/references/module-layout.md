@@ -1,5 +1,5 @@
 ---
-description: Module layout and documentation requirements for meshstack-hub building blocks — the backplane/buildingblock two-tier structure, where logos live, buildingblock/README.md front-matter, which readme the app team reads (BBD readme field vs APP_TEAM_README.md), backplane/README.md, pre-run scripts, and the checklist for new modules.
+description: Module layout and documentation requirements for meshstack-hub building blocks — the backplane/buildingblock two-tier structure, where logos live, buildingblock/README.md front-matter, which readme the app team reads (BBD readme field vs APP_TEAM_README.md), backplane/README.md, the tools of pre-run scripts and Terraform programs, and the checklist for new modules.
 ---
 
 # Module Layout and Documentation
@@ -23,6 +23,7 @@ modules/<cloud-provider>/<service-name>/
 │   ├── outputs.tf
 │   ├── versions.tf
 │   ├── provider.tf
+│   ├── .terraform.lock.hcl  # generated with tofu, see terraform-conventions.md
 │   ├── README.md          # YAML front-matter required (see below)
 │   └── logo.png
 ├── e2e/                # optional — smoke test against a live meshStack (see the e2e-test skill)
@@ -83,35 +84,56 @@ The readme (inline or `APP_TEAM_README.md`) must include:
 - User-facing content → BBD `readme` field in `meshstack_integration.tf` (or `APP_TEAM_README.md` if no integration file)
 - Platform-engineer-facing content → `backplane/README.md`
 
-<!-- scorecard-checks: prerun_no_global_install, flake_used_by_terraform -->
-## Pre-run Scripts
+<!-- scorecard-checks: nix_install_guarded, flake_used_by_terraform -->
+## Tools
 
-A pre-run script (`buildingblock/prerun.sh`, passed as the BBD's `pre_run_script`) must change
-nothing on the runner host. The runner outlives the run: a long-lived container, a CI host, or a
-developer machine running the runner from source. So a pre-run script installs into no nix profile
-at all (`nix profile add`, `nix-env -i`): the runner's default profile leaks the tool into every
-later run and fails where that profile already provides the tool, and a profile in the working
-directory (`--profile "$PWD/.nix-profile"`) is unnecessary, because `nix shell` provides a tool
-without one.
+A pre-run script (`buildingblock/prerun.sh`, passed as the BBD's `pre_run_script`) and a program
+that Terraform runs (`data "external"`, `local-exec`) take their tools from the runner. The runner
+image has `curl`, `jq`, `git` and `ssh`, and puts these tools on `PATH`, each of which fetches a
+pinned build on its first call:
 
-The current recommendation for a tool that Terraform calls is a flake in `buildingblock/nix/` that
-pins nixpkgs in a committed `flake.lock` and exposes the tool as a package. The flake goes into its
-own folder because `nix shell` copies the flake's whole folder into the world-readable nix store,
-and the working directory holds the run's inputs, secrets included. The runner checks
-`buildingblock/` out as the working directory of `tofu`, so Terraform runs the tool through that
-flake:
+| Tool | nixpkgs attribute |
+|---|---|
+| `aws` | `awscli2` |
+| `az` | `azure-cli` |
+| `gcloud`, `gsutil`, `bq` | `google-cloud-sdk` |
+| `kubectl` | `kubectl` |
+| `helm` | `kubernetes-helm` |
+| `python3`, `python` | `python3` |
+| `stackit` | `stackit-cli` |
+| `gh` | `gh` |
+| `openssl` | `openssl` |
+| `crane` | `crane` |
 
-```hcl
-program = ["bash", "-c", "nix shell ./nix#awscli2 --command aws --version"]
+An older runner lacks these wrappers, but has Nix with the registry entry `nixpkgs`. So a script
+installs a tool only where the runner lacks it, and then calls it directly:
+
+```sh
+command -v aws >/dev/null || nix profile add nixpkgs#awscli2
+aws --version
 ```
 
-The pre-run script then only checks that `nix` is on the runner. A tool that only the script needs
-runs the same way: `nix shell nixpkgs#<pkg> --command …`. See `modules/meshstack/noop` for a
-complete example. A flake that no `.tf` file next to its `nix/` folder calls through `nix shell` is
-a leftover: delete it.
+In a `data "external"` program, stdout carries the JSON result, so the install writes to stderr:
 
-This is not the final answer. If you find a better way to give Terraform a tool without changing
-the runner host, use it, and update this section and the `prerun_no_global_install` check.
+```hcl
+program = ["bash", "-c", <<-EOT
+  set -euo pipefail
+  command -v aws >/dev/null || nix profile add nixpkgs#awscli2 >&2
+  version=$(aws --version)
+  echo "{\"version\": \"$version\"}"
+EOT
+]
+```
+
+The `command -v` check is required: a bare `nix profile add` evaluates nixpkgs on every run and
+fails where the profile already holds the tool. See `modules/meshstack/noop` for a complete example.
+
+A module brings a flake of its own only when it needs a fixed tool version. The flake goes into
+`buildingblock/nix/`, pins nixpkgs in a committed `flake.lock`, and Terraform calls it with
+`nix shell ./nix#<tool> --command …`. It sits in its own folder because `nix shell` copies the
+flake's whole folder into the world-readable nix store, and the working directory holds the run's
+inputs, secrets included. A flake that no `.tf` file next to its `nix/` folder calls through
+`nix shell` is a leftover: delete it.
 
 ---
 
@@ -119,7 +141,8 @@ the runner host, use it, and update this section and the `prerun_no_global_insta
 
 - [ ] `backplane/` (optional) and `buildingblock/` with all required files
 - [ ] `meshstack_integration.tf` present at the module root
-- [ ] Provider versions float within one major (`>= X.Y.Z, < N.0.0`) in `versions.tf` and `meshstack_integration.tf` — `meshcloud/meshstack` keeps a bare `>=`
+- [ ] Provider versions float within one breaking-change line (`>= X.Y.Z, < N`, on 0.x `< 0.M`) in `versions.tf` and `meshstack_integration.tf`
+- [ ] `buildingblock/.terraform.lock.hcl` generated with tofu for all three platforms — see [terraform-conventions.md § Dependency Lock File](terraform-conventions.md#dependency-lock-file)
 - [ ] Variables in `snake_case` with cloud-provider prefix in `meshstack_integration.tf` (e.g. `azure_tenant_id`)
 - [ ] `buildingblock/README.md` with YAML front-matter
 - [ ] BBD `readme` field uses `chomp(<<-EOT)` inline (no `file()`), starts with plain-text description (no `#` heading), and includes usage motivation, 1–2 examples, and a shared responsibility table with ✅ / ❌ — see [bbd-readme.md](bbd-readme.md)
@@ -132,7 +155,7 @@ the runner host, use it, and update this section and the `prerun_no_global_insta
 - [ ] `ref_name` uses `var.hub.git_ref` — no hardcoded `"main"`
 - [ ] `version_spec.draft` uses `var.hub.bbd_draft`
 - [ ] `spec.display_name`, `spec.description` and `spec.readme` are overridable via `coalesce(var.bbd_*, <the module's own text>)` — see [meshstack-integration.md](meshstack-integration.md)
-- [ ] `terraform_version` is `1.12.5` — never the panel's `1.9.0` prefill, which predates OpenTofu's short-circuiting `&&`/`||`
+- [ ] `terraform_version` is `~> 1.12`, so the runner uses the tofu of its image and downloads none — never the panel's `1.9.0` prefill, which predates OpenTofu's short-circuiting `&&`/`||`
 - [ ] `metadata.tags = var.meshstack.tags` in `meshstack_building_block_definition` resource
 - [ ] Tags are modeled via `var.meshstack.tags` (no separate top-level `variable "tags"` in integrations)
 - [ ] `building_block_definition` output is exposed as `{ uuid, version_ref }` with `version_ref` using `bbd_draft ? version_latest : version_latest_release`
@@ -144,8 +167,9 @@ the runner host, use it, and update this section and the `prerun_no_global_insta
 - [ ] `meshstack_platform` resources include `lifecycle { ignore_changes = [spec.availability] }`
 - [ ] Every child `meshstack_building_block` carries the run-status `postcondition` — see [Ordering Child Building Blocks](meshstack-resources.md#ordering-child-building-blocks)
 - [ ] Every `*_ref` on a meshStack resource takes the target's `ref` output — see [Referencing meshStack Objects](meshstack-resources.md#referencing-meshstack-objects)
+- [ ] The `summary` output is short, with no title line, no bold and no heading below `#` — see [Summary Output](terraform-conventions.md#summary-output)
 - [ ] Every `try` carries a comment saying what it swallows — see [Guarding Expressions with `try`](terraform-conventions.md#guarding-expressions-with-try)
-- [ ] A pre-run script installs nothing on the runner host; Terraform takes its tools from a flake in `buildingblock/nix/` — see [Pre-run Scripts](#pre-run-scripts)
+- [ ] Scripts take their tools from the runner and install one only behind `command -v <tool> >/dev/null ||` — see [Tools](#tools)
 - [ ] No trailing whitespace
 - [ ] **Azure modules**: also follow the [Azure Backplane Checklist](azure-backplane.md#checklist-for-azure-backplanes)
 - [ ] **GCP modules**: also follow the [GCP Backplane Checklist](gcp-backplane.md#checklist-for-gcp-backplanes)

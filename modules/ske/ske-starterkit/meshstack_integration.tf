@@ -121,10 +121,17 @@ output "building_block_definition" {
 }
 
 locals {
-  name_regex = "^[a-zA-Z0-9-]{0,24}$" # underscore and dots not allowed because of K8s namespace, max length of 25 because of project character limit and suffixes added by the building block
-
   stages     = sort(keys(var.landing_zone_refs))
   stage_list = join(", ", [for stage in local.stages : "`${stage}`"])
+
+  # The building block names each project `<name>[-<random suffix>]-<stage>`, and meshStack's default
+  # limit for a project identifier is 30 characters.
+  project_identifier_max_length = 30
+  random_name_suffix_length     = var.add_random_name_suffix ? length("-xxxxx") : 0
+  longest_stage_suffix_length   = max(0, [for stage in local.stages : length("-${stage}")]...)
+  name_max_length               = local.project_identifier_max_length - local.random_name_suffix_length - local.longest_stage_suffix_length
+
+  name_regex = "^[a-zA-Z0-9-]{0,${local.name_max_length}}$" # underscore and dots not allowed because of K8s namespace
 }
 
 resource "meshstack_building_block_definition" "this" {
@@ -191,7 +198,7 @@ resource "meshstack_building_block_definition" "this" {
     implementation = {
       terraform = {
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         ref_name                       = var.hub.git_ref
         repository_path                = "modules/ske/ske-starterkit/buildingblock"
         use_mesh_http_backend_fallback = true
@@ -212,7 +219,7 @@ resource "meshstack_building_block_definition" "this" {
         display_name                   = "Project Name"
         description                    = "This name will be used for the created meshProjects and Kubernetes namespaces (SKE meshTenants) and Git repository."
         value_validation_regex         = local.name_regex
-        validation_regex_error_message = "Does not match ${local.name_regex} (no underscore/dots allowed). A maximum length of 25 characters is allowed."
+        validation_regex_error_message = "Use only letters, digits and dashes, at most ${local.name_max_length} characters."
       }
       "payment_method" = {
         assignment_type        = "PAYMENT_METHOD"
@@ -299,6 +306,7 @@ resource "meshstack_building_block_definition" "this" {
 
     permissions = [
       "BUILDINGBLOCK_LIST",
+      "BUILDINGBLOCKRUN_LIST",
       "BUILDINGBLOCK_SAVE",
       "BUILDINGBLOCK_DELETE",
       "PROJECTPRINCIPALROLE_LIST",
@@ -320,7 +328,7 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.0"
+      version = ">= 0.29.1, < 0.30"
     }
   }
 }

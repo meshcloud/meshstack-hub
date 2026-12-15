@@ -36,8 +36,8 @@ variable "github_repo_input_repo_visibility" {
 
 variable "archive_repo_on_destroy" {
   type        = bool
-  description = "Whether to archive github repository when destroying the terraform resource, or delete it. Defaults to true (archive)."
-  default     = true
+  description = "Archive the GitHub repository when the starter kit is deleted, instead of deleting it."
+  default     = false
 }
 
 variable "github_org" {

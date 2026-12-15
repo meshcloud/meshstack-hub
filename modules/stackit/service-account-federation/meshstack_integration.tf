@@ -167,7 +167,7 @@ resource "meshstack_building_block_definition" "this" {
 
     implementation = {
       terraform = {
-        terraform_version              = "1.12.5"
+        terraform_version              = "~> 1.12"
         repository_url                 = "https://github.com/meshcloud/meshstack-hub.git"
         repository_path                = "modules/stackit/service-account-federation/buildingblock"
         ref_name                       = var.hub.git_ref
@@ -263,11 +263,11 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.2"
+      version = ">= 0.29.1, < 0.30"
     }
     stackit = {
       source  = "stackitcloud/stackit"
-      version = ">= 0.98.0, < 1.0.0"
+      version = ">= 0.123.0, < 0.125"
     }
   }
 }

@@ -21,9 +21,11 @@ module "k8s_acme_solver" {
     enabled = var.wildcard_certs != null
   }
 
-  depends_on = [terraform_data.kubeconfig]
+  # The Challenge cleanup on destroy removes its records from the zone.
+  depends_on = [terraform_data.kubeconfig, module.zone]
 
   project_id = var.stackit_project_id
+  zone_name  = local.zone_name
   # Splat because tflint evaluates the arguments of a disabled module too.
   cert_manager_namespace = one(var.wildcard_certs[*].cert_manager_namespace)
 }

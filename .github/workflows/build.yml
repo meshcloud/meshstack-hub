@@ -1,9 +1,11 @@
 name: build
+# dependabot-lock-files.yml dispatches this for the commit it pushes.
 on:
   push:
     branches: [main]
   pull_request:
   merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read

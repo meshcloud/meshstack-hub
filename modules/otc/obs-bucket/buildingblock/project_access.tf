@@ -19,6 +19,9 @@ data "opentelekomcloud_identity_project_v3" "region" {}
 
 data "opentelekomcloud_kms_key_v1" "bucket" {
   key_description = "${module.bucket.bucket_name} encryption key"
+
+  # A chosen bucket name is known at plan time, so without this the key is looked up before it exists.
+  depends_on = [module.bucket]
 }
 
 locals {

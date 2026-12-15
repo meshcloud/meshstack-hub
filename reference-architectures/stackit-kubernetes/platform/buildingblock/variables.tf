@@ -96,7 +96,7 @@ variable "starterkit_approval_policies" {
     version_upgrade         = bool
   })
   nullable    = false
-  description = "Run triggers that need an operator's approval on the application team definitions (Git repository, Forgejo connector, SKE starterkit) this run registers."
+  description = "Run triggers that need an operator's approval on the application team definitions (Git repository, Forgejo connector, SKE starterkit) this run registers. A version upgrade is gated on the starter kit only."
 }
 
 variable "use_global_location" {

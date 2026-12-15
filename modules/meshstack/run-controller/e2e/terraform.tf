@@ -4,23 +4,27 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.29.0"
+      version = ">= 0.29.1, < 0.30"
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = ">= 3.0.0, < 4.0.0"
+      version = ">= 3.0.0, < 4"
     }
     github = {
       source  = "integrations/github"
-      version = ">= 6.0.0, < 7.0.0"
+      version = ">= 6.0.0, < 7"
     }
     azuredevops = {
       source  = "microsoft/azuredevops"
-      version = ">= 1.1.1, < 2.0.0"
+      version = ">= 1.1.1, < 2"
+    }
+    external = {
+      source  = "hashicorp/external"
+      version = ">= 2.3.0, < 3"
     }
     vault = {
       source  = "hashicorp/vault"
-      version = ">= 5.12.0, < 6.0.0"
+      version = ">= 5.12.0, < 6"
     }
   }
 }
@@ -43,7 +47,7 @@ provider "vault" {
 }
 
 provider "github" {
-  owner = var.test_context.fixtures.github.owner
+  owner = local.github_repo.owner
 
   app_auth {
     id              = var.github_app_id

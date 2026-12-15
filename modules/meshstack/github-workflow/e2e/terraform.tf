@@ -4,11 +4,11 @@ terraform {
   required_providers {
     meshstack = {
       source  = "meshcloud/meshstack"
-      version = ">= 0.27.0"
+      version = ">= 0.29.1, < 0.30"
     }
     github = {
       source  = "integrations/github"
-      version = ">= 6.0.0, < 7.0.0"
+      version = ">= 6.0.0, < 7"
     }
   }
 }
@@ -16,7 +16,7 @@ terraform {
 # Needed for the per-run ephemeral branch. The same GitHub App credentials the module under test
 # receives, so this adds no inputs of its own.
 provider "github" {
-  owner = var.test_context.fixtures.github.owner
+  owner = local.github_repo.owner
 
   app_auth {
     id              = var.github_app_id

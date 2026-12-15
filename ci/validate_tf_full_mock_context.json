@@ -20,6 +20,10 @@
 
   "meshstack": {
     "project_identifier_suffix": "val",
+    "runner_ref": {
+      "kind": "meshBuildingBlockRunner",
+      "uuid": "00000000-0000-0000-0000-000000000000"
+    },
     "tag_schema": {
       "expiry_key": "validation-only",
       "mandatory": { "workspace": {}, "project": {}, "payment_method": {} }
@@ -36,6 +40,13 @@
       "subscription_uuid": "00000000-0000-0000-0000-000000000000",
       "entra_tenant_id": "00000000-0000-0000-0000-000000000000",
       "mesh_tenant_id": "validation-only"
+    },
+    "aks": {
+      "subscription_id": "00000000-0000-0000-0000-000000000000",
+      "resource_group_name": "validation-only",
+      "cluster_name": "validation-only",
+      "platform_uuid": "00000000-0000-0000-0000-000000000000",
+      "landing_zone_name": "validation-only"
     },
     "gcp": {
       "project_id": "validation-only",
@@ -61,10 +72,23 @@
         "zone_name": "validation-only.example.invalid"
       }
     },
+    "otc": {
+      "domain_name": "validation-only",
+      "region": "eu-de",
+      "platform_type": "OTC",
+      "mesh_tenant_id": "validation-only"
+    },
     "github": {
-      "owner": "meshcloud",
-      "repository": "validation-only",
-      "branch": "main"
+      "repository": {
+        "owner": "meshcloud",
+        "name": "validation-only",
+        "branch": "main"
+      },
+      "app": {
+        "owner": "validation-only",
+        "app_id": "0",
+        "app_installation_id": "0"
+      }
     },
     "gitlab": {
       "project_id": "0",

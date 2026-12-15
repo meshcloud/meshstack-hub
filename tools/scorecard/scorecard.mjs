@@ -38,10 +38,8 @@ const byCodeUnits = (a, b) => (a < b ? -1 : Number(a > b));
 // 1.5.5 and an OpenTofu one above it. 1.10.0 is where OpenTofu started short-circuiting && and
 // ||, so anything below it faults on the common `var.x == null || var.x.attr` guard.
 const TERRAFORM_VERSION_FLOOR = "1.12.0";
-
-// Our own provider is still on 0.x, where a minor release is what carries breaking changes, so a
-// `< 1.0.0` bound would buy nothing. It is exempt from the upper-bound rule until it reaches 1.0.
-const MAJOR_UNSTABLE_PROVIDER = "meshcloud/meshstack";
+// A constraint lets the runner use the tofu binary of its image, so a run downloads none.
+const TERRAFORM_VERSION_CONSTRAINT = "~> 1.12";
 
 // Every meshStack object that can be pointed at exposes a `ref` output shaped exactly like the
 // attribute that points to it, `kind` included. Rebuilding that object from `metadata.uuid` or
@@ -351,30 +349,32 @@ const detectors = [
     },
   },
   {
-    id: "prerun_no_global_install",
+    id: "nix_install_guarded",
     category: "core",
-    name: "Pre-run scripts install no tools on the runner",
+    name: "Scripts install a tool with nix only where the runner lacks it",
     emoji: "🧼",
     fn: (mod) => {
       const offenders = [];
-      const scripts = collectFilesRecursive(mod.path).filter((file) => /^prerun\./.test(basename(file)));
+      let installs = false;
+      const scripts = collectFilesRecursive(mod.path).filter(
+        (file) => /^prerun\./.test(basename(file)) || file.endsWith(".tf"),
+      );
 
       for (const file of scripts) {
-        readFileSync(file, "utf-8").split("\n").forEach((line, index) => {
-          if (/\bnix\s+profile\s+(add|install)\b|\bnix-env\b.*\s(-[A-Za-z]*i[A-Za-z]*|--install)\b/.test(line)) {
-            offenders.push(`${relative(mod.path, file)}:${index + 1}`);
-          }
-        });
+        const content = readFileSync(file, "utf-8");
+        installs ||= NIX_INSTALL.test(content);
+        for (const line of unguardedNixInstallLines(content)) {
+          offenders.push(`${relative(mod.path, file)}:${line}`);
+        }
       }
 
-      if (scripts.length === 0) return { pass: null, detail: "no pre-run script" };
+      if (!installs) return { pass: null, detail: "installs no tool with nix" };
       if (offenders.length === 0) return { pass: true };
       return {
         pass: false,
         detail:
-          `installs into a nix profile, which changes the runner host (${offenders.join(", ")}). ` +
-          "Current recommendation: a flake in buildingblock/nix/ and Terraform calling `nix shell ./nix#<tool> --command …`. " +
-          "Found a better way? Use it and update .agents/references/module-layout.md#pre-run-scripts",
+          `installs into a nix profile without checking for the tool first (${offenders.join(", ")}). ` +
+          "Use `command -v <tool> >/dev/null || nix profile add nixpkgs#<attr>` — see .agents/references/module-layout.md#tools",
       };
     },
   },
@@ -415,28 +415,23 @@ const detectors = [
         pass: false,
         detail:
           `${problems.join("; ")}. A module flake lives in nix/ next to the .tf files and gives Terraform its tools through ` +
-          "`nix shell ./nix#<tool> --command …` — see .agents/references/module-layout.md#pre-run-scripts",
+          "`nix shell ./nix#<tool> --command …` — see .agents/references/module-layout.md#tools",
       };
     },
   },
   {
     id: "provider_pinned",
     category: "core",
-    name: "Provider versions float within one major (>= X.Y.Z, < N.0.0)",
+    name: "Provider versions float within one breaking-change line (>= X.Y.Z, < N, or < 0.M on 0.x)",
     emoji: "🔒",
     fn: (mod) => {
       const constraints = collectProviderConstraints(mod);
       if (constraints.length === 0)
         return { pass: true, detail: "no provider version constraints" };
 
-      const violations = [];
-      for (const c of constraints) {
-        if (!c.constraint.includes(">=") || c.constraint.includes("~>")) {
-          violations.push({ ...c, why: "needs a >= floor" });
-        } else if (!c.constraint.includes("<") && c.source !== MAJOR_UNSTABLE_PROVIDER) {
-          violations.push({ ...c, why: "needs a < upper bound on the next major" });
-        }
-      }
+      const violations = constraints
+        .map((c) => ({ ...c, why: providerConstraintViolation(c.constraint) }))
+        .filter((c) => c.why);
       if (violations.length === 0) return { pass: true };
 
       const shown = violations
@@ -446,7 +441,7 @@ const detectors = [
       const more = violations.length > 4 ? `, +${violations.length - 4} more` : "";
       return {
         pass: false,
-        detail: `use \`>= X.Y.Z, < N.0.0\`: ${shown}${more}`,
+        detail: `use \`>= X.Y.Z, < N\`, or \`>= 0.Y.Z, < 0.M\` on 0.x: ${shown}${more}`,
       };
     },
   },
@@ -551,7 +546,7 @@ const detectors = [
   {
     id: "bbd_terraform_version_floor",
     category: "integration",
-    name: `BBD terraform_version >= ${TERRAFORM_VERSION_FLOOR}`,
+    name: `BBD terraform_version is a constraint from ${TERRAFORM_VERSION_FLOOR}`,
     emoji: "🌱",
     fn: (mod) => {
       const content = readIntegrationTf(mod);
@@ -561,15 +556,18 @@ const detectors = [
 
       const found = [...content.matchAll(/terraform_version\s*=\s*"([^"]+)"/g)].map((m) => m[1]);
       if (found.length === 0) {
-        return { pass: false, detail: `terraform_version not set — pin "${TERRAFORM_VERSION_FLOOR}" or newer` };
+        return { pass: false, detail: `terraform_version not set — use "${TERRAFORM_VERSION_CONSTRAINT}"` };
       }
 
-      const stale = found.filter((v) => compareVersions(v, TERRAFORM_VERSION_FLOOR) < 0);
-      if (stale.length === 0) return { pass: true };
+      const failing = found.filter((v) => {
+        const lower = terraformVersionLowerBound(v);
+        return lower === null || compareVersions(lower, TERRAFORM_VERSION_FLOOR) < 0;
+      });
+      if (failing.length === 0) return { pass: true };
 
       return {
         pass: false,
-        detail: `${[...new Set(stale)].join(", ")} predates the hub floor ${TERRAFORM_VERSION_FLOOR}`,
+        detail: `${[...new Set(failing)].join(", ")} is not a constraint from ${TERRAFORM_VERSION_FLOOR} — use "${TERRAFORM_VERSION_CONSTRAINT}"`,
       };
     },
   },
@@ -760,9 +758,15 @@ const detectors = [
       if (!runsTerraform(mod)) return { pass: null, detail: "not applicable — non-terraform implementation" };
       const missing = [];
       if (!declaresSummaryOutput(content)) missing.push('a BBD output with assignment_type = "SUMMARY"');
-      if (summaryOutputBody(readAllBuildingBlockTf(mod) ?? "") === null) missing.push('output "summary" in buildingblock/');
-      if (missing.length === 0) return { pass: true };
-      return { pass: false, detail: `add ${missing.join(" and ")}` };
+      const body = summaryOutputBody(readAllBuildingBlockTf(mod) ?? "");
+      if (body === null) missing.push('output "summary" in buildingblock/');
+      if (missing.length > 0) return { pass: false, detail: `add ${missing.join(" and ")}` };
+      const template = join(mod.path, "buildingblock", "SUMMARY.md.tftpl");
+      const chunks = [...body.matchAll(HEREDOC_BODY)].map((m) => m[2]);
+      if (existsSync(template)) chunks.push(readFileSync(template, "utf-8"));
+      const style = [...new Set(chunks.flatMap(summaryStyleViolations))];
+      if (style.length === 0) return { pass: true };
+      return { pass: false, detail: `the summary has ${style.join(" and ")}; see terraform-conventions.md § Summary Output` };
     },
   },
   {
@@ -1949,6 +1953,18 @@ function findExpressionEnd(text, startIndex) {
   return text.length;
 }
 
+// Null for an exact version, an unreadable part, or no lower bound.
+export function terraformVersionLowerBound(constraint) {
+  let lower = null;
+  for (const part of constraint.split(",")) {
+    const m = /^\s*(~>|>=|>|<=|<|!=|=)?\s*(\d+(?:\.\d+)*)\s*$/.exec(part);
+    if (!m || m[1] === undefined || m[1] === "=") return null;
+    if (["<", "<=", "!="].includes(m[1])) continue;
+    if (lower === null || compareVersions(m[2], lower) > 0) lower = m[2];
+  }
+  return lower;
+}
+
 // A runner lookup describes the runner the definitions run on only if they pin it. So every call of
 // modules/meshstack/runner-identity that the integration takes an issuer from must be the runner_ref
 // of a definition, and every definition must pin one of these calls.
@@ -1982,6 +1998,19 @@ export function declaresSummaryOutput(integrationContent) {
   return /assignment_type\s*=\s*"SUMMARY"/.test(integrationContent);
 }
 
+const HEREDOC_BODY = /<<-?\s*([A-Za-z_]\w*)\r?\n([\s\S]*?)^\s*\1\s*$/gm;
+
+// A fenced code block may hold shell comments, which are no headings.
+export function summaryStyleViolations(markdown) {
+  const prose = markdown.replace(/^[ \t>]*```[\s\S]*?^[ \t>]*```/gm, "");
+  const violations = [];
+  const firstLine = prose.split("\n").map((line) => line.trim()).find((line) => line && !line.startsWith("%{"));
+  if (/^#[ \t]/.test(firstLine ?? "")) violations.push("a title line");
+  if (/^[ \t>]*#{2,6}[ \t]/m.test(prose)) violations.push("a heading below #");
+  if (prose.includes("**")) violations.push("bold text");
+  return violations;
+}
+
 // Heredoc bodies are masked while matching braces, because Markdown in them may hold an unpaired
 // quote or `#` that the HCL scanner would misread.
 export function summaryOutputBody(tfContent) {
@@ -1994,6 +2023,15 @@ export function summaryOutputBody(tfContent) {
   const open = masked.indexOf("{", m.index);
   const close = findMatchingBrace(masked, open);
   return close > open ? tfContent.slice(m.index, close + 1) : null;
+}
+
+const NIX_INSTALL = /\bnix\s+profile\s+(add|install)\b|\bnix-env\b.*\s(-[A-Za-z]*i[A-Za-z]*|--install)\b/;
+const GUARDED_NIX_INSTALL = /\bcommand\s+-v\s+\S+\s*>\s*\/dev\/null\s*\|\|\s*nix\s+profile\s+(add|install)\b/;
+
+export function unguardedNixInstallLines(content) {
+  return content
+    .split("\n")
+    .flatMap((line, index) => (NIX_INSTALL.test(line) && !GUARDED_NIX_INSTALL.test(line) ? [index + 1] : []));
 }
 
 export function explicitDefaultViolations(content) {
@@ -2018,6 +2056,25 @@ export function explicitDefaultViolations(content) {
   }
 
   return [...violations];
+}
+
+// The ceiling carries only the segments of its line, `< 5` or `< 0.30`: Dependabot raises a `<`
+// bound by taking the new release's segments at the ceiling's precision and adding one to the
+// last, so `< 5.0.0` would become a patch ceiling. A later line passes for that ceiling-only bump.
+export function providerConstraintViolation(constraint) {
+  const parts = constraint.split(",").map((p) => p.trim());
+  const floor = parts.find((p) => p.startsWith(">="))?.slice(2).trim();
+  const ceiling = parts.find((p) => /^<[^=]/.test(p))?.slice(1).trim();
+  if (!floor || parts.some((p) => p.startsWith("~>") || /^=?\s*\d/.test(p))) return "needs a >= floor";
+  if (!ceiling) return "needs a < ceiling";
+
+  const [floorMajor, floorMinor] = floor.split(".").map(Number);
+  const segments = ceiling.split(".").map(Number);
+  if (floorMajor === 0) {
+    const laterMinor = segments.length === 2 && segments[0] === 0 && segments[1] > floorMinor;
+    return laterMinor ? null : "ceiling must be a later minor, as `< 0.M`";
+  }
+  return segments.length === 1 && segments[0] > floorMajor ? null : "ceiling must be a later major, as `< N`";
 }
 
 export const MESHSTACK_DESCRIPTION = "Shared meshStack context, see docs.";
