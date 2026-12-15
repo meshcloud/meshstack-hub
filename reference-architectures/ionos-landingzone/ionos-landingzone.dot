@@ -1,0 +1,56 @@
+/*
+ * IONOS Cloud Landing Zone reference architecture.
+ * Conventions: .agents/references/diagrams.md — render with: task diagrams
+ */
+digraph ionos_landingzone {
+  rankdir=TB
+  splines=ortho
+  forcelabels=true
+  bgcolor="white"
+  nodesep=0.55
+  ranksep=0.85
+
+  node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11
+        fillcolor="#ffffff" color="#a2abb8" penwidth=1.1 margin="0.20,0.11"]
+  edge [fontname="Helvetica" fontsize=9 fontcolor="#697180" color="#8b95a3" arrowsize=0.7]
+
+  subgraph cluster_mesh {
+    label="  meshStack"
+    labeljust=l
+    fontname="Helvetica" fontsize=12 fontcolor="#697180"
+    style="rounded" color="#d5dae0"
+    margin=18
+
+    node [fillcolor="#ecedfb" color="#9aa2e6"]
+
+    PLAT [label="🛰️ IONOS Cloud Datacenter\nplatform"]
+    LZ   [label="🛬 Default Landing Zone"]
+    BBD  [label="📦 IONOS Cloud Datacenter\nmandatory · one per project"]
+
+    PLAT -> LZ
+    LZ   -> BBD [xlabel="runs"]
+  }
+
+  subgraph cluster_ionos {
+    label="  IONOS Cloud contract"
+    labeljust=l
+    fontname="Helvetica" fontsize=12 fontcolor="#697180"
+    style="rounded" color="#d5dae0"
+    margin=18
+
+    ADMIN [label="🔑 Contract Administrator\nprerequisite"]
+    USERS [label="👤 IONOS Cloud Users\none per member" fillcolor="#e5f2ea" color="#85bfa0"]
+    DC    [label="🏢 Virtual Datacenter ×N\nprefix-workspace-project" fillcolor="#e5f2ea" color="#85bfa0"]
+    GRP   [label="👥 Groups ×3 per datacenter\nadmin · user · reader" fillcolor="#e5f2ea" color="#85bfa0"]
+
+    { rank=same; ADMIN -> DC -> GRP -> USERS [style=invis] }
+
+    GRP -> DC    [xlabel="shared"]
+    GRP -> USERS [xlabel="members"]
+  }
+
+  BBD -> ADMIN [style=dotted xlabel="signs in as"]
+  BBD -> DC    [style=dotted xlabel="creates"]
+  BBD -> GRP   [style=dotted]
+  BBD -> USERS [style=dotted]
+}

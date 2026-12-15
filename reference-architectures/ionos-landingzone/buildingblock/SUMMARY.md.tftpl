@@ -1,0 +1,21 @@
+# IONOS Cloud Landing Zone: **${platform_identifier}**
+
+## Details
+
+| Property | Value |
+|----------|-------|
+| **Platform type** | `${platform_type}` |
+| **Landing Zone** | `${landingzone_name}` |
+| **Location** | `${location}` |
+| **Administrator** | `${administrator}` |
+| **Datacenter names** | `%{ if datacenter_name_prefix != "" }${datacenter_name_prefix}-%{ endif }<workspace>-<project>` |
+
+## Next steps
+
+Application teams create meshStack projects in the landing zone `${landingzone_name}`. Each project
+gets a virtual datacenter, with one group per meshStack project role, and an IONOS Cloud user for
+every member who has none yet. Members set their password through "Forgot password" at the
+[Data Center Designer](https://dcd.ionos.com) login.
+
+The datacenter building blocks sign in as `${administrator}`. When its password changes, update the
+**Password** input of this building block and run it again.
