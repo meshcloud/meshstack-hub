@@ -12,12 +12,18 @@ variable "platform_identifier" {
 variable "platform_type" {
   type        = string
   nullable    = false
-  description = "Name of the meshStack platform type the platform is registered as, which this run creates: uppercase letters, digits and dashes. It is unique across the meshStack instance, so a second landing zone in the same instance needs another one."
+  description = "Name of the meshStack platform type the platform is registered as: uppercase letters, digits and dashes. It is unique across the meshStack instance, so a second landing zone in the same instance needs another one, unless it reuses this one with `platform_type_create` false."
 
   validation {
     condition     = can(regex("^[A-Z0-9-]{1,30}$", var.platform_type))
     error_message = "platform_type must be 1-30 uppercase letters, digits, or dashes."
   }
+}
+
+variable "platform_type_create" {
+  type        = bool
+  nullable    = false
+  description = "Create the platform type `platform_type`. False reuses one that already exists in the meshStack instance, since meshPanel cannot delete a platform type."
 }
 
 variable "ionos_username" {

@@ -54,7 +54,9 @@ Running this reference architecture:
    meshStack **platform type**, `IONOS` by default, and registers the **IONOS Cloud Datacenter**
    platform, its default landing zone and the datacenter building block definition as the landing
    zone's mandatory building block. A platform type name is unique across the meshStack instance,
-   so a second IONOS Cloud landing zone in the same instance names another one.
+   so a second IONOS Cloud landing zone in the same instance names another one, or reuses the type
+   with **Create Platform Type** off. That also adopts a type that exists from before, since
+   meshPanel cannot delete one.
 
 For every meshStack project in the landing zone, the datacenter building block then:
 

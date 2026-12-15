@@ -54,7 +54,7 @@ module "datacenter_integration" {
   # The display name is unique across the meshStack instance too, like the name.
   ionos_platform_type              = var.platform_type
   ionos_platform_type_display_name = var.platform_type == "IONOS" ? "IONOS Cloud" : "IONOS Cloud (${var.platform_type})"
-  ionos_platform_type_create       = true
+  ionos_platform_type_create       = var.platform_type_create
 
   hub = var.hub
 

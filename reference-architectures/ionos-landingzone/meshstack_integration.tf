@@ -242,13 +242,22 @@ resource "meshstack_building_block_definition" "this" {
 
       platform_type = {
         display_name                   = "Platform Type"
-        description                    = "Name of the meshStack platform type this run creates. It is unique across the meshStack instance: a second IONOS Cloud landing zone in the same instance needs another one."
+        description                    = "Name of the meshStack platform type the platform is registered as. It is unique across the meshStack instance: a second IONOS Cloud landing zone in the same instance needs another one, or reuses this one."
         type                           = "STRING"
         assignment_type                = "USER_INPUT"
         default_value                  = jsonencode("IONOS")
         value_validation_regex         = "^[A-Z0-9-]{1,30}$"
         validation_regex_error_message = "platform_type must be 1-30 uppercase letters, digits, or dashes."
         display_order                  = 15
+      }
+
+      platform_type_create = {
+        display_name    = "Create Platform Type"
+        description     = "Create the platform type. Turn it off to reuse one that already exists in the meshStack instance."
+        type            = "BOOLEAN"
+        assignment_type = "USER_INPUT"
+        default_value   = jsonencode(true)
+        display_order   = 17
       }
 
       ionos_username = {
