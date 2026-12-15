@@ -7,6 +7,7 @@ Terraform then only looks the users up and manages group membership.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import secrets
@@ -39,7 +40,9 @@ def fail(message: str) -> None:
 
 
 def call(method: str, url: str, body: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, str]]:
-    headers = {"Authorization": f"Bearer {os.environ['IONOS_TOKEN']}", "Content-Type": "application/json"}
+    # Basic auth, as the provider does with the same variables: a token would expire.
+    credentials = f"{os.environ['IONOS_USERNAME']}:{os.environ['IONOS_PASSWORD']}".encode()
+    headers = {"Authorization": f"Basic {base64.b64encode(credentials).decode()}", "Content-Type": "application/json"}
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, headers=headers, method=method)  # noqa: S310
     try:

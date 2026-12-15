@@ -1,2 +1,2 @@
-# The token comes from IONOS_TOKEN, which the meshStack integration sets.
+# IONOS_USERNAME and IONOS_PASSWORD come from the meshStack integration.
 provider "ionoscloud" {}

@@ -38,10 +38,11 @@ datacenter.
 
 ## Authentication
 
-The provider and the pre-run script read the API token of a contract administrator from
-`IONOS_TOKEN`. Only administrators can create users and manage groups, and IONOS Cloud has no
-workload identity federation, so the integration stores the token as a sensitive input. A token
-lasts at most a year: generate a new one and apply the integration again before it expires.
+The provider and the pre-run script sign in as a contract administrator with `IONOS_USERNAME` and
+`IONOS_PASSWORD`. Only administrators can create users and manage groups, and IONOS Cloud has no
+workload identity federation, so the integration stores the password as a sensitive input. A
+password, unlike an API token, does not expire. Two-factor authentication must be off for the
+administrator, or the API rejects its password.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

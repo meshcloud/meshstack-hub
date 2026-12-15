@@ -1,7 +1,12 @@
-variable "ionos_token" {
+variable "ionos_username" {
+  type        = string
+  description = "Username of a contract administrator, which the building block signs in as. Two-factor authentication must be off for it."
+}
+
+variable "ionos_password" {
   type        = string
   sensitive   = true
-  description = "IONOS Cloud API token of a contract administrator, which the building block authenticates with."
+  description = "Password of `ionos_username`."
 }
 
 variable "meshstack" {
@@ -42,7 +47,8 @@ output "landingzone_ref" {
 module "datacenter" {
   source = "github.com/meshcloud/meshstack-hub//modules/ionos/datacenter?ref=${var.hub.git_ref}"
 
-  ionos_token                = var.ionos_token
+  ionos_username             = var.ionos_username
+  ionos_password             = var.ionos_password
   ionos_platform_type_create = true
 
   meshstack = var.meshstack

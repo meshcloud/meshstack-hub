@@ -16,10 +16,15 @@ variable "bbd_readme" {
   description = "Overrides the markdown readme shown in the marketplace before ordering."
 }
 
-variable "ionos_token" {
+variable "ionos_username" {
+  type        = string
+  description = "Username of a contract administrator, which the building block signs in as. Only administrators can create users and manage groups. Two-factor authentication must be off for it, or the API rejects its password."
+}
+
+variable "ionos_password" {
   type        = string
   sensitive   = true
-  description = "IONOS Cloud API token of a contract administrator, which the building block authenticates with. Only administrators can create users and manage groups."
+  description = "Password of `ionos_username`."
 }
 
 variable "ionos_location" {
@@ -331,16 +336,26 @@ resource "meshstack_building_block_definition" "this" {
         argument        = jsonencode(tostring(var.ionos_user_force_sec_auth))
       }
 
-      IONOS_TOKEN = {
-        display_name    = "IONOS Token"
-        description     = "API token of the contract administrator the building block authenticates as."
+      # A password rather than an API token, which expires after a year at most.
+      IONOS_USERNAME = {
+        display_name    = "IONOS Username"
+        description     = "Contract administrator the building block signs in as."
+        type            = "STRING"
+        assignment_type = "STATIC"
+        is_environment  = true
+        argument        = jsonencode(var.ionos_username)
+      }
+
+      IONOS_PASSWORD = {
+        display_name    = "IONOS Password"
+        description     = "Password of the contract administrator."
         type            = "STRING"
         assignment_type = "STATIC"
         is_environment  = true
         sensitive = {
           argument = {
-            secret_value   = var.ionos_token
-            secret_version = nonsensitive(sha256(var.ionos_token))
+            secret_value   = var.ionos_password
+            secret_version = nonsensitive(sha256(var.ionos_password))
           }
         }
       }
