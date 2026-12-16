@@ -91,7 +91,19 @@ resource "ionoscloud_s3_key" "admin" {
   user_id = data.ionoscloud_user.admin.id
 }
 
+# S3 accepts a new key only about 20 seconds after the Cloud API created it, and the definition's
+# first run starts right away. Replacing the key waits again.
+resource "time_sleep" "admin_key_propagation" {
+  create_duration = "60s"
+
+  triggers = {
+    key_id = ionoscloud_s3_key.admin.id
+  }
+}
+
 resource "meshstack_building_block_definition" "this" {
+  depends_on = [time_sleep.admin_key_propagation]
+
   metadata = {
     owned_by_workspace = var.meshstack.owning_workspace_identifier
     tags               = var.meshstack.tags
@@ -315,6 +327,10 @@ terraform {
     ionoscloud = {
       source  = "ionos-cloud/ionoscloud"
       version = ">= 6.7.44, < 7"
+    }
+    time = {
+      source  = "hashicorp/time"
+      version = ">= 0.9.0, < 1.0.0"
     }
   }
 }
