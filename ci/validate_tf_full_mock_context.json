@@ -53,11 +53,6 @@
       "mesh_tenant_id": "validation-only",
       "billing_account_id": "000000-000000-000000"
     },
-    "ionos": {
-      "mesh_tenant_id": "validation-only",
-      "platform_tenant_id": "00000000-0000-0000-0000-000000000000",
-      "platform_type": "VALIDATION-ONLY"
-    },
     "stackit": {
       "organization_id": "00000000-0000-0000-0000-000000000000",
       "project_id": "00000000-0000-0000-0000-000000000000",
@@ -82,6 +77,11 @@
       "region": "eu-de",
       "platform_type": "OTC",
       "mesh_tenant_id": "validation-only"
+    },
+    "ionos": {
+      "mesh_tenant_id": "validation-only",
+      "platform_tenant_id": "00000000-0000-0000-0000-000000000000",
+      "platform_type": "IONOS"
     },
     "github": {
       "repository": {
