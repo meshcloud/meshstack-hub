@@ -13,6 +13,7 @@ import {
   supportedPlatformsViolations,
   terraformVersionLowerBound,
   unguardedNixInstallLines,
+  unguardedOutputReads,
   uuidRefLiterals,
 } from "./scorecard.mjs";
 
@@ -425,4 +426,55 @@ test("a provider constraint without both bounds or with a ceiling off its line f
   assert.equal(providerConstraintViolation(">= 0.29.1, < 1"), "ceiling must be a later minor, as `< 0.M`");
   assert.equal(providerConstraintViolation(">= 4.65.0, < 5.0.0"), "ceiling must be a later major, as `< N`");
   assert.equal(providerConstraintViolation(">= 4.65.0, < 4"), "ceiling must be a later major, as `< N`");
+});
+
+const outputsOf = (name) => `meshstack_building_block.this.status.outputs["${name}"].value`;
+
+test("an output read inside try() or can() passes", () => {
+  assert.deepEqual(
+    unguardedOutputReads(`
+run "x" {
+  assert {
+    condition     = try(jsondecode(${outputsOf("num")}) == 1, false)
+    error_message = "expected 1, got \${try(${outputsOf("num")}, "no such output")}"
+  }
+  assert {
+    condition     = can(regex("^https://", jsondecode(${outputsOf("url")})))
+    error_message = "expected a URL"
+  }
+}
+`),
+    [],
+  );
+});
+
+test("an output read outside try() fails in a condition and in an error message", () => {
+  assert.deepEqual(
+    unguardedOutputReads(`
+run "x" {
+  assert {
+    condition     = jsondecode(${outputsOf("num")}) == 1
+    error_message = "expected 1 (one), got \${jsondecode(${outputsOf("num")})}"
+  }
+  assert {
+    condition     = startswith(try(jsondecode(${outputsOf("url")}), ""), "https://")
+    error_message = "got \${jsondecode(${outputsOf("url")})}"
+  }
+}
+`),
+    [4, 5, 9],
+  );
+});
+
+test("an output read by attribute fails, while comments and string text are ignored", () => {
+  assert.deepEqual(
+    unguardedOutputReads(`
+# a failed run has empty .outputs["x"] and .outputs.y
+assert {
+  condition     = meshstack_building_block.this.status.outputs.flag
+  error_message = "status.outputs.flag was not true"
+}
+`),
+    [4],
+  );
 });

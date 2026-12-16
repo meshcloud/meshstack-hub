@@ -378,7 +378,7 @@ target_ref = {
 
 ---
 
-<!-- scorecard-checks: e2e_tftest -->
+<!-- scorecard-checks: e2e_tftest, e2e_output_reads_guarded -->
 ## `e2e/tests/*.tftest.hcl` conventions
 
 - Name the file `<cloud>_<service>.tftest.hcl`, or `<cloud>_<service>_<variant>.tftest.hcl` when a
@@ -387,6 +387,21 @@ target_ref = {
 - Assert meaningful output values (URLs, strings, booleans) to validate the building block executed
   correctly. Every output `value` is a `jsonencode`d string — read it with
   `jsondecode(<res>.status.outputs["<name>"].value)` (a CODE/JSON output decodes twice).
+- Read every output inside `try()` (or `can()`). A failed run reports no outputs, and `tofu test`
+  evaluates every assertion, so an unguarded read adds an `Invalid index` error per assertion that
+  buries the failed `status.succeeded` one. Wrap the whole condition in `try(..., false)` and each
+  interpolation in the message in `try(..., "no such output")`:
+
+  ```hcl
+  assert {
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["num"].value) == 1, false)
+    error_message = "expected num 1, got ${try(jsondecode(meshstack_building_block.this.status.outputs["num"].value), "no such output")}"
+  }
+  ```
+
+  When `e2e/main.tf` itself reads an output, for example to feed a second building block, give the
+  first one a `postcondition` on `self.status.succeeded`, so a failed run stops the apply with that
+  message.
 - One file serves both modes. Assert on the **building block only** — that is the one thing both
   modes produce. The backplane does not exist in foundation mode, so nothing may assert on it.
 - Use `file("${path.root}/tests/<name>.expected.*")` for large expected values (JSON, Markdown) to

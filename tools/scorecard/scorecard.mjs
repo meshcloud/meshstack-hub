@@ -1463,6 +1463,29 @@ const detectors = [
     },
   },
   {
+    id: "e2e_output_reads_guarded",
+    category: "testing",
+    name: "every building block output a .tftest.hcl reads sits inside try() or can()",
+    emoji: "🛡️",
+    targets: ["module", "refArch"],
+    fn: (mod) => {
+      const tests = collectFilesRecursive(mod.path).filter((file) => file.endsWith(".tftest.hcl"));
+      if (tests.length === 0) return { pass: null, detail: "no .tftest.hcl files" };
+
+      const offenders = tests.flatMap((file) =>
+        unguardedOutputReads(readFileSync(file, "utf-8")).map((line) => `${relative(mod.path, file)}:${line}`),
+      );
+      if (offenders.length === 0) return { pass: true };
+
+      const shown = offenders.slice(0, 6).join(", ");
+      const more = offenders.length > 6 ? `, +${offenders.length - 6} more` : "";
+      return {
+        pass: false,
+        detail: `a failed run reports no outputs, so wrap the read in try() — see the e2e-test skill, "e2e/tests/*.tftest.hcl conventions": ${shown}${more}`,
+      };
+    },
+  },
+  {
     id: "e2e_tftest",
     category: "testing",
     name: "e2e/ contains .tftest.hcl files",
@@ -1992,6 +2015,51 @@ function runnerIdentityModules(content) {
 export function identitiesFromVersions(content) {
   const read = runnerIdentityModules(content).filter(({ name }) => new RegExp(`module\\.${name}\\.identities\\b`).test(content));
   return read.length > 0 && read.every(({ body }) => /\bversions\s*=\s*meshstack_building_block_definition\.[\w-]+\.versions\b/.test(body));
+}
+
+// Line numbers of every `.outputs[...]` or `.outputs.<name>` read that no try() or can() encloses.
+// Indexing the empty outputs of a failed run is an evaluation error, which tofu test reports next to
+// the failed status assertion and so buries it.
+export function unguardedOutputReads(content) {
+  const lines = new Set();
+  const stack = [];
+  let line = 1;
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    const next = content[i + 1];
+    if (ch === "\n") line++;
+
+    if (stack.at(-1) === "string") {
+      if (ch === "\\") i++;
+      else if (ch === "\"") stack.pop();
+      else if ((ch === "$" || ch === "%") && next === "{") {
+        stack.push("{");
+        i++;
+      }
+      continue;
+    }
+
+    if (ch === "#" || (ch === "/" && next === "/")) {
+      while (i + 1 < content.length && content[i + 1] !== "\n") i++;
+    } else if (ch === "/" && next === "*") {
+      const end = content.indexOf("*/", i + 2);
+      const stop = end < 0 ? content.length : end + 1;
+      line += (content.slice(i, stop).match(/\n/g) ?? []).length;
+      i = stop;
+    } else if (ch === "\"") {
+      stack.push("string");
+    } else if (ch === "(") {
+      const callee = /([A-Za-z_][\w-]*)\s*$/.exec(content.slice(Math.max(0, i - 40), i))?.[1];
+      stack.push(callee === "try" || callee === "can" ? "guard" : "(");
+    } else if (ch === "[" || ch === "{") {
+      stack.push(ch);
+    } else if (ch === ")" || ch === "]" || ch === "}") {
+      stack.pop();
+    } else if (ch === "." && /^\.outputs\s*[[.]/.test(content.slice(i, i + 12)) && !stack.includes("guard")) {
+      lines.add(line);
+    }
+  }
+  return [...lines];
 }
 
 export function declaresSummaryOutput(integrationContent) {

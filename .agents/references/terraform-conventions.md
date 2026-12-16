@@ -121,6 +121,9 @@ The comment sits directly above the `try`, or above the attribute that owns the 
 `try` is nested inside it. Prefer not needing it: a variable default, `optional()` or an explicit
 `null` check says the same thing without hiding the next error too.
 
+A `try` around an output read in a `.tftest.hcl` needs no comment: the
+[e2e-test skill](../skills/e2e-test/SKILL.md#e2eteststftesthcl-conventions) requires it everywhere.
+
 <!-- scorecard-checks: summary_output -->
 ## Summary Output
 
