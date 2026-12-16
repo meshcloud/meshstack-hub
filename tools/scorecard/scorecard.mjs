@@ -2024,7 +2024,8 @@ export function unguardedOutputReads(content) {
   const lines = new Set();
   const stack = [];
   let line = 1;
-  for (let i = 0; i < content.length; i++) {
+  let i = 0;
+  while (i < content.length) {
     const ch = content[i];
     const next = content[i + 1];
     if (ch === "\n") line++;
@@ -2036,10 +2037,7 @@ export function unguardedOutputReads(content) {
         stack.push("{");
         i++;
       }
-      continue;
-    }
-
-    if (ch === "#" || (ch === "/" && next === "/")) {
+    } else if (ch === "#" || (ch === "/" && next === "/")) {
       while (i + 1 < content.length && content[i + 1] !== "\n") i++;
     } else if (ch === "/" && next === "*") {
       const end = content.indexOf("*/", i + 2);
@@ -2049,7 +2047,7 @@ export function unguardedOutputReads(content) {
     } else if (ch === "\"") {
       stack.push("string");
     } else if (ch === "(") {
-      const callee = /([A-Za-z_][\w-]*)\s*$/.exec(content.slice(Math.max(0, i - 40), i))?.[1];
+      const callee = calleeBefore(content, i);
       stack.push(callee === "try" || callee === "can" ? "guard" : "(");
     } else if (ch === "[" || ch === "{") {
       stack.push(ch);
@@ -2058,8 +2056,17 @@ export function unguardedOutputReads(content) {
     } else if (ch === "." && /^\.outputs\s*[[.]/.test(content.slice(i, i + 12)) && !stack.includes("guard")) {
       lines.add(line);
     }
+    i++;
   }
   return [...lines];
+}
+
+function calleeBefore(content, paren) {
+  let end = paren;
+  while (end > 0 && /\s/.test(content[end - 1])) end--;
+  let start = end;
+  while (start > 0 && /[\w-]/.test(content[start - 1])) start--;
+  return content.slice(start, end);
 }
 
 export function declaresSummaryOutput(integrationContent) {
