@@ -20,7 +20,8 @@ the bucket with all its objects.
 In a contract-owned region the contract owns every bucket. Its administrators have access to all
 of them, and a bucket policy cannot restrict them: their keys all act as the principal
 `arn:aws:iam:::user/<contract>`. Every other user of the contract has access to no bucket unless a
-policy names them as `arn:aws:iam:::user/<contract>:<user-uuid>`. IONOS matches a policy against
+policy names them as `arn:aws:iam:::user/<contract>:<user-uuid>`; the *Use Object Storage*
+privilege alone grants no bucket, but lets a user list the names of all of them. IONOS matches a policy against
 the user, never against one of their keys. So a bucket is private to its project's members, and the
 building block hands out no credentials: each member generates keys of their own in the DCD, which
 needs the *Use Object Storage* privilege. [`ionos/datacenter`](../../datacenter) gives it to the
