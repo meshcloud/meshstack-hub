@@ -31,9 +31,10 @@ meshStack's only in case is not created twice, but the provider's lookup may the
 |---|---|---|
 | `admin` | create snapshots, IPs, PCCs, object storage, backups, internet access, Kubernetes, flow logs, monitoring, certificates, DBaaS | edit and share |
 | `user` | same as `admin` | edit |
-| `reader` | activity log only | read |
+| `reader` | activity log, S3 keys | read |
 
-Group privileges apply contract-wide. The share limits what members can see and change to this
+Group privileges apply contract-wide. An S3 key reaches only the buckets whose policy names its
+user, so every role may hold one. The share limits what members can see and change to this
 datacenter.
 
 ## Authentication

@@ -45,12 +45,14 @@ resource "ionoscloud_group" "this" {
   name     = "${local.datacenter_name}-${each.key}"
   user_ids = [for email in local.members[each.key] : data.ionoscloud_user.member[email].id]
 
-  create_datacenter              = false
-  create_snapshot                = each.value.privileged
-  reserve_ip                     = each.value.privileged
-  access_activity_log            = true
-  create_pcc                     = each.value.privileged
-  s3_privilege                   = each.value.privileged
+  create_datacenter   = false
+  create_snapshot     = each.value.privileged
+  reserve_ip          = each.value.privileged
+  access_activity_log = true
+  create_pcc          = each.value.privileged
+  # Lets every member hold an S3 key. It reaches no bucket by itself: a non-admin's key gets only
+  # what a bucket policy grants it, as ionos/storage-bucket does per meshStack role.
+  s3_privilege                   = true
   create_backup_unit             = each.value.privileged
   create_internet_access         = each.value.privileged
   create_k8s_cluster             = each.value.privileged
