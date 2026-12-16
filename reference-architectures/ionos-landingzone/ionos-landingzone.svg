@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="795pt" height="434pt"
+ viewBox="0.00 0.00 795.00 434.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 429.52)">
+<title>ionos_landingzone</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-429.52 791,-429.52 791,4 -4,4"/>
+<g id="clust1" class="cluster">
+<title>cluster_mesh</title>
+<path fill="white" stroke="#d5dae0" d="M298,-116.64C298,-116.64 488,-116.64 488,-116.64 494,-116.64 500,-122.64 500,-128.64 500,-128.64 500,-405.52 500,-405.52 500,-411.52 494,-417.52 488,-417.52 488,-417.52 298,-417.52 298,-417.52 292,-417.52 286,-411.52 286,-405.52 286,-405.52 286,-128.64 286,-128.64 286,-122.64 292,-116.64 298,-116.64"/>
+<text xml:space="preserve" text-anchor="middle" x="327.01" y="-402.72" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#697180"> &#160;meshStack</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_ionos</title>
+<path fill="white" stroke="#d5dae0" d="M20,-8C20,-8 767,-8 767,-8 773,-8 779,-14 779,-20 779,-20 779,-96.64 779,-96.64 779,-102.64 773,-108.64 767,-108.64 767,-108.64 20,-108.64 20,-108.64 14,-108.64 8,-102.64 8,-96.64 8,-96.64 8,-20 8,-20 8,-14 14,-8 20,-8"/>
+<text xml:space="preserve" text-anchor="middle" x="79.02" y="-93.84" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#697180"> &#160;IONOS Cloud contract</text>
+</g>
+<!-- PLAT -->
+<g id="node1" class="node">
+<title>PLAT</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M469.68,-377.12C469.68,-377.12 316.32,-377.12 316.32,-377.12 310.32,-377.12 304.32,-371.12 304.32,-365.12 304.32,-365.12 304.32,-346.88 304.32,-346.88 304.32,-340.88 310.32,-334.88 316.32,-334.88 316.32,-334.88 469.68,-334.88 469.68,-334.88 475.68,-334.88 481.68,-340.88 481.68,-346.88 481.68,-346.88 481.68,-365.12 481.68,-365.12 481.68,-371.12 475.68,-377.12 469.68,-377.12"/>
+<text xml:space="preserve" text-anchor="middle" x="393" y="-359.3" font-family="Helvetica,sans-Serif" font-size="11.00">🛰️ IONOS Cloud Datacenter</text>
+<text xml:space="preserve" text-anchor="middle" x="393" y="-346.1" font-family="Helvetica,sans-Serif" font-size="11.00">platform</text>
+</g>
+<!-- LZ -->
+<g id="node2" class="node">
+<title>LZ</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M455.63,-273.88C455.63,-273.88 330.37,-273.88 330.37,-273.88 324.37,-273.88 318.37,-267.88 318.37,-261.88 318.37,-261.88 318.37,-249.88 318.37,-249.88 318.37,-243.88 324.37,-237.88 330.37,-237.88 330.37,-237.88 455.63,-237.88 455.63,-237.88 461.63,-237.88 467.63,-243.88 467.63,-249.88 467.63,-249.88 467.63,-261.88 467.63,-261.88 467.63,-267.88 461.63,-273.88 455.63,-273.88"/>
+<text xml:space="preserve" text-anchor="middle" x="393" y="-252.58" font-family="Helvetica,sans-Serif" font-size="11.00">🛬 Default Landing Zone</text>
+</g>
+<!-- PLAT&#45;&gt;LZ -->
+<g id="edge1" class="edge">
+<title>PLAT&#45;&gt;LZ</title>
+<path fill="none" stroke="#8b95a3" d="M393,-334.77C393,-334.77 393,-282.9 393,-282.9"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="395.45,-282.9 393,-275.9 390.55,-282.9 395.45,-282.9"/>
+</g>
+<!-- BBD -->
+<g id="node3" class="node">
+<title>BBD</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M465.1,-176.88C465.1,-176.88 320.9,-176.88 320.9,-176.88 314.9,-176.88 308.9,-170.88 308.9,-164.88 308.9,-164.88 308.9,-146.64 308.9,-146.64 308.9,-140.64 314.9,-134.64 320.9,-134.64 320.9,-134.64 465.1,-134.64 465.1,-134.64 471.1,-134.64 477.1,-140.64 477.1,-146.64 477.1,-146.64 477.1,-164.88 477.1,-164.88 477.1,-170.88 471.1,-176.88 465.1,-176.88"/>
+<text xml:space="preserve" text-anchor="middle" x="393" y="-159.06" font-family="Helvetica,sans-Serif" font-size="11.00">📦 IONOS Cloud Datacenter</text>
+<text xml:space="preserve" text-anchor="middle" x="393" y="-145.86" font-family="Helvetica,sans-Serif" font-size="11.00">mandatory · one per project</text>
+</g>
+<!-- LZ&#45;&gt;BBD -->
+<g id="edge2" class="edge">
+<title>LZ&#45;&gt;BBD</title>
+<path fill="none" stroke="#8b95a3" d="M393,-237.52C393,-237.52 393,-185.65 393,-185.65"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="395.45,-185.65 393,-178.65 390.55,-185.65 395.45,-185.65"/>
+<text xml:space="preserve" text-anchor="middle" x="384.25" y="-214.28" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">runs</text>
+</g>
+<!-- ADMIN -->
+<g id="node4" class="node">
+<title>ADMIN</title>
+<path fill="#ffffff" stroke="#a2abb8" stroke-width="1.1" d="M167.75,-68.24C167.75,-68.24 38.25,-68.24 38.25,-68.24 32.25,-68.24 26.25,-62.24 26.25,-56.24 26.25,-56.24 26.25,-38 26.25,-38 26.25,-32 32.25,-26 38.25,-26 38.25,-26 167.75,-26 167.75,-26 173.75,-26 179.75,-32 179.75,-38 179.75,-38 179.75,-56.24 179.75,-56.24 179.75,-62.24 173.75,-68.24 167.75,-68.24"/>
+<text xml:space="preserve" text-anchor="middle" x="103" y="-50.42" font-family="Helvetica,sans-Serif" font-size="11.00">🔑 Contract Administrator</text>
+<text xml:space="preserve" text-anchor="middle" x="103" y="-37.22" font-family="Helvetica,sans-Serif" font-size="11.00">prerequisite</text>
+</g>
+<!-- BBD&#45;&gt;ADMIN -->
+<g id="edge8" class="edge">
+<title>BBD&#45;&gt;ADMIN</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M308.73,-156C223.11,-156 103,-156 103,-156 103,-156 103,-77.14 103,-77.14"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="105.45,-77.14 103,-70.14 100.55,-77.14 105.45,-77.14"/>
+<text xml:space="preserve" text-anchor="middle" x="145.18" y="-158.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">signs in as</text>
+</g>
+<!-- USERS -->
+<g id="node5" class="node">
+<title>USERS</title>
+<path fill="#e5f2ea" stroke="#85bfa0" stroke-width="1.1" d="M748.55,-68.24C748.55,-68.24 629.45,-68.24 629.45,-68.24 623.45,-68.24 617.45,-62.24 617.45,-56.24 617.45,-56.24 617.45,-38 617.45,-38 617.45,-32 623.45,-26 629.45,-26 629.45,-26 748.55,-26 748.55,-26 754.55,-26 760.55,-32 760.55,-38 760.55,-38 760.55,-56.24 760.55,-56.24 760.55,-62.24 754.55,-68.24 748.55,-68.24"/>
+<text xml:space="preserve" text-anchor="middle" x="689" y="-50.42" font-family="Helvetica,sans-Serif" font-size="11.00">👤 IONOS Cloud Users</text>
+<text xml:space="preserve" text-anchor="middle" x="689" y="-37.22" font-family="Helvetica,sans-Serif" font-size="11.00">one per member</text>
+</g>
+<!-- BBD&#45;&gt;USERS -->
+<g id="edge11" class="edge">
+<title>BBD&#45;&gt;USERS</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M477.43,-156C564.92,-156 689,-156 689,-156 689,-156 689,-77.14 689,-77.14"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="691.45,-77.14 689,-70.14 686.55,-77.14 691.45,-77.14"/>
+</g>
+<!-- DC -->
+<g id="node6" class="node">
+<title>DC</title>
+<path fill="#e5f2ea" stroke="#85bfa0" stroke-width="1.1" d="M356.62,-68.24C356.62,-68.24 231.38,-68.24 231.38,-68.24 225.38,-68.24 219.38,-62.24 219.38,-56.24 219.38,-56.24 219.38,-38 219.38,-38 219.38,-32 225.38,-26 231.38,-26 231.38,-26 356.62,-26 356.62,-26 362.62,-26 368.62,-32 368.62,-38 368.62,-38 368.62,-56.24 368.62,-56.24 368.62,-62.24 362.62,-68.24 356.62,-68.24"/>
+<text xml:space="preserve" text-anchor="middle" x="294" y="-50.42" font-family="Helvetica,sans-Serif" font-size="11.00">🏢 Virtual Datacenter ×N</text>
+<text xml:space="preserve" text-anchor="middle" x="294" y="-37.22" font-family="Helvetica,sans-Serif" font-size="11.00">prefix&#45;workspace&#45;project</text>
+</g>
+<!-- BBD&#45;&gt;DC -->
+<g id="edge9" class="edge">
+<title>BBD&#45;&gt;DC</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M338.76,-134.3C338.76,-134.3 338.76,-77.05 338.76,-77.05"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="341.21,-77.05 338.76,-70.05 336.31,-77.05 341.21,-77.05"/>
+<text xml:space="preserve" text-anchor="middle" x="324" y="-108.37" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">creates</text>
+</g>
+<!-- GRP -->
+<g id="node7" class="node">
+<title>GRP</title>
+<path fill="#e5f2ea" stroke="#85bfa0" stroke-width="1.1" d="M565.72,-68.24C565.72,-68.24 420.28,-68.24 420.28,-68.24 414.28,-68.24 408.28,-62.24 408.28,-56.24 408.28,-56.24 408.28,-38 408.28,-38 408.28,-32 414.28,-26 420.28,-26 420.28,-26 565.72,-26 565.72,-26 571.72,-26 577.72,-32 577.72,-38 577.72,-38 577.72,-56.24 577.72,-56.24 577.72,-62.24 571.72,-68.24 565.72,-68.24"/>
+<text xml:space="preserve" text-anchor="middle" x="493" y="-50.42" font-family="Helvetica,sans-Serif" font-size="11.00">👥 Groups ×3 per datacenter</text>
+<text xml:space="preserve" text-anchor="middle" x="493" y="-37.22" font-family="Helvetica,sans-Serif" font-size="11.00">admin · user · reader</text>
+</g>
+<!-- BBD&#45;&gt;GRP -->
+<g id="edge10" class="edge">
+<title>BBD&#45;&gt;GRP</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M442.69,-134.3C442.69,-134.3 442.69,-77.05 442.69,-77.05"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="445.14,-77.05 442.69,-70.05 440.24,-77.05 445.14,-77.05"/>
+</g>
+<!-- ADMIN&#45;&gt;DC -->
+<!-- DC&#45;&gt;GRP -->
+<!-- GRP&#45;&gt;USERS -->
+<!-- GRP&#45;&gt;USERS -->
+<g id="edge7" class="edge">
+<title>GRP&#45;&gt;USERS</title>
+<path fill="none" stroke="#8b95a3" d="M578.11,-40C578.11,-40 608.64,-40 608.64,-40"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="608.64,-42.45 615.64,-40 608.64,-37.55 608.64,-42.45"/>
+<text xml:space="preserve" text-anchor="middle" x="593.38" y="-31.9" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">members</text>
+</g>
+<!-- GRP&#45;&gt;DC -->
+<g id="edge6" class="edge">
+<title>GRP&#45;&gt;DC</title>
+<path fill="none" stroke="#8b95a3" d="M407.74,-40C407.74,-40 377.56,-40 377.56,-40"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="377.56,-37.55 370.56,-40 377.56,-42.45 377.56,-37.55"/>
+<text xml:space="preserve" text-anchor="middle" x="392.65" y="-31.9" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">shared</text>
+</g>
+</g>
+</svg>
