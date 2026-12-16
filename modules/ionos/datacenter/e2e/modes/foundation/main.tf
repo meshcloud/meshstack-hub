@@ -17,6 +17,7 @@ variable "test_context" {
 
 # Unused: the published definition holds its own credentials. Declared so that both modes take the
 # same arguments.
+# tflint-ignore: terraform_unused_declarations
 variable "ionos" {
   type = object({
     username = string
