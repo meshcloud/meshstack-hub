@@ -99,10 +99,11 @@ tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin
 `tofu init` keeps the versions a lock file records. After a constraint excluded one, it fails; then
 start with `tofu init -upgrade -backend=false`. The lock file covers providers only. A module from outside the repository needs an exact `?ref=`.
 
-`ci/validate_tf_full.sh` fails a pull request when such a folder has no lock file, or when
-regenerating it at the recorded versions does not give the committed bytes, for example after a
-constraint changed. `ci/validate_tf_full.sh --fix-lock-files` regenerates every lock file that fails
-this check. On a Dependabot pull request, which leaves the old `constraints` in a lock file,
+`ci/validate_tf_full.sh` fails a pull request when such a folder has no lock file, when `tofu init`
+changes it, when a provider has no `zh:` hash, or when a `constraints` line differs from what
+`tofu init -upgrade` reports, which `tofu init` never corrects. `ci/validate_tf_full.sh
+--fix-lock-files` repairs every lock file that fails this check. Locally both keep their provider
+cache in `~/.cache/meshstack-hub/tf-plugins`. On a Dependabot pull request, which leaves the old `constraints` in a lock file,
 `.github/workflows/dependabot-lock-files.yml` runs it and pushes the result.
 
 <!-- scorecard-checks: try_explained -->

@@ -6,15 +6,16 @@
 # duplicate declaration that a parser alone would find.
 #
 # Three things keep it inside a two-minute CI job:
-#   * one plugin cache for the whole run, so each provider version is fetched
+#   * one plugin cache, kept between runs, so each provider version is fetched
 #     once instead of once per directory,
 #   * TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE, without which OpenTofu
 #     re-fetches every provider it cannot match against a lock file. The "break"
-#     is writing a lock file that only covers this machine's platform; only the
-#     lock file check below needs a complete one.
+#     is writing a lock file that only covers this machine's platform. The lock
+#     file check below unsets it and gets every package from the cache through
+#     the committed hashes.
 #   * the directories are independent, so they run in parallel.
 #
-# With --fix-lock-files it only regenerates the lock files that fail the check.
+# With --fix-lock-files it only repairs the lock files that fail the check.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
@@ -28,9 +29,10 @@ jobs="${VALIDATE_JOBS:-$(( $(nproc 2> /dev/null || sysctl -n hw.ncpu) * 2 ))}"
 
 workdir=$(mktemp -d)
 trap 'rm -rf "$workdir"' EXIT
-export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$workdir/plugins}"
+export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/meshstack-hub/tf-plugins}"
 export TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE=1
 mkdir -p "$TF_PLUGIN_CACHE_DIR"
+printf 'provider_installation {\n  filesystem_mirror {\n    path = "%s"\n  }\n}\n' "$TF_PLUGIN_CACHE_DIR" > "$workdir/mirror.tfrc"
 
 # The github provider declares its app_auth arguments required but reads them
 # from these variables, so a module authenticating as a GitHub App does not load
@@ -78,19 +80,16 @@ tofu_init() {
 		tofu init "$@" -backend=false -input=false -no-color
 }
 
-# Rebuilt from its recorded versions alone, a current lock file comes out byte for
-# byte the same, which catches a missing provider or hash and a changed constraint.
-# Without recorded hashes the cache cannot serve a package, so this fetches each
-# provider once more.
+# With the committed hashes, `init` serves every package from the cache and
+# catches a missing or extra provider and a version outside the constraints.
 # shellcheck disable=SC2329 # invoked through xargs below
-check_lock_file() {
+lock_file_current() {
 	local lock="$1/.terraform.lock.hcl" committed="$2" status=0
 	if [[ ! -f $lock ]]; then
 		echo "$lock is missing."
 		return 1
 	fi
 	cp "$lock" "$committed"
-	awk '/^#/ || /^provider / || /^  version / || /^}/' "$committed" > "$lock"
 	if ! (cd "$1" && unset TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE && tofu_init); then
 		status=1
 	elif ! diff -u "$committed" "$lock"; then
@@ -98,6 +97,8 @@ check_lock_file() {
 		status=1
 	fi
 	cp "$committed" "$lock"
+	# zh: hashes cover every platform of a registry release; h1: hashes only the platforms recorded.
+	awk '/^provider / { name = $2; zh = 0 } /"zh:/ { zh = 1 } /^}/ && !zh { print "provider " name " has no zh: hash."; bad = 1 } END { exit bad }' "$lock" || status=1
 	if ((status)); then
 		echo "Regenerate it with tofu in $1 and commit it:"
 		echo "  tofu init -backend=false"
@@ -106,15 +107,57 @@ check_lock_file() {
 	return "$status"
 }
 
+# `init` keeps a stale constraints line, even with -upgrade. Only -upgrade prints
+# the constraints a lock file should record; the mirror config keeps it off the
+# registry, and the lock file it rewrites is restored.
+# shellcheck disable=SC2329 # invoked through xargs below
+expected_constraints() {
+	local lock="$1/.terraform.lock.hcl" saved="$2.constraints"
+	cp "$lock" "$saved"
+	(cd "$1" && TF_DATA_DIR="$saved.data" TF_CLI_CONFIG_FILE="$workdir/mirror.tfrc" \
+		tofu init -upgrade -backend=false -input=false -no-color 2>&1) |
+		sed -nE 's/^- Finding latest version of ([^ ]+)\.\.\.$/\1/p
+			s/^- Finding ([^ ]+) versions matching (".*")\.\.\.$/\1 \2/p' > "$saved.found"
+	cp "$saved" "$lock"
+	awk '
+		FILENAME == ARGV[1] { want[$1] = substr($0, length($1) + 2); seen[$1] = 1; next }
+		/^provider / { p = $2; gsub(/"/, "", p); sub(/^registry\.opentofu\.org\//, "", p) }
+		/^  constraints / { next }
+		{ print }
+		/^  version / && want[p] != "" { print "  constraints = " want[p] }
+		/^  version / && !seen[p] { print "  constraints = <not reported by tofu init -upgrade>" }
+	' "$saved.found" "$lock"
+	rm -rf "$saved" "$saved.data" "$saved.found"
+}
+
+# shellcheck disable=SC2329 # invoked through xargs below
+check_lock_file() {
+	lock_file_current "$1" "$2" || return 1
+	expected_constraints "$1" "$2" > "$2.expected"
+	diff -u "$1/.terraform.lock.hcl" "$2.expected" || {
+		echo "$1/.terraform.lock.hcl records stale constraints. Set them as shown, or run"
+		echo "  ci/validate_tf_full.sh --fix-lock-files"
+		return 1
+	}
+}
+
 # shellcheck disable=SC2329 # invoked through xargs below
 fix_lock_file() {
 	local log
 	log="$workdir/$(tr '/' '_' <<< "$1").log"
 	check_lock_file "$1" "$log.lock" > /dev/null 2>&1 && return
-	echo "Regenerating $1/.terraform.lock.hcl"
-	# shellcheck disable=SC2086 # lock_cmd holds a command line
-	(cd "$1" && { tofu_init || tofu_init -upgrade; } && $lock_cmd -no-color) > "$log" 2>&1 || {
-		echo "::error::regenerating the lock file of $1 failed"
+	echo "Fixing $1/.terraform.lock.hcl"
+	if ! lock_file_current "$1" "$log.lock" > /dev/null 2>&1; then
+		# shellcheck disable=SC2086 # lock_cmd holds a command line
+		(cd "$1" && { tofu_init || tofu_init -upgrade; } && $lock_cmd -no-color) > "$log" 2>&1 || {
+			echo "::error::regenerating the lock file of $1 failed"
+			cat "$log"
+			return 1
+		}
+	fi
+	expected_constraints "$1" "$log.lock" > "$log.expected" && cp "$log.expected" "$1/.terraform.lock.hcl"
+	check_lock_file "$1" "$log.lock" > "$log" 2>&1 || {
+		echo "::error::the lock file of $1 still fails the check"
 		cat "$log"
 		return 1
 	}
@@ -134,7 +177,7 @@ validate_dir() {
 			echo "$dir" >> "$workdir/failed"
 	fi
 }
-export -f tofu_init check_lock_file fix_lock_file validate_dir
+export -f tofu_init lock_file_current expected_constraints check_lock_file fix_lock_file validate_dir
 export workdir lock_cmd="tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64"
 
 if [[ ${1:-} == --fix-lock-files ]]; then
