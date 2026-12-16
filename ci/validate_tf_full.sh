@@ -113,7 +113,7 @@ fix_lock_file() {
 	check_lock_file "$1" "$log.lock" > /dev/null 2>&1 && return
 	echo "Regenerating $1/.terraform.lock.hcl"
 	# shellcheck disable=SC2086 # lock_cmd holds a command line
-	(cd "$1" && tofu_init && $lock_cmd -no-color) > "$log" 2>&1 || {
+	(cd "$1" && { tofu_init || tofu_init -upgrade; } && $lock_cmd -no-color) > "$log" 2>&1 || {
 		echo "::error::regenerating the lock file of $1 failed"
 		cat "$log"
 		return 1
