@@ -8,21 +8,21 @@ run "aks_starterkit" {
 
   assert {
     condition     = can(regex("^https://github.com/[^/]+/${var.test_context.run_id}-[0-9a-f]{8}$", jsondecode(meshstack_building_block.this.status.outputs["github_repo_url"].value)))
-    error_message = "aks-starterkit building block expected github_repo_url to name a repository of this run, got ${jsondecode(meshstack_building_block.this.status.outputs["github_repo_url"].value)}"
+    error_message = "aks-starterkit building block expected github_repo_url to name a repository of this run, got ${try(jsondecode(meshstack_building_block.this.status.outputs["github_repo_url"].value), "no such output")}"
   }
 
   assert {
-    condition     = startswith(jsondecode(meshstack_building_block.this.status.outputs["dev_link"].value), "https://${var.test_context.run_id}-dev.")
-    error_message = "aks-starterkit building block expected dev_link to start with https://${var.test_context.run_id}-dev., got ${jsondecode(meshstack_building_block.this.status.outputs["dev_link"].value)}"
+    condition     = try(startswith(jsondecode(meshstack_building_block.this.status.outputs["dev_link"].value), "https://${var.test_context.run_id}-dev."), false)
+    error_message = "aks-starterkit building block expected dev_link to start with https://${var.test_context.run_id}-dev., got ${try(jsondecode(meshstack_building_block.this.status.outputs["dev_link"].value), "no such output")}"
   }
 
   assert {
-    condition     = startswith(jsondecode(meshstack_building_block.this.status.outputs["prod_link"].value), "https://${var.test_context.run_id}.")
-    error_message = "aks-starterkit building block expected prod_link to start with https://${var.test_context.run_id}., got ${jsondecode(meshstack_building_block.this.status.outputs["prod_link"].value)}"
+    condition     = try(startswith(jsondecode(meshstack_building_block.this.status.outputs["prod_link"].value), "https://${var.test_context.run_id}."), false)
+    error_message = "aks-starterkit building block expected prod_link to start with https://${var.test_context.run_id}., got ${try(jsondecode(meshstack_building_block.this.status.outputs["prod_link"].value), "no such output")}"
   }
 
   assert {
-    condition     = strcontains(jsondecode(meshstack_building_block.this.status.outputs["summary"].value), "This starter kit has set up the following resources")
+    condition     = try(strcontains(jsondecode(meshstack_building_block.this.status.outputs["summary"].value), "This starter kit has set up the following resources"), false)
     error_message = "aks-starterkit building block expected a summary output that lists the resources it set up"
   }
 }

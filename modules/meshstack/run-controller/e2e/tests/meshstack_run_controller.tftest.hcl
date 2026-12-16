@@ -17,7 +17,7 @@ run "meshstack_run_controller" {
 
   assert {
     condition     = local.runner_ref.kind == "meshBuildingBlockRunner" && local.runner_ref.uuid != ""
-    error_message = "run-controller building block expected output runner_ref to reference a meshBuildingBlockRunner, got ${jsondecode(meshstack_building_block.run_controller.status.outputs["runner_ref"].value)}"
+    error_message = "run-controller building block expected output runner_ref to reference a meshBuildingBlockRunner, got ${try(jsondecode(meshstack_building_block.run_controller.status.outputs["runner_ref"].value), "no such output")}"
   }
 
   assert {
@@ -26,8 +26,8 @@ run "meshstack_run_controller" {
   }
 
   assert {
-    condition     = startswith(jsondecode(meshstack_building_block.noop.status.outputs["text"].value), "Hello, World! aws-cli/2")
-    error_message = "noop building block expected output text to start with 'Hello, World! aws-cli/2', got ${jsondecode(meshstack_building_block.noop.status.outputs["text"].value)}"
+    condition     = try(startswith(jsondecode(meshstack_building_block.noop.status.outputs["text"].value), "Hello, World! aws-cli/2"), false)
+    error_message = "noop building block expected output text to start with 'Hello, World! aws-cli/2', got ${try(jsondecode(meshstack_building_block.noop.status.outputs["text"].value), "no such output")}"
   }
 
   assert {
@@ -91,7 +91,7 @@ run "meshstack_run_controller" {
   }
 
   assert {
-    condition     = jsondecode(meshstack_building_block.manual.status.outputs["text"].value) == "Hello, Manual World!"
-    error_message = "manual building block expected output text to be 'Hello, Manual World!', got ${jsondecode(meshstack_building_block.manual.status.outputs["text"].value)}"
+    condition     = try(jsondecode(meshstack_building_block.manual.status.outputs["text"].value) == "Hello, Manual World!", false)
+    error_message = "manual building block expected output text to be 'Hello, Manual World!', got ${try(jsondecode(meshstack_building_block.manual.status.outputs["text"].value), "no such output")}"
   }
 }

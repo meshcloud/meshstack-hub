@@ -5,8 +5,8 @@ run "azure_resource_group_hub" {
   }
 
   assert {
-    condition     = startswith(jsondecode(meshstack_building_block.this.status.outputs["resource_group_name"].value), "rg-")
-    error_message = "expected resource_group_name to start with 'rg-', got ${jsondecode(meshstack_building_block.this.status.outputs["resource_group_name"].value)}"
+    condition     = try(startswith(jsondecode(meshstack_building_block.this.status.outputs["resource_group_name"].value), "rg-"), false)
+    error_message = "expected resource_group_name to start with 'rg-', got ${try(jsondecode(meshstack_building_block.this.status.outputs["resource_group_name"].value), "no such output")}"
   }
 
   assert {
@@ -14,6 +14,6 @@ run "azure_resource_group_hub" {
       "^/subscriptions/[^/]+/resourceGroups/rg-",
       jsondecode(meshstack_building_block.this.status.outputs["resource_group_id"].value)
     ))
-    error_message = "expected resource_group_id to be a valid Azure Resource Group resource ID starting with /subscriptions/.../resourceGroups/rg-, got ${jsondecode(meshstack_building_block.this.status.outputs["resource_group_id"].value)}"
+    error_message = "expected resource_group_id to be a valid Azure Resource Group resource ID starting with /subscriptions/.../resourceGroups/rg-, got ${try(jsondecode(meshstack_building_block.this.status.outputs["resource_group_id"].value), "no such output")}"
   }
 }

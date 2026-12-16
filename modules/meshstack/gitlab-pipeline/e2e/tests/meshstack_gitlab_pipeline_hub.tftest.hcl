@@ -9,7 +9,7 @@ run "meshstack_gitlab_pipeline_hub" {
   }
 
   assert {
-    condition     = jsondecode(meshstack_building_block.this.status.outputs["behavior"].value) == "APPLY"
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["behavior"].value) == "APPLY", false)
     error_message = "expected the pipeline to report an APPLY run"
   }
 
@@ -21,17 +21,17 @@ run "meshstack_gitlab_pipeline_hub" {
   # The three inputs that travel as GitLab pipeline inputs. Their types survive the round trip only
   # because the pipeline file declares them in spec:inputs.
   assert {
-    condition     = jsondecode(meshstack_building_block.this.status.outputs["text"].value) == "Hello, World!"
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["text"].value) == "Hello, World!", false)
     error_message = "text did not survive the pipeline-input channel"
   }
 
   assert {
-    condition     = jsondecode(meshstack_building_block.this.status.outputs["num"].value) == 1
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["num"].value) == 1, false)
     error_message = "num did not survive the pipeline-input channel as an integer"
   }
 
   assert {
-    condition     = jsondecode(meshstack_building_block.this.status.outputs["flag"].value) == true
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["flag"].value) == true, false)
     error_message = "flag did not survive the pipeline-input channel as a boolean"
   }
 
@@ -73,7 +73,7 @@ run "meshstack_gitlab_pipeline_hub" {
   # If this ever flips, a pipeline can read secrets straight from the API and this module's guidance
   # about the variable channel is obsolete.
   assert {
-    condition     = jsondecode(meshstack_building_block.this.status.outputs["sensitive_in_run_object_is_plaintext"].value) == false
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["sensitive_in_run_object_is_plaintext"].value) == false, false)
     error_message = "the API served the sensitive input in the clear — the variable channel is no longer the only way to read one"
   }
 

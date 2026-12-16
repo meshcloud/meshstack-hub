@@ -8,12 +8,12 @@ run "ske_starterkit" {
 
   assert {
     condition     = can(regex("^https://", jsondecode(meshstack_building_block.this.status.outputs["app_link_dev"].value)))
-    error_message = "ske-starterkit building block expected app_link_dev to be a URL, got ${jsondecode(meshstack_building_block.this.status.outputs["app_link_dev"].value)}"
+    error_message = "ske-starterkit building block expected app_link_dev to be a URL, got ${try(jsondecode(meshstack_building_block.this.status.outputs["app_link_dev"].value), "no such output")}"
   }
 
   assert {
     condition     = can(regex("^https://", jsondecode(meshstack_building_block.this.status.outputs["app_link_prod"].value)))
-    error_message = "ske-starterkit building block expected app_link_prod to be a URL, got ${jsondecode(meshstack_building_block.this.status.outputs["app_link_prod"].value)}"
+    error_message = "ske-starterkit building block expected app_link_prod to be a URL, got ${try(jsondecode(meshstack_building_block.this.status.outputs["app_link_prod"].value), "no such output")}"
   }
 
   assert {

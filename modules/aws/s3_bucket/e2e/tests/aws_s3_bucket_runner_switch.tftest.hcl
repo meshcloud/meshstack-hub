@@ -40,7 +40,7 @@ run "switched_with_the_old_runner_trusted" {
   }
 
   assert {
-    condition     = jsondecode(meshstack_building_block.this.status.outputs["bucket_name"].value) == "${var.test_context.run_id}-bucket-2"
-    error_message = "building block on the old version expected to run again with the changed bucket name, got ${jsondecode(meshstack_building_block.this.status.outputs["bucket_name"].value)}"
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["bucket_name"].value) == "${var.test_context.run_id}-bucket-2", false)
+    error_message = "building block on the old version expected to run again with the changed bucket name, got ${try(jsondecode(meshstack_building_block.this.status.outputs["bucket_name"].value), "no such output")}"
   }
 }

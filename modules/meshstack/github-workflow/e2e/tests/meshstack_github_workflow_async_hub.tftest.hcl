@@ -12,7 +12,7 @@ run "meshstack_github_workflow_async_hub" {
   }
 
   assert {
-    condition     = length(jsondecode(meshstack_building_block.this.status.outputs["run_url"].value)) > 0
+    condition     = try(length(jsondecode(meshstack_building_block.this.status.outputs["run_url"].value)) > 0, false)
     error_message = "github workflow hub building block (async) expected a non-empty run_url output"
   }
 

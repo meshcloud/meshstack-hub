@@ -150,6 +150,13 @@ resource "meshstack_building_block" "service_account" {
       roles                = { value = jsonencode(jsonencode(["reader"])) }
     }
   }
+
+  lifecycle {
+    postcondition {
+      condition     = self.status.succeeded
+      error_message = "Building block ${self.metadata.uuid} did not succeed (health status ${self.status.health_status}, action ${self.status.action}). See its run in meshPanel."
+    }
+  }
 }
 
 locals {
