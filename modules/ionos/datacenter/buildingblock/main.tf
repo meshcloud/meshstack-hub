@@ -86,18 +86,3 @@ resource "ionoscloud_share" "reader" {
 
   depends_on = [ionoscloud_share.user]
 }
-
-moved {
-  from = ionoscloud_share.this["admin"]
-  to   = ionoscloud_share.admin
-}
-
-moved {
-  from = ionoscloud_share.this["user"]
-  to   = ionoscloud_share.user
-}
-
-moved {
-  from = ionoscloud_share.this["reader"]
-  to   = ionoscloud_share.reader
-}
