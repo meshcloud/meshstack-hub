@@ -52,14 +52,18 @@ resource "meshstack_building_block" "cluster" {
 
 locals {
   # `{path, secret_hash}`: the hash versions every input this run fills from the secret.
-  cluster_vault_secret = jsondecode(jsondecode(meshstack_building_block.cluster.status.outputs["vault_secret"].value))
+  # A failed block has no outputs. The fallbacks let its destroy plan, and its postcondition still fails an apply.
+  cluster_vault_secret = try(
+    jsondecode(jsondecode(meshstack_building_block.cluster.status.outputs["vault_secret"].value)),
+    { path = "${local.secrets_path_prefix}ske/cluster", secret_hash = 0 },
+  )
 
   kube_host = terraform_data.kube_host.output
 }
 
 # A rotation reruns the cluster block, and the Forgejo connector takes the host as a STATIC input.
 resource "terraform_data" "kube_host" {
-  input = jsondecode(meshstack_building_block.cluster.status.outputs["kube_host"].value)
+  input = try(jsondecode(meshstack_building_block.cluster.status.outputs["kube_host"].value), "")
 
   lifecycle {
     ignore_changes = [input]
@@ -161,7 +165,10 @@ resource "meshstack_building_block" "kubernetes_platform" {
 }
 
 locals {
-  kubernetes_platform_vault_secret = jsondecode(jsondecode(meshstack_building_block.kubernetes_platform.status.outputs["vault_secret"].value))
+  kubernetes_platform_vault_secret = try(
+    jsondecode(jsondecode(meshstack_building_block.kubernetes_platform.status.outputs["vault_secret"].value)),
+    { path = "${local.secrets_path_prefix}kubernetes/platform", secret_hash = 0 },
+  )
 }
 
 ephemeral "vault_kv_secret_v2" "kubernetes_platform" {
@@ -238,5 +245,5 @@ moved {
 }
 
 locals {
-  ingress_load_balancer_ip = jsondecode(meshstack_building_block.ingress_controller.status.outputs["haproxy_lb_ip"].value)
+  ingress_load_balancer_ip = try(jsondecode(meshstack_building_block.ingress_controller.status.outputs["haproxy_lb_ip"].value), "")
 }
