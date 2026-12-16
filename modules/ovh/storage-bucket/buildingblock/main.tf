@@ -30,10 +30,21 @@ resource "ovh_cloud_project_user" "this" {
   role_names   = ["objectstore_operator"]
 }
 
+# OVHcloud creates the S3 bucket asynchronously as its owner. For a user created moments before, that
+# took 136 s in a test, and the v2 API answers 404 until then; for the same user 5 minutes later, 3 s.
+# The provider gives up on the first 404 it polls, so the bucket waits until the user is a few
+# minutes old.
+resource "time_sleep" "user_ready" {
+  create_duration = "180s"
+
+  triggers = {
+    user_id = ovh_cloud_project_user.this.id
+  }
+}
+
 resource "ovh_cloud_project_user_s3_policy" "this" {
-  # OVHcloud creates the S3 bucket asynchronously as its owner, this user. A policy already in place
-  # denies that creation, as it allows no s3:CreateBucket, and leaves a bucket entry without an S3
-  # bucket behind.
+  # OVHcloud creates the S3 bucket asynchronously as its owner, this user, and the policy allows no
+  # s3:CreateBucket, so it waits for the bucket.
   depends_on = [ovh_cloud_storage_object_bucket.this]
 
   service_name = var.project_id
@@ -77,7 +88,7 @@ resource "ovh_cloud_storage_object_bucket" "this" {
   service_name  = var.project_id
   name          = local.bucket_name
   region        = var.region
-  owner_user_id = ovh_cloud_project_user.this.id
+  owner_user_id = time_sleep.user_ready.triggers.user_id
 
   encryption = {
     algorithm = "AES256"
