@@ -151,6 +151,7 @@ resource "meshstack_building_block_definition" "this" {
         repository_path                = "modules/ionos/kubernetes/buildingblock"
         ref_name                       = var.hub.git_ref
         async                          = false
+        enforce_lock_file              = true
         use_mesh_http_backend_fallback = true
       }
     }
