@@ -5,30 +5,30 @@ run "ovh_storage_bucket" {
   }
 
   assert {
-    condition     = jsondecode(output.bucket_building_block.status.outputs["bucket_name"].value) == output.expected_bucket_name
-    error_message = "ovh storage bucket building block expected bucket_name ${output.expected_bucket_name}, got ${jsondecode(output.bucket_building_block.status.outputs["bucket_name"].value)}"
+    condition     = try(jsondecode(output.bucket_building_block.status.outputs["bucket_name"].value) == output.expected_bucket_name, false)
+    error_message = "ovh storage bucket building block expected bucket_name ${output.expected_bucket_name}, got ${try(jsondecode(output.bucket_building_block.status.outputs["bucket_name"].value), "no such output")}"
   }
 
   # The definition's region defaults to GRA.
   assert {
-    condition     = jsondecode(output.bucket_building_block.status.outputs["s3_endpoint"].value) == "https://s3.gra.io.cloud.ovh.net"
-    error_message = "ovh storage bucket building block expected the GRA S3 endpoint, got ${jsondecode(output.bucket_building_block.status.outputs["s3_endpoint"].value)}"
+    condition     = try(jsondecode(output.bucket_building_block.status.outputs["s3_endpoint"].value) == "https://s3.gra.io.cloud.ovh.net", false)
+    error_message = "ovh storage bucket building block expected the GRA S3 endpoint, got ${try(jsondecode(output.bucket_building_block.status.outputs["s3_endpoint"].value), "no such output")}"
   }
 
   assert {
-    condition     = startswith(jsondecode(output.bucket_building_block.status.outputs["s3_user"].value), "user-")
-    error_message = "ovh storage bucket building block expected an OVHcloud Public Cloud user name, got ${jsondecode(output.bucket_building_block.status.outputs["s3_user"].value)}"
+    condition     = try(startswith(jsondecode(output.bucket_building_block.status.outputs["s3_user"].value), "user-"), false)
+    error_message = "ovh storage bucket building block expected an OVHcloud Public Cloud user name, got ${try(jsondecode(output.bucket_building_block.status.outputs["s3_user"].value), "no such output")}"
   }
 
   # The link only leads to the credentials if it names the tenant's project, which proves the
   # platform tenant id reached the building block.
   assert {
-    condition     = endswith(jsondecode(output.bucket_building_block.status.outputs["users_url"].value), "/projects/${output.project_id}/storages/objects/users")
-    error_message = "ovh storage bucket building block expected users_url to point at the Object Storage users of project ${output.project_id}, got ${jsondecode(output.bucket_building_block.status.outputs["users_url"].value)}"
+    condition     = try(endswith(jsondecode(output.bucket_building_block.status.outputs["users_url"].value), "/projects/${output.project_id}/storages/objects/users"), false)
+    error_message = "ovh storage bucket building block expected users_url to point at the Object Storage users of project ${output.project_id}, got ${try(jsondecode(output.bucket_building_block.status.outputs["users_url"].value), "no such output")}"
   }
 
   assert {
-    condition     = strcontains(jsondecode(output.bucket_building_block.status.outputs["summary"].value), output.expected_bucket_name)
-    error_message = "ovh storage bucket building block expected the summary to name the bucket ${output.expected_bucket_name}, got ${jsondecode(output.bucket_building_block.status.outputs["summary"].value)}"
+    condition     = try(strcontains(jsondecode(output.bucket_building_block.status.outputs["summary"].value), output.expected_bucket_name), false)
+    error_message = "ovh storage bucket building block expected the summary to name the bucket ${output.expected_bucket_name}, got ${try(jsondecode(output.bucket_building_block.status.outputs["summary"].value), "no such output")}"
   }
 }
