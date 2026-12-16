@@ -3,17 +3,23 @@
 
 provider "registry.opentofu.org/hashicorp/google" {
   version     = "8.12.0"
-  constraints = ">= 6.12.0, < 7.0.0"
+  constraints = ">= 6.12.0, < 9.0.0"
   hashes = [
     "h1:/uOUGLXWxUIu7H8yyzNXbzA8JhNWKNTrO9UkGrMNYqg=",
     "h1:04GEECjKgtNHUTrC/X7hfJtHVMsDFEekOuLJ6RFw/nw=",
     "h1:5Id0vzlRWYNUQumoNe2KgIlnxlLib4TgNNkk069BhWE=",
     "h1:8Lqu7V4du3l43jzqDqLbQEr34e7C4Haq3nI+znkeHtY=",
+    "h1:Cdz/OBoQimTddlOyIQQ/rUoj4gtMIys83srv8rdS4Ww=",
     "h1:HhqxuoNLBfSLf7GDsCmD45Q+LcCjhjvU/r719IXRXq0=",
+    "h1:M4KLSR1b7ezu9XwGKGr48PZ6YefB9/jRgvUsOW2i9aQ=",
     "h1:OCuGWEkRWj9fg06ilKpZiqqlyXrdVxSOVstASjhJoRY=",
     "h1:X7LqEVdWWRh/usYRqDPv1ZPxJIT4+tgC7i6sAKaq+7w=",
+    "h1:cwJw5kj3XtQ7OMyxRWhjCibOG39dSTngvbcKUgviWSI=",
+    "h1:fDGjZPzSkUJm8y9OSpCMQIxYMLBb0oUklknrbIkwzWc=",
     "h1:hB3JVMORvol27lIuR6oV+eBzzEdSrOoNrfx1/6Ql+4U=",
     "h1:jXiz6/rkxZlzZ5itXKyqC8JFVvj3U9tvo4KYGe8SMso=",
+    "h1:mtCGDtxLrcat+MZX0pM8dzBBdF8ohv1aqegJAPVpxWQ=",
+    "h1:titZh+2WzkA1y3kCrl7u8IGu7KR5p6Feh3ou+8NJUFc=",
     "zh:058321bf3835869d22307bbabb4ebdc6a884ebe954e05f747e72e71710d64b75",
     "zh:143130745edfd449f7ccbb0844915d50094d6644f1ff3c7d5b4dc699e33ad6f4",
     "zh:3d9eee56fd44148a429baee37fb6f631f5cba86b1c2f3072da9bcc2d75f7eb5c",

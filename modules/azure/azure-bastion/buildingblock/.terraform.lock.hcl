@@ -3,15 +3,21 @@
 
 provider "registry.opentofu.org/hashicorp/azurerm" {
   version     = "5.16.0"
-  constraints = ">= 3.116.0, < 4.0.0"
+  constraints = ">= 3.116.0, < 6.0.0"
   hashes = [
     "h1:8No6DbcP1r7wGHJ8v7RIEeguAyFabdJzZN/xkp8Vwz4=",
     "h1:C1G1d1xX5yuP2q/UsXvz/z9eUZzxsl+irFku6J7XW1s=",
     "h1:FZXlm0KnLs8iDa/0Z8eXta0uqq6M9vBlKEU93h7KnEI=",
     "h1:HAKeujM9k9gp5XwCZJ0TzGP6OH/FVrBhgqX0bi3fk+Q=",
+    "h1:JJAJK4HyaufCQ1U7eLa+tCRHMSZfSV1TGdZKA5BeZ2U=",
+    "h1:OPQN1jXe+mXXEvsBvG1ofkX1Yst9Foq68EfAExtqrUM=",
     "h1:SMpZghLyXl4bTvUTp3SnfYm5Dt34+ixavow8myQsUSw=",
+    "h1:U09S1PZv1Pkzea9/6tS5pKnMOrhjDXaB9rTYZ7xJFks=",
     "h1:ZscWARgCscxNKyCMEhP281sLDjHLc9ESqEBN/Me0v74=",
+    "h1:gB3FAT58fEq+pzuaKIXLvTSoTo7n9bsvToWEhntydFw=",
     "h1:iGb3jQjlL6hKfnZtqsY0mZMWaYmeFZhxdsRpMkhF1M4=",
+    "h1:ltTbVnZPDColDhjsZ/zigbiFDsdf++UFLvFF7BnJ+Mg=",
+    "h1:wOuqmJrA14G/pAaJEHYiOm/piXb26JPpQNzqqIYRYT4=",
     "h1:whEjg189vofBNTB6i0NNEO9KLzlgGrE9YisH4EewKZ8=",
     "h1:yDYOAy3iOFscuua2PBM5y8Qj4nZ4ojQQXWgVZuszxXk=",
     "zh:2ab3ff6ef0a1f88b17a37ce9e7a1ca49433952df9318977431e97be243726155",
