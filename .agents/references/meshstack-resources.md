@@ -207,3 +207,9 @@ from them may force a replacement: an argument that requires replacement, a `for
 
 An output that only feeds another building block's input needs no guard: that block runs once more
 with the same value.
+
+A child whose run failed may have no outputs at all, and a bare `status.outputs["x"]` then fails
+every plan of the parent, its destroy included. Where the parent must still tear down after a failed
+child, read the output in `try()` with a fallback from this configuration, such as the naming
+convention of a Vault path, and let the child's postcondition fail the apply. Most outputs need no
+fallback: add one where a failed child would otherwise block the destroy.

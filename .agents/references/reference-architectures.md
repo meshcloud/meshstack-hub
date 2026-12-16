@@ -102,6 +102,15 @@ The scorecard does not check these; a reviewer does.
 - A resource the architecture can adopt follows the imports pattern of its module: an `imports`
   input decides between creating (`null`) and importing (an object), and `release_on_destroy`
   leaves an adopted resource in place on destroy.
+- Blocks that depend on each other follow
+  [Ordering Child Building Blocks](meshstack-resources.md#ordering-child-building-blocks) and
+  [Reading a Child's Outputs](meshstack-resources.md#reading-a-childs-outputs). meshStack deletes a
+  child before its parents, so a block that writes into another block's resource, such as a secret
+  in the Secrets Manager, lists that block as a parent too. Otherwise meshStack may delete the other
+  block first, and the destroy of the writing block fails on a resource that is already gone.
+- The teardown matters as much as the apply, because a stuck destroy leaks cloud resources. Check
+  that the destroy still plans when one block in the middle failed: see the `try()` fallback in
+  [Reading a Child's Outputs](meshstack-resources.md#reading-a-childs-outputs).
 
 <!-- scorecard-checks: ref_arch_e2e -->
 ## Testing
