@@ -8,7 +8,7 @@ variable "test_context" {
       azure = object({
         subscription_uuid = string
         entra_tenant_id   = string
-        mesh_tenant_id    = string
+        mesh_tenant_ref   = object({ kind = string, uuid = string })
       })
     })
   })
@@ -80,10 +80,7 @@ resource "meshstack_building_block" "this" {
     building_block_definition_version_ref = module.entra_id_groups.building_block_definition.version_ref
 
     display_name = "smoke-test-entra-id-groups-${var.test_context.name_suffix}"
-    target_ref = {
-      kind = "meshTenant"
-      uuid = var.test_context.fixtures.azure.mesh_tenant_id
-    }
+    target_ref   = var.test_context.fixtures.azure.mesh_tenant_ref
 
     inputs = merge({
       # Empty on purpose: the fixtures tenant has no Administrative Unit, and creating one per run

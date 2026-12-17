@@ -8,8 +8,8 @@ variable "test_context" {
   }
 
   validation {
-    condition     = can(var.test_context.fixtures.stackit.mesh_tenant_id)
-    error_message = "test_context must provide fixtures.stackit.mesh_tenant_id, the tenant to order the building block for."
+    condition     = can(var.test_context.fixtures.stackit.mesh_tenant_ref)
+    error_message = "test_context must provide fixtures.stackit.mesh_tenant_ref, the tenant to order the building block for."
   }
 }
 
@@ -31,10 +31,7 @@ resource "meshstack_building_block" "this" {
     building_block_definition_version_ref = module.definition.version_ref
 
     display_name = "${var.test_context.run_id}-postgres"
-    target_ref = {
-      kind = "meshTenant"
-      uuid = var.test_context.fixtures.stackit.mesh_tenant_id
-    }
+    target_ref   = var.test_context.fixtures.stackit.mesh_tenant_ref
 
     inputs = {
       instance_name = { value = jsonencode("${var.test_context.run_id}-pg") }
@@ -70,10 +67,7 @@ resource "meshstack_building_block" "database" {
     building_block_definition_version_ref = module.database_definition.version_ref
 
     display_name = "${var.test_context.run_id}-postgres-db"
-    target_ref = {
-      kind = "meshTenant"
-      uuid = var.test_context.fixtures.stackit.mesh_tenant_id
-    }
+    target_ref   = var.test_context.fixtures.stackit.mesh_tenant_ref
 
     inputs = {}
   }

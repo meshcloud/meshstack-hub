@@ -8,8 +8,8 @@ variable "test_context" {
   }
 
   validation {
-    condition     = can(var.test_context.fixtures.ionos.mesh_tenant_id)
-    error_message = "test_context must provide fixtures.ionos.mesh_tenant_id, the datacenter tenant to order the building block for."
+    condition     = can(var.test_context.fixtures.ionos.mesh_tenant_ref)
+    error_message = "test_context must provide fixtures.ionos.mesh_tenant_ref, the datacenter tenant to order the building block for."
   }
 }
 
@@ -53,10 +53,7 @@ resource "meshstack_building_block" "this" {
     building_block_definition_version_ref = module.definition.version_ref
 
     display_name = "${var.test_context.run_id} IONOS Cloud PostgreSQL"
-    target_ref = {
-      kind = "meshTenant"
-      uuid = var.test_context.fixtures.ionos.mesh_tenant_id
-    }
+    target_ref   = var.test_context.fixtures.ionos.mesh_tenant_ref
 
     # Every other input keeps its default, the smallest cluster IONOS creates. The test opens no
     # connection: nothing outside the datacenter's LAN reaches the cluster.

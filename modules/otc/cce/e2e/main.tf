@@ -8,8 +8,8 @@ variable "test_context" {
   }
 
   validation {
-    condition     = can(var.test_context.fixtures.otc.mesh_tenant_id)
-    error_message = "test_context must provide fixtures.otc.mesh_tenant_id, the tenant to order the building blocks for."
+    condition     = can(var.test_context.fixtures.otc.mesh_tenant_ref)
+    error_message = "test_context must provide fixtures.otc.mesh_tenant_ref, the tenant to order the building blocks for."
   }
 }
 
@@ -42,10 +42,7 @@ module "definition" {
 }
 
 locals {
-  tenant = {
-    kind = "meshTenant"
-    uuid = var.test_context.fixtures.otc.mesh_tenant_id
-  }
+  tenant = var.test_context.fixtures.otc.mesh_tenant_ref
 }
 
 # The cluster takes its VPC and subnet from a parent network building block.

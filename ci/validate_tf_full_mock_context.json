@@ -1,6 +1,5 @@
 {
   "_comment": "Validation fixture, not test input. ci/validate_tf_full.sh feeds this to the e2e roots as var.test_context so that `tofu init` can resolve their module tree. Nothing here reaches meshStack or a cloud, and `hub_git_ref` is replaced with the commit under validation. It is the union of the fields the e2e roots declare, so a new field in an e2e root belongs here too.",
-
   "hub_git_ref": "replaced by ci/validate_tf_full.sh",
   "workspace": "validation-only",
   "project": "validation-only",
@@ -17,7 +16,6 @@
   "stackit_project_id": "00000000-0000-0000-0000-000000000000",
   "stackit_git_instance_id": "00000000-0000-0000-0000-000000000000",
   "dns_zone_name": "validation-only.example.invalid",
-
   "meshstack": {
     "project_identifier_suffix": "val",
     "runner_ref": {
@@ -26,10 +24,13 @@
     },
     "tag_schema": {
       "expiry_key": "validation-only",
-      "mandatory": { "workspace": {}, "project": {}, "payment_method": {} }
+      "mandatory": {
+        "workspace": {},
+        "project": {},
+        "payment_method": {}
+      }
     }
   },
-
   "fixtures": {
     "aws": {
       "account_id": "000000000000",
@@ -39,7 +40,11 @@
     "azure": {
       "subscription_uuid": "00000000-0000-0000-0000-000000000000",
       "entra_tenant_id": "00000000-0000-0000-0000-000000000000",
-      "mesh_tenant_id": "validation-only"
+      "mesh_tenant_id": "validation-only",
+      "mesh_tenant_ref": {
+        "kind": "meshTenant",
+        "uuid": "validation-only"
+      }
     },
     "aks": {
       "subscription_id": "00000000-0000-0000-0000-000000000000",
@@ -51,6 +56,10 @@
     "gcp": {
       "project_id": "validation-only",
       "mesh_tenant_id": "validation-only",
+      "mesh_tenant_ref": {
+        "kind": "meshTenant",
+        "uuid": "validation-only"
+      },
       "billing_account_id": "000000-000000-000000"
     },
     "stackit": {
@@ -61,6 +70,10 @@
       "project_bbd_uuid": "00000000-0000-0000-0000-000000000000",
       "landing_zone_name": "validation-only",
       "mesh_tenant_id": "validation-only",
+      "mesh_tenant_ref": {
+        "kind": "meshTenant",
+        "uuid": "validation-only"
+      },
       "secrets_manager_instance_id": "00000000-0000-0000-0000-000000000000",
       "secrets_path_prefix": "validation-only/",
       "ske_platform": {
@@ -76,10 +89,18 @@
       "domain_name": "validation-only",
       "region": "eu-de",
       "platform_type": "OTC",
-      "mesh_tenant_id": "validation-only"
+      "mesh_tenant_id": "validation-only",
+      "mesh_tenant_ref": {
+        "kind": "meshTenant",
+        "uuid": "validation-only"
+      }
     },
     "ionos": {
       "mesh_tenant_id": "validation-only",
+      "mesh_tenant_ref": {
+        "kind": "meshTenant",
+        "uuid": "validation-only"
+      },
       "platform_tenant_id": "00000000-0000-0000-0000-000000000000",
       "platform_type": "IONOS"
     },

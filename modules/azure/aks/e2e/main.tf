@@ -8,8 +8,8 @@ variable "test_context" {
   }
 
   validation {
-    condition     = can(var.test_context.fixtures.azure.mesh_tenant_id)
-    error_message = "test_context must provide fixtures.azure.mesh_tenant_id, the tenant to order the building block for."
+    condition     = can(var.test_context.fixtures.azure.mesh_tenant_ref)
+    error_message = "test_context must provide fixtures.azure.mesh_tenant_ref, the tenant to order the building block for."
   }
 
   validation {
@@ -40,10 +40,7 @@ resource "meshstack_building_block" "this" {
     building_block_definition_version_ref = module.definition.version_ref
 
     display_name = "${var.test_context.run_id} Azure Kubernetes Service"
-    target_ref = {
-      kind = "meshTenant"
-      uuid = var.test_context.fixtures.azure.mesh_tenant_id
-    }
+    target_ref   = var.test_context.fixtures.azure.mesh_tenant_ref
 
     inputs = {
       aks_cluster_name        = { value = jsonencode("${var.test_context.run_id}-aks") }

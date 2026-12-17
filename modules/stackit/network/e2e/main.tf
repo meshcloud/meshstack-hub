@@ -18,7 +18,7 @@ variable "test_context" {
       stackit = object({
         organization_id = string
         project_id      = string
-        mesh_tenant_id  = string
+        mesh_tenant_ref = object({ kind = string, uuid = string })
       })
     }))
   })
@@ -72,10 +72,7 @@ resource "meshstack_building_block" "this" {
     display_name = "${var.test_context.run_id}-network"
     # The network is created inside the STACKIT project backing this tenant; `project_id` is a
     # PLATFORM_TENANT_ID input meshStack resolves from the target tenant.
-    target_ref = {
-      kind = "meshTenant"
-      uuid = var.test_context.fixtures.stackit.mesh_tenant_id
-    }
+    target_ref = var.test_context.fixtures.stackit.mesh_tenant_ref
 
     inputs = {
       network_name          = { value = jsonencode(local.network_name) }

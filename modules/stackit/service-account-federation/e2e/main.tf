@@ -10,7 +10,7 @@ variable "test_context" {
       stackit = object({
         organization_id = string
         project_id      = string
-        mesh_tenant_id  = string
+        mesh_tenant_ref = object({ kind = string, uuid = string })
       })
     })
   })
@@ -31,10 +31,7 @@ locals {
     git_ref   = var.test_context.hub_git_ref
     bbd_draft = true
   }
-  tenant = {
-    kind = "meshTenant"
-    uuid = var.test_context.fixtures.stackit.mesh_tenant_id
-  }
+  tenant = var.test_context.fixtures.stackit.mesh_tenant_ref
 }
 
 module "service_account" {

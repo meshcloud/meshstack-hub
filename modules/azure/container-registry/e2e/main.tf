@@ -8,8 +8,8 @@ variable "test_context" {
   }
 
   validation {
-    condition     = can(var.test_context.fixtures.azure.mesh_tenant_id)
-    error_message = "test_context must provide fixtures.azure.mesh_tenant_id, the tenant to order the building block for."
+    condition     = can(var.test_context.fixtures.azure.mesh_tenant_ref)
+    error_message = "test_context must provide fixtures.azure.mesh_tenant_ref, the tenant to order the building block for."
   }
 
   validation {
@@ -41,10 +41,7 @@ resource "meshstack_building_block" "this" {
 
     display_name = "${var.test_context.run_id} Azure Container Registry"
     # `subscription_id` is a PLATFORM_TENANT_ID input, which meshStack resolves from this tenant.
-    target_ref = {
-      kind = "meshTenant"
-      uuid = var.test_context.fixtures.azure.mesh_tenant_id
-    }
+    target_ref = var.test_context.fixtures.azure.mesh_tenant_ref
 
     inputs = {
       acr_name                 = { value = jsonencode(var.test_context.run_id) }

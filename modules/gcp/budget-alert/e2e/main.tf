@@ -13,7 +13,7 @@ variable "test_context" {
     fixtures = optional(object({
       gcp = object({
         project_id         = string
-        mesh_tenant_id     = string
+        mesh_tenant_ref    = object({ kind = string, uuid = string })
         billing_account_id = string
       })
     }))
@@ -76,10 +76,7 @@ resource "meshstack_building_block" "this" {
     building_block_definition_version_ref = local.version_ref
 
     display_name = "${var.test_context.run_id}-budget-alert"
-    target_ref = {
-      kind = "meshTenant"
-      uuid = var.test_context.fixtures.gcp.mesh_tenant_id
-    }
+    target_ref   = var.test_context.fixtures.gcp.mesh_tenant_ref
 
     inputs = {
       budget_name           = { value = jsonencode(local.budget_name) }

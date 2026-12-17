@@ -143,7 +143,8 @@ variable "test_context" {
 ```
 
 Add to the validation whatever else the root reads. A tenant-level block also reads
-`fixtures.<cloud>.mesh_tenant_id` for its `target_ref`, in both modes.
+`fixtures.<cloud>.mesh_tenant_ref` as its `target_ref`, in both modes. Pass the ref as it is: an
+object built from the uuid is what the `meshstack_ref_output` scorecard check flags.
 
 ### Naming: every resource carries the run id
 
@@ -368,12 +369,9 @@ target_ref = {
   name = var.test_context.workspace
 }
 
-# Tenant-level building block (cloud tenant required) — fixtures.<cloud>.mesh_tenant_id is provided
-# in BOTH modes for tenant-level blocks (the foundation supplies the tenant id it deployed against):
-target_ref = {
-  kind = "meshTenant"
-  uuid = var.test_context.fixtures.azure.mesh_tenant_id
-}
+# Tenant-level building block (cloud tenant required) — fixtures.<cloud>.mesh_tenant_ref is provided
+# in BOTH modes for tenant-level blocks (the foundation supplies the ref of the tenant it deployed against):
+target_ref = var.test_context.fixtures.azure.mesh_tenant_ref
 ```
 
 ---
