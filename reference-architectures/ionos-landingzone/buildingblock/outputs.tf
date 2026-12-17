@@ -17,5 +17,8 @@ output "summary" {
     location               = var.ionos_location
     administrator          = var.ionos_username
     datacenter_name_prefix = var.datacenter_name_prefix
+    services               = [for s in var.services : split(":", s)[0]]
+    service_user           = local.service_user_enabled ? ionoscloud_user.services.email : ""
+    service_group          = local.service_user_enabled ? ionoscloud_group.services.name : ""
   })
 }

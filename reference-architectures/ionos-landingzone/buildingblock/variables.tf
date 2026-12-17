@@ -58,6 +58,17 @@ variable "ionos_user_force_sec_auth" {
   description = "Require two-factor authentication from the IONOS Cloud users the datacenter building blocks create."
 }
 
+variable "services" {
+  type        = list(string)
+  nullable    = false
+  description = "Service building block definitions to register for application teams on the landing zone, by their labels in `local.services`."
+
+  validation {
+    condition     = alltrue([for s in var.services : contains(values(local.services), s)])
+    error_message = "services may only contain: ${join("; ", values(local.services))}."
+  }
+}
+
 variable "tags" {
   type = object({
     landingzone    = optional(list(object({ key = string, values = list(string) })), [])

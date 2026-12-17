@@ -57,6 +57,18 @@ Running this reference architecture:
    so a second IONOS Cloud landing zone in the same instance names another one, or reuses the type
    with **Create Platform Type** off. That also adopts a type that exists from before, since
    meshPanel cannot delete one.
+4. Registers the service building block definitions picked under **Services**, all by default.
+   Teams add them to a project's datacenter tenant:
+
+   | Service | Module | What a team gets |
+   |---|---|---|
+   | Server | [`ionos/server`](../../modules/ionos/server) | a VM with a public IP, SSH from a chosen CIDR, a generated key |
+   | Storage Bucket | [`ionos/storage-bucket`](../../modules/ionos/storage-bucket) | an Object Storage bucket the project's members reach with their own S3 keys |
+   | PostgreSQL | [`ionos/postgresql`](../../modules/ionos/postgresql) | a DBaaS cluster on a private LAN of the datacenter |
+   | Kubernetes | [`ionos/kubernetes`](../../modules/ionos/kubernetes) | a managed cluster with a node pool in the datacenter |
+   | Container Registry | [`ionos/container-registry`](../../modules/ionos/container-registry) | a private registry with a push/pull token |
+
+   Deselecting a service deletes its definition.
 
 For every meshStack project in the landing zone, the datacenter building block then:
 
@@ -76,10 +88,40 @@ contract rather than each getting its own. Each orders this architecture with it
 ### Credentials
 
 The administrator's username and password are inputs of this building block, the password a
-sensitive one. The datacenter building block definition stores them, and its building blocks sign
-in with them on every run. A password does not expire, unlike an IONOS Cloud API token. When it
-changes, update the **Password** input and run this building block again. Two-factor
-authentication must be off for the administrator, or the API rejects the password.
+sensitive one. A password does not expire, unlike an IONOS Cloud API token. When it changes, update
+the **Password** input and run this building block again. Two-factor authentication must be off for
+the administrator, or the API rejects the password.
+
+Only two building block definitions store the administrator's password, as a sensitive static
+input, and sign in with it on every run:
+
+| Building block | Needs the administrator because |
+|---|---|
+| Datacenter | it creates IONOS Cloud users and groups, which only an administrator may |
+| Storage Bucket | only an administrator's S3 key can create a bucket the contract owns; the definition stores one such key |
+
+> [!WARNING]
+> A contract administrator can change and delete anything in the contract, including what other
+> meshStack instances or teams run there. Treat access to the workspace that owns these
+> definitions like access to the contract.
+
+Server, PostgreSQL, Kubernetes and Container Registry sign in as a **service user** instead, which
+this building block creates when you select any of them: `<administrator>+meshstack-<platform>-<random>@<domain>`,
+no administrator, in the group `meshstack-<platform>-services` with only the privileges the selected
+services need (internet access, DBaaS, Kubernetes clusters, container registries). The datacenter
+building block shares every datacenter with that group, so the service user reaches only the
+datacenters of this landing zone, plus the clusters it created itself. Two limits remain:
+
+- The container registry privilege is contract-wide: the service user can see and manage every
+  registry in the contract, not only its own.
+- A datacenter created before the service user existed gets the group's share on its next run.
+
+#### Why one service user instead of a backplane per building block
+
+Only an administrator can create IONOS Cloud users and groups, and a datacenter can only be shared
+with a group. A backplane per building block would therefore still need the administrator, and would
+add a user, a group and a share on every datacenter for each building block, without granting any
+less: the service user's group already holds only the privileges of the selected services.
 
 ## Getting Started
 

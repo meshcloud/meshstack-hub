@@ -9,6 +9,10 @@
 | **Location** | `${location}` |
 | **Administrator** | `${administrator}` |
 | **Datacenter names** | `%{ if datacenter_name_prefix != "" }${datacenter_name_prefix}-%{ endif }<workspace>-<project>` |
+| **Services** | %{ if length(services) > 0 }${join(", ", services)}%{ else }none%{ endif } |
+%{ if service_user != "" ~}
+| **Service user** | `${service_user}` |
+%{ endif ~}
 
 ## Next steps
 
@@ -17,5 +21,11 @@ gets a virtual datacenter, with one group per meshStack project role, and an ION
 every member who has none yet. Members set their password through "Forgot password" at the
 [Data Center Designer](https://dcd.ionos.com) login.
 
-The datacenter building blocks sign in as `${administrator}`. When its password changes, update the
-**Password** input of this building block and run it again.
+The Datacenter%{ if contains(services, "Storage Bucket") } and Storage Bucket%{ endif } building blocks sign in as `${administrator}`. When its
+password changes, update the **Password** input of this building block and run it again.
+%{ if service_user != "" ~}
+
+The other service building blocks sign in as `${service_user}`, which is no administrator. Its group
+`${service_group}` holds only the privileges of the selected services, and every datacenter is
+shared with it. Its password is generated and stored in their definitions.
+%{ endif ~}

@@ -98,6 +98,15 @@ output "building_block_definition" {
 # The Tags input is a meshPanel form: a map of free-form keys has no form widget, so each map is a
 # growable array of {key, values} entries, which buildingblock/ folds back into a map.
 locals {
+  # Must match local.services in buildingblock/main.tf, which maps them back to its modules.
+  service_labels = [
+    "Server: VM with SSH access",
+    "Storage Bucket: S3 object storage for the project's members",
+    "PostgreSQL: managed database in the datacenter's network",
+    "Kubernetes: managed cluster with a node pool in the datacenter",
+    "Container Registry: private image registry",
+  ]
+
   tag_list_schema = {
     type = "array"
     items = {
@@ -178,6 +187,10 @@ resource "meshstack_building_block_definition" "this" {
     - **IONOS Cloud Datacenter building block definition** – the landing zone's mandatory building
       block. Per project it creates a virtual datacenter, one group per meshStack role with a share on
       the datacenter, and an IONOS Cloud user for every member who has none yet.
+    - **Service building block definitions** – the ones you pick under **Services**, which teams add
+      to their datacenter: Server, Storage Bucket, PostgreSQL, Kubernetes and Container Registry. Storage
+      Bucket signs in as the administrator, the others as a service user this building block creates,
+      who is no administrator and reaches only this landing zone's datacenters.
 
     ## 🔑 Authentication
 
@@ -309,6 +322,18 @@ resource "meshstack_building_block_definition" "this" {
         updateable_by_consumer = true
         default_value          = jsonencode(true)
         display_order          = 60
+      }
+
+      # meshPanel shows the selectable values as they are, so each one names what it provisions.
+      services = {
+        display_name           = "Services"
+        description            = "Building block definitions this landing zone offers to application teams for their datacenters. Deselecting one deletes its definition."
+        type                   = "MULTI_SELECT"
+        assignment_type        = "USER_INPUT"
+        updateable_by_consumer = true
+        selectable_values      = local.service_labels
+        default_value          = jsonencode(local.service_labels)
+        display_order          = 65
       }
 
       tags = {
