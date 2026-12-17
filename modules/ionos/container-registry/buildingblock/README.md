@@ -46,8 +46,9 @@ for an existing registry.
 
 ## Authentication
 
-The provider signs in as a contract administrator with `IONOS_USERNAME` and `IONOS_PASSWORD`, like
-[`ionos/datacenter`](../../datacenter/buildingblock/README.md#authentication).
+The provider signs in with `IONOS_USERNAME` and `IONOS_PASSWORD` of a user with the privilege to
+manage container registries, for example a contract administrator. The privilege is contract-wide:
+the user sees every registry in the contract.
 
 <!-- BEGIN_TF_DOCS -->
 <!-- END_TF_DOCS -->
