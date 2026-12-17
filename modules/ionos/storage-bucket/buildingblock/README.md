@@ -48,4 +48,44 @@ contract access keys, accepts no password, only a token; the Cloud API's S3 keys
 contract-owned regions too and need none. A user can hold five S3 keys.
 
 <!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
+| <a name="requirement_ionoscloud"></a> [ionoscloud](#requirement\_ionoscloud) | >= 6.7.44, < 7 |
+
+## Modules
+
+No modules.
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [ionoscloud_s3_bucket.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/s3_bucket) | resource |
+| [ionoscloud_s3_bucket_policy.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/s3_bucket_policy) | resource |
+| [ionoscloud_contracts.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/data-sources/contracts) | data source |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| <a name="input_admin_s3_access_key"></a> [admin\_s3\_access\_key](#input\_admin\_s3\_access\_key) | S3 key ID of a contract administrator, which creates the bucket and its policy. | `string` | n/a | yes |
+| <a name="input_admin_s3_secret_key"></a> [admin\_s3\_secret\_key](#input\_admin\_s3\_secret\_key) | Secret of `admin_s3_access_key`. | `string` | n/a | yes |
+| <a name="input_bucket_name"></a> [bucket\_name](#input\_bucket\_name) | Name of the bucket, unique across all IONOS Object Storage. | `string` | n/a | yes |
+| <a name="input_region"></a> [region](#input\_region) | Contract-owned IONOS Object Storage region of the bucket: `eu-central-4` (Frankfurt), `eu-central-3` (Berlin) or `us-central-1` (Lenexa). | `string` | n/a | yes |
+| <a name="input_users"></a> [users](#input\_users) | Project users and their meshStack roles. `admin` and `user` get read and write access to the bucket, `reader` read access. | <pre>list(object({<br/>    meshIdentifier = string<br/>    username       = string<br/>    firstName      = string<br/>    lastName       = string<br/>    email          = string<br/>    euid           = string<br/>    roles          = list(string)<br/>  }))</pre> | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| <a name="output_bucket_name"></a> [bucket\_name](#output\_bucket\_name) | Name of the bucket. |
+| <a name="output_bucket_url_path_style"></a> [bucket\_url\_path\_style](#output\_bucket\_url\_path\_style) | Path-style URL of the bucket. |
+| <a name="output_bucket_url_virtual_hosted_style"></a> [bucket\_url\_virtual\_hosted\_style](#output\_bucket\_url\_virtual\_hosted\_style) | Virtual-hosted-style URL of the bucket. |
+| <a name="output_dcd_url"></a> [dcd\_url](#output\_dcd\_url) | Where members sign in to generate their Object Storage keys and browse the bucket. |
+| <a name="output_endpoint"></a> [endpoint](#output\_endpoint) | S3 endpoint of the region. |
+| <a name="output_region"></a> [region](#output\_region) | Object Storage region of the bucket, the region an S3 client signs its requests for. |
+| <a name="output_summary"></a> [summary](#output\_summary) | Markdown summary shown in meshPanel after the run. |
 <!-- END_TF_DOCS -->
