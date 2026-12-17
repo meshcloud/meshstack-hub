@@ -28,15 +28,14 @@ place; IONOS Cloud refuses to change the cores of an existing node pool, so its 
 ## Kubeconfig
 
 The `kubeconfig` output comes from the `ionoscloud_k8s_cluster` data source, since the resource has
-none. IONOS Cloud issues it for the user that requests it, here the contract administrator of the
-integration, and it grants cluster-admin access.
+none. IONOS Cloud issues it for the user that requests it, and it grants cluster-admin access.
 
 ## Authentication
 
-The provider signs in as a contract administrator with `IONOS_USERNAME` and `IONOS_PASSWORD`, which
-the integration stores as static inputs, the password as a sensitive one. IONOS Cloud has no
-workload identity federation. Two-factor authentication must be off for the administrator, or the
-API rejects its password.
+The provider signs in with `IONOS_USERNAME` and `IONOS_PASSWORD`, which the integration stores as
+static inputs, the password as a sensitive one. The user needs the privilege to create Kubernetes
+clusters and edit access to the tenants' datacenters, for example a contract administrator.
+Two-factor authentication must be off for it, or the API rejects its password.
 
 <!-- BEGIN_TF_DOCS -->
 <!-- END_TF_DOCS -->

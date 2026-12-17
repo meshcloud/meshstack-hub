@@ -8,12 +8,13 @@ resource "ionoscloud_k8s_cluster" "this" {
   }
 }
 
-# The cluster is contract-wide; its nodes are servers in the team's datacenter.
+# The cluster belongs to the contract, not to a datacenter; only its node pool sits in the team's
+# datacenter, as servers there.
 resource "ionoscloud_k8s_node_pool" "this" {
   name           = "${var.name}-pool"
   k8s_cluster_id = ionoscloud_k8s_cluster.this.id
   datacenter_id  = var.datacenter_id
-  # The cluster's, which IONOS Cloud raises with every patch upgrade.
+  # Follows the cluster's version, which IONOS Cloud raises with every patch upgrade.
   k8s_version = ionoscloud_k8s_cluster.this.k8s_version
 
   node_count        = var.node_count
