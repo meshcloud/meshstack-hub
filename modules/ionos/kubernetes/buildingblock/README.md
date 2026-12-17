@@ -4,8 +4,9 @@ supportedPlatforms:
   - ionos
 description: |
   Provisions an IONOS Cloud Managed Kubernetes cluster with one node pool in a project's virtual datacenter.
-# IONOS Cloud has no workload identity federation: the integration passes a contract administrator's
-# password as a static input, so there is nothing to set up cloud-side.
+# The credentials of an IONOS Cloud user arrive as static inputs. The ionos-landingzone reference
+# architecture creates that user, one for all its service building blocks (its README says why), so
+# this module has no backplane of its own.
 requiresBackplane: false
 ---
 
