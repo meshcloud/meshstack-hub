@@ -88,3 +88,16 @@ resource "ionoscloud_share" "reader" {
 
   depends_on = [ionoscloud_share.user]
 }
+
+# The service building blocks' user, who is no administrator, reaches only the datacenters shared
+# with its group.
+resource "ionoscloud_share" "services" {
+  for_each = toset(var.service_group_ids)
+
+  group_id        = each.value
+  resource_id     = ionoscloud_datacenter.this.id
+  edit_privilege  = true
+  share_privilege = false
+
+  depends_on = [ionoscloud_share.reader]
+}

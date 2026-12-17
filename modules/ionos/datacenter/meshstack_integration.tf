@@ -39,6 +39,13 @@ variable "ionos_datacenter_name_prefix" {
   description = "Prefix of every datacenter name, which is `<prefix>-<workspace>-<project>`. Tells apart the datacenters of several meshStack instances that share one contract. Empty for none."
 }
 
+variable "ionos_service_group_ids" {
+  type        = list(string)
+  default     = []
+  nullable    = false
+  description = "IONOS Cloud groups every datacenter is also shared with, with edit privilege, for the service building blocks' user."
+}
+
 variable "ionos_user_force_sec_auth" {
   type        = bool
   default     = true
@@ -305,6 +312,15 @@ resource "meshstack_building_block_definition" "this" {
         type            = "STRING"
         assignment_type = "STATIC"
         argument        = jsonencode(var.ionos_datacenter_name_prefix)
+      }
+
+      service_group_ids = {
+        display_name    = "Service Group IDs"
+        description     = "IONOS Cloud groups the datacenter is also shared with, for the service building blocks."
+        type            = "CODE"
+        assignment_type = "STATIC"
+        # jsonencode twice is correct, see https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs/resources/building_block_definition#argument-1
+        argument = jsonencode(jsonencode(var.ionos_service_group_ids))
       }
 
       workspace_identifier = {
