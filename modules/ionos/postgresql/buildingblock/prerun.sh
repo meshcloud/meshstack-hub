@@ -12,7 +12,7 @@ fail() {
   exit 1
 }
 
-[ -n "${IONOS_USERNAME:-}" ] && [ -n "${IONOS_PASSWORD:-}" ] || fail "IONOS_USERNAME and IONOS_PASSWORD are not set."
+[[ -n "${IONOS_USERNAME:-}" && -n "${IONOS_PASSWORD:-}" ]] || fail "IONOS_USERNAME and IONOS_PASSWORD are not set."
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -21,7 +21,7 @@ trap 'rm -rf "$work"' EXIT
 basic=$(printf '%s:%s' "$IONOS_USERNAME" "$IONOS_PASSWORD" | base64 | tr -d '\n')
 status=$(printf 'header = "Authorization: Basic %s"\n' "$basic" |
   curl -sS -K - -o "$work/response.json" -w '%{http_code}' "https://api.ionos.com/auth/v1/tokens/generate?ttl=10800")
-[ "$status" = 200 ] || fail "the token endpoint answered HTTP $status: $(cat "$work/response.json")"
+[[ "$status" == 200 ]] || fail "the token endpoint answered HTTP $status: $(cat "$work/response.json")"
 
 umask 077
 jq -r '.token' "$work/response.json" >"$token_file"
