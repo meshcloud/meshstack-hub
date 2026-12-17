@@ -84,9 +84,8 @@ data "ionoscloud_user" "admin" {
   email = var.ionos_username
 }
 
-# One S3 key for all runs. A user can hold five, and IONOS creates them through the Cloud API with
-# the password, so the administrator stays the only prerequisite. The provider of this file signs
-# in as `ionos_username` as well.
+# The administrator's S3 key the runs use. Created here with the password, so nobody has to create
+# one up front. The `ionoscloud` provider of this file must sign in as `ionos_username` too.
 resource "ionoscloud_s3_key" "admin" {
   user_id = data.ionoscloud_user.admin.id
 }
@@ -235,7 +234,7 @@ resource "meshstack_building_block_definition" "this" {
       }
 
       # A password rather than an API token, which expires after a year at most. The pre-run script
-      # looks the members' users up with it, the provider the contract number.
+      # looks up the members' IONOS Cloud users with it.
       IONOS_USERNAME = {
         display_name    = "IONOS Username"
         description     = "Contract administrator the building block signs in as."
