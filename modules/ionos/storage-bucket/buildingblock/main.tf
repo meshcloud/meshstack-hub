@@ -62,8 +62,7 @@ resource "ionoscloud_s3_bucket" "this" {
   name   = var.bucket_name
   region = var.region
 
-  # Deleting the building block deletes the bucket with what the members stored in it. The admin
-  # key is a provider setting, so it outlives the bucket and can delete the objects first.
+  # Deleting the building block deletes the bucket with everything the members stored in it.
   force_destroy = true
 
   lifecycle {
