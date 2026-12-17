@@ -57,4 +57,56 @@ The user needs the DBaaS privilege and edit access to the tenants' datacenters, 
 contract administrator.
 
 <!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
+| <a name="requirement_ionoscloud"></a> [ionoscloud](#requirement\_ionoscloud) | >= 6.7.44, < 7 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.6.0, < 4 |
+
+## Modules
+
+No modules.
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [ionoscloud_lan.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/lan) | resource |
+| [ionoscloud_pg_cluster_v2.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/pg_cluster_v2) | resource |
+| [random_password.admin](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
+| [ionoscloud_datacenter.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/data-sources/datacenter) | data source |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| <a name="input_admin_username"></a> [admin\_username](#input\_admin\_username) | Name of the user the cluster is created with, who owns the database. | `string` | n/a | yes |
+| <a name="input_backup_location"></a> [backup\_location](#input\_backup\_location) | IONOS Object Storage region the backups are stored in, for example `eu-central-4` (Frankfurt) or `eu-central-3` (Berlin). | `string` | n/a | yes |
+| <a name="input_backup_retention_days"></a> [backup\_retention\_days](#input\_backup\_retention\_days) | Number of days IONOS keeps the backups. | `number` | n/a | yes |
+| <a name="input_cores"></a> [cores](#input\_cores) | CPU cores of the database server. | `number` | n/a | yes |
+| <a name="input_database_name"></a> [database\_name](#input\_database\_name) | Name of the database the cluster is created with. | `string` | n/a | yes |
+| <a name="input_datacenter_id"></a> [datacenter\_id](#input\_datacenter\_id) | ID of the datacenter the cluster is connected to, the meshStack tenant's platform tenant ID. The cluster is created in its location. | `string` | n/a | yes |
+| <a name="input_ip_address"></a> [ip\_address](#input\_ip\_address) | IP address and prefix length of the cluster in the LAN, such as `192.168.1.2/24`. Required with `lan_id`: in a LAN whose servers take their IPs from the IONOS DHCP, it is an address from x.x.x.2 to x.x.x.10 of that LAN's /24, which the DHCP never hands out. Null, which needs a LAN of its own, takes `192.168.1.2/24`. | `string` | `null` | no |
+| <a name="input_lan_id"></a> [lan\_id](#input\_lan\_id) | ID of an existing private LAN in the datacenter to connect the cluster to, for example the LAN of the servers that use it. Null creates a private LAN for the cluster. | `string` | `null` | no |
+| <a name="input_name"></a> [name](#input\_name) | Name of the cluster, and of the LAN the building block creates for it. | `string` | n/a | yes |
+| <a name="input_postgres_version"></a> [postgres\_version](#input\_postgres\_version) | PostgreSQL major version. | `string` | n/a | yes |
+| <a name="input_ram"></a> [ram](#input\_ram) | Memory of the database server in GB. | `number` | n/a | yes |
+| <a name="input_storage_size"></a> [storage\_size](#input\_storage\_size) | SSD Premium storage of the database server in GB. Can grow, never shrink. | `number` | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| <a name="output_admin_password"></a> [admin\_password](#output\_admin\_password) | Password of `admin_username`. |
+| <a name="output_admin_username"></a> [admin\_username](#output\_admin\_username) | Name of the user that owns the database. |
+| <a name="output_cluster_id"></a> [cluster\_id](#output\_cluster\_id) | ID of the DBaaS PostgreSQL cluster. |
+| <a name="output_database"></a> [database](#output\_database) | Name of the database clients connect to. |
+| <a name="output_host"></a> [host](#output\_host) | DNS name of the cluster. It resolves to `ip_address`, which only the LAN reaches, and matches the cluster's TLS certificate. |
+| <a name="output_ip_address"></a> [ip\_address](#output\_ip\_address) | Private IP address of the cluster in the LAN. |
+| <a name="output_lan_id"></a> [lan\_id](#output\_lan\_id) | ID of the private LAN the cluster is in. Servers connect to the cluster through a NIC in it. |
+| <a name="output_port"></a> [port](#output\_port) | Port the cluster listens on. |
+| <a name="output_postgres_version"></a> [postgres\_version](#output\_postgres\_version) | PostgreSQL major version the cluster runs. |
+| <a name="output_summary"></a> [summary](#output\_summary) | Markdown summary shown in meshPanel after the run. |
 <!-- END_TF_DOCS -->
