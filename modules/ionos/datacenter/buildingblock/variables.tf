@@ -11,6 +11,12 @@ variable "datacenter_name_prefix" {
   description = "Prefix of the datacenter name, e.g. to tell apart the datacenters of several meshStack instances in one contract. Empty for none."
 }
 
+variable "service_group_ids" {
+  type        = list(string)
+  nullable    = false
+  description = "IONOS Cloud groups the datacenter is also shared with, with edit privilege, so that service building blocks can sign in as a user who is no administrator."
+}
+
 variable "workspace_identifier" {
   type        = string
   nullable    = false
