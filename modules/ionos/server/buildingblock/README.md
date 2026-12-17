@@ -3,8 +3,9 @@ name: IONOS Cloud Server
 supportedPlatforms:
   - ionos
 description: Deploys an IONOS Cloud VM with a generated SSH key and an optional personal cloud-init.
-# The contract administrator's credentials arrive as static inputs, and IONOS Cloud has no workload
-# identity to trust, so there is nothing to set up cloud-side beforehand.
+# The credentials of an IONOS Cloud user arrive as static inputs. The ionos-landingzone reference
+# architecture creates that user, one for all its service building blocks (its README says why), so
+# this module has no backplane of its own.
 requiresBackplane: false
 ---
 
