@@ -3,8 +3,9 @@ name: IONOS Cloud PostgreSQL
 supportedPlatforms:
   - ionos
 description: Provisions a managed single-node PostgreSQL cluster (IONOS DBaaS) connected to a private LAN of the tenant's IONOS Cloud datacenter.
-# IONOS Cloud has no workload identity federation: the definition stores the credentials of an
-# IONOS Cloud user, so there is nothing to set up cloud-side.
+# The credentials of an IONOS Cloud user arrive as static inputs. The ionos-landingzone reference
+# architecture creates that user, one for all its service building blocks (its README says why), so
+# this module has no backplane of its own.
 requiresBackplane: false
 ---
 
