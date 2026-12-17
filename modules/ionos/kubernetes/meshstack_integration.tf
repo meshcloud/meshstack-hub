@@ -18,7 +18,7 @@ variable "bbd_readme" {
 
 variable "ionos_username" {
   type        = string
-  description = "Username of a contract administrator, which the building block signs in as. Two-factor authentication must be off for it, or the API rejects its password."
+  description = "Username of the IONOS Cloud user the building block signs in as, with the privilege to create Kubernetes clusters and edit access to the tenants' datacenters, for example a contract administrator. Two-factor authentication must be off for it, or the API rejects its password."
 }
 
 variable "ionos_password" {
@@ -215,7 +215,7 @@ resource "meshstack_building_block_definition" "this" {
       # A password rather than an API token, which expires after a year at most.
       IONOS_USERNAME = {
         display_name    = "IONOS Username"
-        description     = "Contract administrator the building block signs in as."
+        description     = "IONOS Cloud user the building block signs in as."
         type            = "STRING"
         assignment_type = "STATIC"
         is_environment  = true
@@ -224,7 +224,7 @@ resource "meshstack_building_block_definition" "this" {
 
       IONOS_PASSWORD = {
         display_name    = "IONOS Password"
-        description     = "Password of the contract administrator."
+        description     = "Password of the IONOS Cloud user."
         type            = "STRING"
         assignment_type = "STATIC"
         is_environment  = true
