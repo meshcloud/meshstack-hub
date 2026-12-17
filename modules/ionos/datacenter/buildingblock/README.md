@@ -65,6 +65,7 @@ No modules.
 | [ionoscloud_group.this](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/group) | resource |
 | [ionoscloud_share.admin](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/share) | resource |
 | [ionoscloud_share.reader](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/share) | resource |
+| [ionoscloud_share.services](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/share) | resource |
 | [ionoscloud_share.user](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/resources/share) | resource |
 | [ionoscloud_user.member](https://registry.terraform.io/providers/ionos-cloud/ionoscloud/latest/docs/data-sources/user) | data source |
 
@@ -75,6 +76,7 @@ No modules.
 | <a name="input_datacenter_name_prefix"></a> [datacenter\_name\_prefix](#input\_datacenter\_name\_prefix) | Prefix of the datacenter name, e.g. to tell apart the datacenters of several meshStack instances in one contract. Empty for none. | `string` | `""` | no |
 | <a name="input_location"></a> [location](#input\_location) | IONOS Cloud location the datacenter is created in, e.g. `de/fra` or `de/txl`. | `string` | n/a | yes |
 | <a name="input_project_identifier"></a> [project\_identifier](#input\_project\_identifier) | meshStack project identifier, the last part of the datacenter name. | `string` | n/a | yes |
+| <a name="input_service_group_ids"></a> [service\_group\_ids](#input\_service\_group\_ids) | IONOS Cloud groups the datacenter is also shared with, with edit privilege, so that service building blocks can sign in as a user who is no administrator. | `list(string)` | n/a | yes |
 | <a name="input_users"></a> [users](#input\_users) | Project users and their meshStack roles. The pre-run script creates every one that doesn't exist in IONOS Cloud yet. | <pre>list(object({<br/>    meshIdentifier = string<br/>    username       = string<br/>    firstName      = string<br/>    lastName       = string<br/>    email          = string<br/>    euid           = string<br/>    roles          = list(string)<br/>  }))</pre> | n/a | yes |
 | <a name="input_workspace_identifier"></a> [workspace\_identifier](#input\_workspace\_identifier) | meshStack workspace identifier, the part of the datacenter name after the prefix. | `string` | n/a | yes |
 
