@@ -3,8 +3,8 @@ name: IONOS Cloud Object Storage Bucket
 supportedPlatforms:
   - ionos
 description: Creates a contract-owned IONOS Object Storage bucket whose policy grants the meshStack project's members access by role.
-# IONOS Cloud has no workload identity federation: the integration stores the credentials of a
-# contract administrator and creates its S3 key, so there is nothing to set up cloud-side.
+# The credentials of a contract administrator arrive as static inputs; only an administrator's S3 key
+# can create a bucket the contract owns. The integration creates that key, so there is no backplane.
 requiresBackplane: false
 ---
 
