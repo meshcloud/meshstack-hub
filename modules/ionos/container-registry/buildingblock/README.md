@@ -3,6 +3,10 @@ name: IONOS Cloud Container Registry
 supportedPlatforms:
   - ionos
 description: Provisions an IONOS Cloud container registry with a token that can push and pull images.
+# The credentials of an IONOS Cloud user arrive as static inputs. The ionos-landingzone reference
+# architecture creates that user, one for all its service building blocks (its README says why), so
+# this module has no backplane of its own.
+requiresBackplane: false
 ---
 
 # IONOS Cloud Container Registry Building Block
