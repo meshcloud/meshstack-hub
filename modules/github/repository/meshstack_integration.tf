@@ -174,12 +174,14 @@ EOT
         }
       }
       "repo_name" = {
-        assignment_type        = "USER_INPUT"
-        description            = "Name of the GitHub repository."
-        display_name           = "Repository Name"
-        is_environment         = false
-        type                   = "STRING"
-        updateable_by_consumer = false
+        assignment_type                = "USER_INPUT"
+        description                    = "Name of the GitHub repository."
+        display_name                   = "Repository Name"
+        is_environment                 = false
+        type                           = "STRING"
+        updateable_by_consumer         = false
+        value_validation_regex         = "^[A-Za-z0-9_-]{1,100}$"
+        validation_regex_error_message = "Only letters, digits, underscores and hyphens, at most 100 characters."
       }
       "repo_description" = {
         assignment_type        = "USER_INPUT"
