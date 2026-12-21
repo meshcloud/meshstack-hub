@@ -433,7 +433,8 @@ resource "meshstack_building_block_definition" "this" {
         is_optional            = true
         updateable_by_consumer = true
         json_schema = jsonencode({
-          type                 = "object"
+          # Leaving out an input does not clear it on a live building block, so null is how an order drops the project.
+          type                 = ["object", "null"]
           required             = ["identifier"]
           additionalProperties = false
           properties = {

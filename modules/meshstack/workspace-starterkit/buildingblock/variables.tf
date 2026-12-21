@@ -46,7 +46,7 @@ variable "project" {
     display_name = optional(string)
   })
   default     = null
-  description = "Project created inside the new workspace, with a tenant and the owner's project role. Null creates none; setting or clearing it later creates or destroys them, and the workspace stays. `display_name` falls back to `identifier`."
+  description = "Project created inside the new workspace, with a tenant and the owner's project role. Null creates none; setting it later, or setting it to null, creates or destroys them, and the workspace stays. Leaving the input out of an update keeps the old value. `display_name` falls back to `identifier`."
 }
 
 variable "workspace_options" {

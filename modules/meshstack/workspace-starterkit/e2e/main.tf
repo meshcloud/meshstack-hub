@@ -110,13 +110,12 @@ resource "meshstack_building_block" "this" {
           local.mode == "hub" ? { destroy_contents = true } : {},
         ))) }
       },
-      # Leaving out an optional input is how an order clears it.
-      var.with_project ? {
-        project = { value = jsonencode(jsonencode({
+      {
+        project = { value = jsonencode(jsonencode(var.with_project ? {
           identifier   = local.project_identifier
           display_name = "${var.test_context.run_id} Project"
-        })) }
-      } : {},
+        } : null)) }
+      },
       # Leaving an is_optional input out is the case under test: meshStack then sends no value.
       local.omit_ttl ? {} : {
         workspace_ttl_days = { value = jsonencode(var.workspace_ttl_days) }
