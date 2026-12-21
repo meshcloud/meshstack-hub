@@ -29,8 +29,8 @@ That credential needs `ADM_APIKEY_SAVE` and `ADM_APIKEY_DELETE`, plus every perm
 With `api_key_lifetime_days` unset, the key has no expiry, so the runs that clean up expired
 workspaces keep working without anyone re-applying the backplane.
 
-Set `api_key_lifetime_days` where policy requires an expiry. meshStack caps how far out it may sit,
-and an instance answers a larger value with a 409 that names its maximum. `time_rotating` then rolls
+Set `api_key_lifetime_days` where policy requires an expiry. An instance can cap how far out it may
+sit, and then answers a key without expiry, or with a later one, with a 409 that names its maximum. `time_rotating` then rolls
 the expiry forward on the first apply past half the lifetime, and each roll rotates the client
 secret, which the definition picks up in the same apply. Past the expiry every run fails to
 authenticate, including the cleanup runs, and nobody may notice.

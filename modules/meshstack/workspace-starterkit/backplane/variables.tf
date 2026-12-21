@@ -14,7 +14,7 @@ variable "api_key_display_name" {
 variable "api_key_lifetime_days" {
   type        = number
   default     = null
-  description = "How long the API key is valid, in days. Null creates a key that never expires. With a number, the expiry rolls forward on the first apply past half this many days, so a deployment applying at least that often keeps the key alive; past the expiry every run of this building block fails to authenticate, cleanup runs included. An instance that caps the expiry lower answers the apply with a 409 naming its maximum."
+  description = "How long the API key is valid, in days. Null creates a key that never expires. With a number, the expiry rolls forward on the first apply past half this many days, so a deployment applying at least that often keeps the key alive; past the expiry every run of this building block fails to authenticate, cleanup runs included. An instance that caps the expiry answers a key without expiry, or with a later one, with a 409 naming its maximum."
 
   validation {
     condition     = var.api_key_lifetime_days == null || var.api_key_lifetime_days >= 2

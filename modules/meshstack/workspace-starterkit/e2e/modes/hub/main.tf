@@ -79,6 +79,9 @@ module "workspace_starterkit" {
   bbd_display_name = "${var.test_context.run_id} meshStack Workspace Starterkit"
 
   enable_destroy_contents = true
+
+  # The smoke test instance caps API key lifetimes and refuses a key without expiry.
+  api_key_lifetime_days = 30
 }
 
 output "version_ref" {
