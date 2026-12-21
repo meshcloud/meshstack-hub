@@ -42,6 +42,18 @@ variable "leftover_project" {
   description = "Create a project in the new workspace next to the building block, for destroy_contents to delete at expiry. Hub mode only: it needs the tag schema, and a foundation may deploy the definition without destroy_contents."
 }
 
+variable "case_suffix" {
+  type        = string
+  default     = ""
+  description = "Appended to the workspace identifier. A test file that orders its own workspace needs one: meshStack keeps the name of a deleted payment method, so the next file cannot reuse the workspace identifier."
+}
+
+variable "first_workspace_created_on" {
+  type        = string
+  default     = null
+  description = "Creation time of the workspace from an earlier run of the same test file. `tofu test` resolves `run.<name>` only in `variables`, so a later run compares through this."
+}
+
 variable "ttl_optional" {
   type        = bool
   default     = false
@@ -56,10 +68,10 @@ locals {
   # built here can have an optional input to leave blank.
   omit_ttl = local.mode == "hub" && var.ttl_optional
 
-  workspace_identifier = var.test_context.run_id
+  workspace_identifier = "${var.test_context.run_id}${var.case_suffix}"
 
   # The instance decides what a project may be called; nothing can derive a name from its regex.
-  project_identifier = "${var.test_context.run_id}${var.test_context.meshstack.project_identifier_suffix}"
+  project_identifier = "${local.workspace_identifier}${var.test_context.meshstack.project_identifier_suffix}"
 
   # The instance's tag schema decides which keys a workspace may carry, and only the mandatory ones are
   # known here. `try` because foundation mode passes no tag schema; the order then sets no tags.
@@ -175,6 +187,11 @@ output "workspace" {
   }])
 }
 
+output "workspace_kept" {
+  description = "Whether the workspace is still the one first_workspace_created_on names; null without it."
+  value       = var.first_workspace_created_on == null ? null : try(data.meshstack_workspace.created[0].metadata.created_on == var.first_workspace_created_on, false)
+}
+
 output "expected_workspace_tags" {
   description = "Tags the order set through the Workspace Tags input."
   value       = local.workspace_tags
@@ -188,7 +205,7 @@ resource "meshstack_project" "leftover" {
   }
 
   metadata = {
-    name               = "${var.test_context.run_id}x${var.test_context.meshstack.project_identifier_suffix}"
+    name               = "${local.workspace_identifier}x${var.test_context.meshstack.project_identifier_suffix}"
     owned_by_workspace = local.workspace_identifier
   }
 

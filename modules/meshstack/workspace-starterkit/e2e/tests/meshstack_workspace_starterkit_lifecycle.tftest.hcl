@@ -6,6 +6,10 @@
 # Several `run` blocks share one state on purpose: each changes an input, which the provider sends
 # as an update and waits for the run it triggers. Neither the display name nor the version changes.
 
+variables {
+  case_suffix = "l"
+}
+
 run "without_project" {
   variables {
     with_project = false
@@ -39,7 +43,8 @@ run "without_project" {
 
 run "with_project" {
   variables {
-    with_project = true
+    first_workspace_created_on = run.without_project.workspace.created_on
+    with_project               = true
   }
 
   assert {
@@ -53,15 +58,16 @@ run "with_project" {
   }
 
   assert {
-    condition     = try(output.workspace.created_on == run.without_project.workspace.created_on, false)
+    condition     = output.workspace_kept
     error_message = "Adding the project replaced the workspace."
   }
 }
 
 run "project_removed" {
   variables {
-    with_project     = false
-    leftover_project = true
+    first_workspace_created_on = run.without_project.workspace.created_on
+    with_project               = false
+    leftover_project           = true
   }
 
   assert {
@@ -75,7 +81,7 @@ run "project_removed" {
   }
 
   assert {
-    condition     = try(output.workspace.created_on == run.without_project.workspace.created_on, false)
+    condition     = output.workspace_kept
     error_message = "Removing the project replaced the workspace."
   }
 }
@@ -83,9 +89,10 @@ run "project_removed" {
 # Raising the TTL extends the trial: the end date moves, and the workspace stays the same one.
 run "ttl_extended" {
   variables {
-    with_project       = false
-    leftover_project   = true
-    workspace_ttl_days = 37
+    first_workspace_created_on = run.without_project.workspace.created_on
+    with_project               = false
+    leftover_project           = true
+    workspace_ttl_days         = 37
   }
 
   assert {
@@ -104,7 +111,7 @@ run "ttl_extended" {
   }
 
   assert {
-    condition     = try(output.workspace.created_on == run.without_project.workspace.created_on, false)
+    condition     = output.workspace_kept
     error_message = "Raising the TTL replaced the workspace."
   }
 }
