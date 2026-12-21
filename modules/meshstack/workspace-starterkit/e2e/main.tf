@@ -186,18 +186,20 @@ output "workspace" {
   }])
 }
 
+# `try` because created[0] does not exist once the TTL has run out.
 output "workspace_kept" {
   description = "Whether the workspace is still the one first_workspace_created_on names; null without it."
   value       = var.first_workspace_created_on == null ? null : try(data.meshstack_workspace.created[0].metadata.created_on == var.first_workspace_created_on, false)
 }
 
+# `try` because created[0] does not exist once the TTL has run out.
 output "first_workspace_created_on" {
   description = "Creation time of the workspace in the first run, for the next run's first_workspace_created_on."
   value       = var.first_workspace_created_on != null ? var.first_workspace_created_on : try(data.meshstack_workspace.created[0].metadata.created_on, null)
 }
 
 output "expected_workspace_tags" {
-  description = "Tags the order set through the Workspace Tags input."
+  description = "Tags the order set through the workspace options."
   value       = local.workspace_tags
 }
 
