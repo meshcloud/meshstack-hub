@@ -14,6 +14,11 @@ variable "repo_name" {
   type        = string
   default     = "github-repo"
   description = "Name of the GitHub repository"
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_-]{1,100}$", var.repo_name))
+    error_message = "repo_name must contain only letters, digits, underscores or hyphens and be at most 100 characters."
+  }
 }
 
 variable "repo_visibility" {
