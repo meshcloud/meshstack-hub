@@ -13,11 +13,11 @@ output "payment_method_identifier" {
 }
 
 output "project_identifier" {
-  description = "Identifier of the project — of the one that existed, if the run destroyed it because the workspace's TTL had elapsed. Null when the building block has no project."
-  value       = var.project == null ? null : var.project.identifier
+  description = "Identifier of the project — of the one that existed, if the run destroyed it because the workspace's TTL had elapsed. Empty when the building block has no project, because meshStack fails a run that leaves a declared output unset."
+  value       = var.project == null ? "" : var.project.identifier
 }
 
 output "workspace_expiry_date" {
-  description = "Date (YYYY-MM-DD) this building block computed from its creation date plus workspace_ttl_days — the date the workspace, and everything else this block created, are destroyed on the next run. Null when workspace_ttl_days is unset and nothing expires."
-  value       = local.expiry_date
+  description = "Date (YYYY-MM-DD) this building block computed from its creation date plus workspace_ttl_days — the date the workspace, and everything else this block created, are destroyed on the next run. Empty when workspace_ttl_days is unset and nothing expires."
+  value       = coalesce(local.expiry_date, "")
 }

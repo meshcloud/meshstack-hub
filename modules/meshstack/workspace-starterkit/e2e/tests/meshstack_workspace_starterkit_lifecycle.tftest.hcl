@@ -21,7 +21,7 @@ run "without_project" {
   }
 
   assert {
-    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["project_identifier"].value), "no such output") == null
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["project_identifier"].value), "no such output") == ""
     error_message = "A block without a project reports project identifier ${try(meshstack_building_block.this.status.outputs["project_identifier"].value, "no such output")}."
   }
 
@@ -36,7 +36,7 @@ run "without_project" {
   }
 
   assert {
-    condition     = alltrue([for key, values in output.expected_workspace_tags : try(output.workspace.tags[key], null) == values])
+    condition     = alltrue([for key, values in output.expected_workspace_tags : try(jsonencode(output.workspace.tags[key]), null) == jsonencode(values)])
     error_message = "The workspace tags ${try(jsonencode(output.workspace.tags), "(no workspace)")} miss the ordered ${jsonencode(output.expected_workspace_tags)}."
   }
 }
