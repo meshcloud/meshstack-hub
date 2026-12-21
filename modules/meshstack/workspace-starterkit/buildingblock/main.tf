@@ -14,7 +14,7 @@ locals {
   expiry_date      = local.expiry_timestamp == null ? null : formatdate("YYYY-MM-DD", local.expiry_timestamp)
 
   expired     = local.expiry_timestamp != null && timecmp(plantimestamp(), local.expiry_timestamp) > 0
-  has_project = !local.expired && var.project != null
+  has_project = !local.expired && var.project != null && var.platform_ref != null && var.landing_zone_ref != null
 
   expiry_tags = local.expiry_date == null ? {} : { (var.workspace_expiry_tag_key) = [local.expiry_date] }
 

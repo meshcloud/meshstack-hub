@@ -75,8 +75,8 @@ variable "platform_ref" {
     uuid = string
     kind = optional(string, "meshPlatform")
   })
-  nullable    = false
-  description = "Reference (by uuid) to the meshPlatform the tenant is created on."
+  default     = null
+  description = "Reference (by uuid) to the meshPlatform the tenant is created on. Null, together with `landing_zone_ref`, means the block never creates a project."
 }
 
 variable "tenant_building_block" {
@@ -93,8 +93,8 @@ variable "landing_zone_ref" {
     name = string
     kind = optional(string, "meshLandingZone")
   })
-  nullable    = false
-  description = "Reference to the landing zone the tenant is placed in."
+  default     = null
+  description = "Reference to the landing zone the tenant is placed in. Null together with `platform_ref`."
 }
 
 variable "tags" {

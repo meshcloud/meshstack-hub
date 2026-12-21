@@ -53,6 +53,10 @@ Leave the `project` input blank and the block creates only the workspace, the pa
 the owner's role binding. The input is an object with `identifier` and an optional `display_name`. Setting it later creates the project, the tenant and the project role
 binding in place, and clearing it destroys them; the workspace and the payment method stay.
 
+A project needs a platform and a landing zone for its tenant. A deployment that sets neither
+`platform_uuid` nor `landing_zone_name` in `meshstack_integration.tf` gets a definition without the
+`project` input, so its building blocks create only workspaces.
+
 ## Self-destructs after its TTL
 
 You set `workspace_ttl_days`, not a date. The block tracks its own creation time and computes the

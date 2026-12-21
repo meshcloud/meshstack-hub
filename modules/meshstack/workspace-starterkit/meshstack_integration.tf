@@ -1,13 +1,18 @@
 variable "platform_uuid" {
   type        = string
-  nullable    = false
-  description = "UUID of the meshPlatform the tenant is created on — e.g. the `.ref.uuid` output of the meshstack_platform resource/backplane that owns it."
+  default     = null
+  description = "UUID of the meshPlatform the tenant is created on — e.g. the `.ref.uuid` output of the meshstack_platform resource/backplane that owns it. Null, together with `landing_zone_name`, leaves the `Project` input out of the definition: its building blocks never get a project."
+
+  validation {
+    condition     = (var.platform_uuid == null) == (var.landing_zone_name == null)
+    error_message = "Set platform_uuid and landing_zone_name together, or neither."
+  }
 }
 
 variable "landing_zone_name" {
   type        = string
-  nullable    = false
-  description = "Name of the landing zone on that platform the tenant is placed in — e.g. the `.ref.name` output of the meshLandingZone that owns it."
+  default     = null
+  description = "Name of the landing zone on that platform the tenant is placed in — e.g. the `.ref.name` output of the meshLandingZone that owns it. Null together with `platform_uuid`."
 }
 
 variable "workspace_expiry_tag_key" {
@@ -93,6 +98,11 @@ variable "tenant_building_block" {
   })
   default     = null
   description = "Building block to order on the tenant, for a landing zone that offers its platform's main building block in the marketplace rather than running it on tenant creation, such as `STACKIT Project`. It may be a draft of another workspace: the backplane's API key is admin-scoped. Null orders none."
+
+  validation {
+    condition     = var.tenant_building_block == null || var.platform_uuid != null
+    error_message = "tenant_building_block needs platform_uuid and landing_zone_name: without them there is no tenant."
+  }
 }
 
 variable "enable_destroy_contents" {
@@ -176,6 +186,10 @@ locals {
     "ADM_INTEGRATION_LIST", "ADM_INTEGRATION_DELETE",
     "ADM_BUILDINGBLOCKRUNNER_LIST", "ADM_BUILDINGBLOCKRUNNER_DELETE",
   ]
+
+  # A STATIC input cannot drive a CEL condition, so the definition leaves these inputs out instead.
+  has_tenant_platform    = var.platform_uuid != null
+  tenant_platform_inputs = ["platform_ref", "landing_zone_ref", "tenant_building_block", "project"]
 
   platform_ref     = { uuid = var.platform_uuid, kind = "meshPlatform" }
   landing_zone_ref = { name = var.landing_zone_name, kind = "meshLandingZone" }
@@ -289,7 +303,7 @@ resource "meshstack_building_block_definition" "this" {
     # No `permissions`: the run authenticates as the backplane's key through the environment inputs
     # below, not with its own token. `MESHSTACK_ENDPOINT` is already in every run's environment.
 
-    inputs = {
+    inputs = { for key, input in {
       MESHSTACK_API_KEY = {
         display_name    = "MESHSTACK_API_KEY"
         description     = "Client id of the backplane's admin-scoped API key, which the meshStack provider inside the run reads from its environment."
@@ -474,7 +488,7 @@ resource "meshstack_building_block_definition" "this" {
         })
         display_order = 7
       }
-    }
+    } : key => input if local.has_tenant_platform || !contains(local.tenant_platform_inputs, key) }
 
     outputs = {
       workspace_identifier = {
