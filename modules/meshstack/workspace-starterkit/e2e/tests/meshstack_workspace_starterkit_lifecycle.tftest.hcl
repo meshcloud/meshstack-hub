@@ -43,7 +43,7 @@ run "without_project" {
 
 run "with_project" {
   variables {
-    first_workspace_created_on = run.without_project.workspace.created_on
+    first_workspace_created_on = run.without_project.first_workspace_created_on
     with_project               = true
   }
 
@@ -65,7 +65,7 @@ run "with_project" {
 
 run "project_removed" {
   variables {
-    first_workspace_created_on = run.without_project.workspace.created_on
+    first_workspace_created_on = run.with_project.first_workspace_created_on
     with_project               = false
     leftover_project           = true
   }
@@ -89,7 +89,7 @@ run "project_removed" {
 # Raising the TTL extends the trial: the end date moves, and the workspace stays the same one.
 run "ttl_extended" {
   variables {
-    first_workspace_created_on = run.without_project.workspace.created_on
+    first_workspace_created_on = run.project_removed.first_workspace_created_on
     with_project               = false
     leftover_project           = true
     workspace_ttl_days         = 37

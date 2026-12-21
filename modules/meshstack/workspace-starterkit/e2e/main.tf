@@ -51,7 +51,7 @@ variable "case_suffix" {
 variable "first_workspace_created_on" {
   type        = string
   default     = null
-  description = "Creation time of the workspace from an earlier run of the same test file. `tofu test` resolves `run.<name>` only in `variables`, so a later run compares through this."
+  description = "Creation time of the workspace in the first run of a test file. `tofu test` resolves `run.<name>` only in `variables` and only for the run right before, so each run hands it on through the `first_workspace_created_on` output."
 }
 
 variable "ttl_optional" {
@@ -190,6 +190,11 @@ output "workspace" {
 output "workspace_kept" {
   description = "Whether the workspace is still the one first_workspace_created_on names; null without it."
   value       = var.first_workspace_created_on == null ? null : try(data.meshstack_workspace.created[0].metadata.created_on == var.first_workspace_created_on, false)
+}
+
+output "first_workspace_created_on" {
+  description = "Creation time of the workspace in the first run, for the next run's first_workspace_created_on."
+  value       = var.first_workspace_created_on != null ? var.first_workspace_created_on : try(data.meshstack_workspace.created[0].metadata.created_on, null)
 }
 
 output "expected_workspace_tags" {
