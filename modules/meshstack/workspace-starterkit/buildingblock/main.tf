@@ -13,15 +13,16 @@ locals {
   expiry_timestamp = var.workspace_ttl_days == null ? null : timeadd(time_static.created.rfc3339, "${var.workspace_ttl_days * 24}h")
   expiry_date      = local.expiry_timestamp == null ? null : formatdate("YYYY-MM-DD", local.expiry_timestamp)
 
-  expired = local.expiry_timestamp != null && timecmp(plantimestamp(), local.expiry_timestamp) > 0
+  expired     = local.expiry_timestamp != null && timecmp(plantimestamp(), local.expiry_timestamp) > 0
+  has_project = !local.expired && var.project_identifier != null
 
   expiry_tags = local.expiry_date == null ? {} : { (var.workspace_expiry_tag_key) = [local.expiry_date] }
 
   payment_method_identifier = "${var.workspace_identifier}-payment-method"
 }
 
-# Every resource below is gated on the same `!local.expired`, so the first run after the TTL has
-# elapsed tears down everything this block created.
+# Every resource below is gated on `!local.expired`, so the first run after the TTL has elapsed tears
+# down everything this block created.
 resource "meshstack_workspace" "this" {
   lifecycle {
     enabled = !local.expired
@@ -29,11 +30,12 @@ resource "meshstack_workspace" "this" {
 
   metadata = {
     name = var.workspace_identifier
-    tags = merge(var.tags.workspace, local.expiry_tags)
+    tags = merge(var.tags.workspace, var.workspace_tags, local.expiry_tags)
   }
 
   spec = {
-    display_name = var.workspace_display_name
+    display_name                    = var.workspace_display_name
+    platform_builder_access_enabled = var.platform_builder_access_enabled
   }
 }
 
@@ -59,7 +61,7 @@ resource "meshstack_payment_method" "this" {
 
 resource "meshstack_project" "this" {
   lifecycle {
-    enabled = !local.expired
+    enabled = local.has_project
   }
 
   metadata = {
@@ -68,7 +70,7 @@ resource "meshstack_project" "this" {
   }
 
   spec = {
-    display_name       = var.project_display_name
+    display_name       = coalesce(var.project_display_name, var.project_identifier)
     payment_method_ref = meshstack_payment_method.this.ref
     tags               = var.tags.project
   }
@@ -76,7 +78,7 @@ resource "meshstack_project" "this" {
 
 resource "meshstack_tenant" "this" {
   lifecycle {
-    enabled = !local.expired
+    enabled = local.has_project
   }
 
   # Without a building block ordered below, deleting the tenant is what deprovisions the landing
@@ -105,7 +107,7 @@ resource "meshstack_tenant" "this" {
 
 resource "meshstack_building_block" "tenant" {
   lifecycle {
-    enabled = !local.expired && var.tenant_building_block != null
+    enabled = local.has_project && var.tenant_building_block != null
 
     # The platform team upgrades all blocks of the definition, and a run must not move one back to this pin.
     ignore_changes = [spec.building_block_definition_version_ref]
@@ -155,7 +157,7 @@ resource "meshstack_workspace_user_binding" "owner" {
 # across orders. Generate a stable random id instead.
 resource "random_uuid" "project_admin_binding" {
   lifecycle {
-    enabled = !local.expired
+    enabled = local.has_project
   }
 }
 
@@ -163,7 +165,7 @@ resource "meshstack_project_user_binding" "admin" {
   depends_on = [meshstack_workspace_user_binding.owner]
 
   lifecycle {
-    enabled = !local.expired
+    enabled = local.has_project
   }
 
   metadata = {

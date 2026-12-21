@@ -2,14 +2,15 @@
 name: meshStack Workspace Starterkit
 supportedPlatforms:
   - meshstack
-description: Creates a new meshStack workspace with a self-tracked TTL, a payment method, a project with a tenant, and the initial workspace and project role bindings.
+description: Creates a new meshStack workspace with a self-tracked TTL, a payment method, an optional project with a tenant, and the initial workspace and project role bindings.
 ---
 
 # meshStack Workspace Starterkit
 
 This building block onboards a new meshStack workspace in one order: a workspace tagged with a
-self-computed expiry date (under a configurable tag key), a payment method, a project with a tenant
-on any already-registered meshPlatform, and the initial workspace and project role bindings.
+self-computed expiry date (under a configurable tag key), a payment method, optionally a project
+with a tenant on any already-registered meshPlatform, and the initial workspace and project role
+bindings.
 
 ## Admin-scoped API key
 
@@ -17,7 +18,7 @@ Creating a workspace or a payment method needs `ADM_*` permissions, which a buil
 ephemeral token never has — so this module declares no `permissions` and authenticates as the API
 key [the backplane](../backplane/README.md) mints. That key arrives as the `MESHSTACK_API_KEY` /
 `MESHSTACK_API_SECRET` environment inputs, so the provider configures itself and the credential is
-not a module input at all.
+not a module input at all. Every run of every building block of the definition uses this one key.
 
 ## What the instance has to have first
 
@@ -46,15 +47,19 @@ unpublished definition of another workspace. If the definition declares permissi
 add the `ADM_` variant of each through `additional_api_key_permissions`. meshStack refuses to
 create the block for a key that does not hold them.
 
+## The project is optional
+
+Leave `project_identifier` blank and the block creates only the workspace, the payment method and
+the owner's role binding. Setting it later creates the project, the tenant and the project role
+binding in place, and clearing it destroys them; the workspace and the payment method stay.
+
 ## Self-destructs after its TTL
 
 You set `workspace_ttl_days`, not a date. The block tracks its own creation time and computes the
-expiry itself. Once that many days have passed, the next run destroys everything it created. The
-block itself stays behind, so its outputs still show what happened.
-
-Left unset, expiry tracking is off: no expiry tag, no expiration on the payment method or the owner
-binding, and no run that tears anything down. The creation time is still recorded, so setting a TTL
-later still counts from the workspace's real creation date.
+expiry itself, so raising the TTL later extends the workspace: the next run moves the expiry tag,
+the payment method's expiration and the owner binding's expiry together. Once that many days have
+passed, the next run destroys everything it created. The block itself stays behind, so its outputs
+still show what happened.
 
 ## Several flavours from one module
 
@@ -63,6 +68,9 @@ Method Amount** defaults, and the identifier validation regexes are variables of
 `meshstack_integration.tf`. Deploy the module once per flavour — a long-lived team workspace next
 to a time-boxed university workspace on a small budget — and give each its own name and defaults,
 or the panel shows definitions an orderer cannot tell apart.
+
+Whoever orders also sets the workspace tags, merged over the static ones, and whether the workspace
+gets platform builder access. Both can be changed later.
 
 Two of those variables are less obvious:
 

@@ -41,7 +41,7 @@ variable "bbd_display_name" {
 variable "bbd_description" {
   type        = string
   nullable    = false
-  default     = "Creates a new meshStack workspace with a self-tracked TTL, a payment method, a project with a tenant of a given platform/landing zone, and the initial workspace and project role bindings."
+  default     = "Creates a new meshStack workspace with a self-tracked TTL, a payment method, an optional project with a tenant of a given platform/landing zone, and the initial workspace and project role bindings."
   description = "Description of the building block definition, shown next to its display name in the panel."
 }
 
@@ -165,8 +165,8 @@ locals {
 
   default_readme = chomp(<<-EOT
     Creates a fully onboarded meshStack workspace in one order: a workspace tagged with an expiry
-    date, a payment method, a project with a tenant on any already-registered platform, and the
-    initial workspace and project role bindings.
+    date, a payment method, optionally a project with a tenant on any already-registered platform,
+    and the initial workspace and project role bindings.
 
     ## 🎯 When to use it
 
@@ -190,9 +190,9 @@ locals {
     ## 🗑️ Self-destructs after its TTL
 
     The building block tracks its own creation date and computes the expiry date itself — you tell it
-    how many days the workspace should live (**Workspace TTL (Days)**), not a specific date. Only a
-    platform admin can change that value after ordering, not the application team. That same computed
-    date is written to the workspace's expiry tag and to the payment method's own expiration date, so
+    how many days the workspace should live (**Workspace TTL (Days)**), not a specific date. Raise
+    that value later to extend the workspace. That same computed date is written to the workspace's
+    expiry tag, to the payment method's own expiration date and to the owner's role binding, so
     nothing outlives the workspace it belongs to. The block runs once a day, and every resource it
     creates is destroyed automatically in the first run after that many days have passed — the
     workspace, the payment method, the project and the tenant, all in one run. The block itself is
@@ -210,6 +210,7 @@ locals {
     | Deploy the backplane that mints the API key this building block authenticates with | ✅ | ❌ |
     | Assign the initial owner of the workspace and project | ✅ | ❌ |
     | Choose the TTL when ordering, and extend it later if needed | ✅ | ❌ |
+    | Add or remove the project, change the workspace tags and platform builder access | ✅ | ❌ |
     | Use the workspace, project and tenant once created | ❌ | ✅ |
     | Order further building blocks inside the project | ❌ | ✅ |
     EOT
@@ -379,13 +380,14 @@ resource "meshstack_building_block_definition" "this" {
       }
 
       workspace_ttl_days = {
-        display_name    = "Workspace TTL (Days)"
-        description     = "Number of days after creation before the workspace, payment method, project and tenant are destroyed.${local.workspace_ttl_optional ? " Leave it blank for a workspace that never expires." : ""}"
-        type            = "INTEGER"
-        assignment_type = "USER_INPUT"
-        default_value   = local.workspace_ttl_optional ? null : jsonencode(var.workspace_ttl_days_default)
-        is_optional     = local.workspace_ttl_optional
-        display_order   = 3
+        display_name           = "Workspace TTL (Days)"
+        description            = "Number of days after creation before the workspace, payment method, project and tenant are destroyed. Raising it later extends the workspace.${local.workspace_ttl_optional ? " Leave it blank for a workspace that never expires." : ""}"
+        type                   = "INTEGER"
+        assignment_type        = "USER_INPUT"
+        default_value          = local.workspace_ttl_optional ? null : jsonencode(var.workspace_ttl_days_default)
+        is_optional            = local.workspace_ttl_optional
+        updateable_by_consumer = true
+        display_order          = 3
       }
 
       workspace_owner_username = {
@@ -407,20 +409,48 @@ resource "meshstack_building_block_definition" "this" {
 
       project_identifier = {
         display_name                   = "Project Identifier"
-        description                    = "Identifier for the project created inside the new workspace."
+        description                    = "Identifier for the project created inside the new workspace. Leave it blank for a workspace without a project. Setting or clearing it later creates or destroys the project and its tenant."
         type                           = "STRING"
         assignment_type                = "USER_INPUT"
         value_validation_regex         = var.project_identifier_pattern
         validation_regex_error_message = var.project_identifier_error_message
+        is_optional                    = true
+        updateable_by_consumer         = true
         display_order                  = 6
       }
 
       project_display_name = {
-        display_name    = "Project Display Name"
-        description     = "Display name for the project."
-        type            = "STRING"
-        assignment_type = "USER_INPUT"
-        display_order   = 7
+        display_name           = "Project Display Name"
+        description            = "Display name for the project. Blank uses the project identifier."
+        type                   = "STRING"
+        assignment_type        = "USER_INPUT"
+        is_optional            = true
+        updateable_by_consumer = true
+        display_order          = 7
+      }
+
+      workspace_tags = {
+        display_name           = "Workspace Tags"
+        description            = "Tags set on the workspace on top of the ones this definition sets, overriding a key both set. Each tag holds a list of values."
+        type                   = "JSON"
+        assignment_type        = "USER_INPUT"
+        is_optional            = true
+        updateable_by_consumer = true
+        json_schema = jsonencode({
+          type                 = "object"
+          additionalProperties = { type = "array", items = { type = "string" } }
+        })
+        display_order = 8
+      }
+
+      platform_builder_access_enabled = {
+        display_name           = "Platform Builder Access"
+        description            = "Lets the workspace open the platform builder in meshPanel."
+        type                   = "BOOLEAN"
+        assignment_type        = "USER_INPUT"
+        default_value          = jsonencode(false)
+        updateable_by_consumer = true
+        display_order          = 9
       }
 
     }

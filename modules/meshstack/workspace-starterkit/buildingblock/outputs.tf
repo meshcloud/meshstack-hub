@@ -13,7 +13,7 @@ output "payment_method_identifier" {
 }
 
 output "project_identifier" {
-  description = "Identifier of the project — of the one that existed, if the run destroyed it because the workspace's TTL had elapsed."
+  description = "Identifier of the project — of the one that existed, if the run destroyed it because the workspace's TTL had elapsed. Null when the building block has no project."
   value       = var.project_identifier
 }
 

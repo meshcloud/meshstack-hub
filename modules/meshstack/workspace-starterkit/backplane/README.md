@@ -12,7 +12,7 @@ declares. So the block acts as this key, which the definition hands to every run
 `MESHSTACK_API_KEY` and `MESHSTACK_API_SECRET`.
 
 A per-run key would not do: it would be gone before the run that tears an expired workspace down,
-weeks later.
+weeks later. So every run of every building block of the definition uses this one key.
 
 The permission list is the `permissions` local in [main.tf](main.tf). If an instance needs more,
 add them through `additional_api_key_permissions` rather than waiting on a hub release.
@@ -32,7 +32,7 @@ Set `api_key_lifetime_days` where policy requires an expiry. meshStack caps how 
 and an instance answers a larger value with a 409 that names its maximum. `time_rotating` then rolls
 the expiry forward on the first apply past half the lifetime, and each roll rotates the client
 secret, which the definition picks up in the same apply. Past the expiry every run fails to
-authenticate, including the cleanup runs, so they stop quietly rather than failing loudly.
+authenticate, including the cleanup runs, and nobody may notice.
 
 ## Destroying it
 

@@ -19,7 +19,7 @@ variable "workspace_expiry_tag_key" {
 variable "workspace_ttl_days" {
   type        = number
   default     = null
-  description = "Number of days after this building block first creates the workspace before it, the payment method, the project and the tenant are destroyed. The module tracks the creation date itself (see time_static.created in main.tf) — this input is a duration, not a date. Leave it unset to switch expiry tracking off: the workspace, payment method and owner binding then get no expiry date and nothing is ever torn down."
+  description = "Number of days after this building block first creates the workspace before it, the payment method, the project and the tenant are destroyed. The module tracks the creation date itself (see time_static.created in main.tf) — this input is a duration, not a date, so raising it later moves the expiry date. Leave it unset to switch expiry tracking off: the workspace, payment method and owner binding then get no expiry date and nothing is ever torn down."
 }
 
 variable "workspace_owner_username" {
@@ -42,14 +42,26 @@ variable "payment_method_amount" {
 
 variable "project_identifier" {
   type        = string
-  nullable    = false
-  description = "Identifier for the project created inside the new workspace."
+  default     = null
+  description = "Identifier for the project created inside the new workspace. Null creates no project, tenant or project role binding; setting or clearing it later creates or destroys them, and the workspace stays."
 }
 
 variable "project_display_name" {
   type        = string
+  default     = null
+  description = "Display name for the project. Null uses `project_identifier`."
+}
+
+variable "workspace_tags" {
+  type        = map(list(string))
+  default     = null
+  description = "Tags set on the workspace on top of `tags.workspace`, overriding a key both set. The expiry tag cannot be overridden."
+}
+
+variable "platform_builder_access_enabled" {
+  type        = bool
   nullable    = false
-  description = "Display name for the project."
+  description = "Lets the workspace open the platform builder in meshPanel."
 }
 
 variable "project_role_name" {
@@ -94,3 +106,4 @@ variable "tags" {
   nullable    = false
   description = "Additional tags merged onto the workspace (alongside the expiry tag, if `workspace_ttl_days` is set), the payment method and the project."
 }
+
