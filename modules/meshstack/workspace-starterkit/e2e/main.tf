@@ -24,6 +24,24 @@ variable "test_context" {
   }
 }
 
+variable "with_project" {
+  type        = bool
+  default     = true
+  description = "Order the building block with a project. Clearing it on a live building block destroys the project in place."
+}
+
+variable "workspace_ttl_days" {
+  type        = number
+  default     = 7
+  description = "TTL of the order. 0 makes the next run treat the workspace as expired."
+}
+
+variable "leftover_project" {
+  type        = bool
+  default     = false
+  description = "Create a project in the new workspace next to the building block, for the purge on expiry to delete. Hub mode only: it needs the tag schema, and a foundation may deploy the definition without the purge."
+}
+
 variable "ttl_optional" {
   type        = bool
   default     = false
@@ -43,7 +61,9 @@ locals {
   # The instance decides what a project may be called; nothing can derive a name from its regex.
   project_identifier = "${var.test_context.run_id}${var.test_context.meshstack.project_identifier_suffix}"
 
-  workspace_ttl_days = 7
+  # The instance's tag schema decides which keys a workspace may carry, and only the mandatory ones are
+  # known here. `try` because foundation mode passes no tag schema; the order then sets no tags.
+  workspace_tags = try(var.test_context.meshstack.tag_schema.mandatory.workspace, {})
 }
 
 module "definition" {
@@ -69,16 +89,21 @@ resource "meshstack_building_block" "this" {
 
     inputs = merge(
       {
-        workspace_identifier     = { value = jsonencode(local.workspace_identifier) }
-        workspace_display_name   = { value = jsonencode("${var.test_context.run_id} Workspace") }
-        workspace_owner_username = { value = jsonencode(var.test_context.owner_username) }
-        payment_method_amount    = { value = jsonencode(100) }
-        project_identifier       = { value = jsonencode(local.project_identifier) }
-        project_display_name     = { value = jsonencode("${var.test_context.run_id} Project") }
+        workspace_identifier            = { value = jsonencode(local.workspace_identifier) }
+        workspace_display_name          = { value = jsonencode("${var.test_context.run_id} Workspace") }
+        workspace_owner_username        = { value = jsonencode(var.test_context.owner_username) }
+        payment_method_amount           = { value = jsonencode(100) }
+        platform_builder_access_enabled = { value = jsonencode(true) }
+        workspace_tags                  = { value = jsonencode(jsonencode(local.workspace_tags)) }
       },
+      # Leaving out an optional input is how an order clears it.
+      var.with_project ? {
+        project_identifier   = { value = jsonencode(local.project_identifier) }
+        project_display_name = { value = jsonencode("${var.test_context.run_id} Project") }
+      } : {},
       # Leaving an is_optional input out is the case under test: meshStack then sends no value.
       local.omit_ttl ? {} : {
-        workspace_ttl_days = { value = jsonencode(local.workspace_ttl_days) }
+        workspace_ttl_days = { value = jsonencode(var.workspace_ttl_days) }
       }
     )
   }
@@ -106,7 +131,7 @@ output "expected_expiry_dates" {
   # midnight lands a day later.
   value = [
     for offset in [0, 24] :
-    formatdate("YYYY-MM-DD", timeadd(plantimestamp(), "${offset + local.workspace_ttl_days * 24}h"))
+    formatdate("YYYY-MM-DD", timeadd(plantimestamp(), "${offset + var.workspace_ttl_days * 24}h"))
   ]
 }
 
@@ -125,4 +150,58 @@ output "tenant_building_blocks" {
     health_status = bb.status.health_status
     action        = bb.status.action
   }]
+}
+
+# Reading the workspace fails once it is gone, so the reads below happen only while its TTL runs.
+data "meshstack_workspace" "created" {
+  count      = var.workspace_ttl_days > 0 ? 1 : 0
+  depends_on = [meshstack_building_block.this]
+
+  metadata = {
+    name = local.workspace_identifier
+  }
+}
+
+output "workspace" {
+  description = "The workspace the building block created, or null once it has expired."
+  value = one([for workspace in data.meshstack_workspace.created : {
+    created_on                      = workspace.metadata.created_on
+    tags                            = workspace.metadata.tags
+    platform_builder_access_enabled = workspace.spec.platform_builder_access_enabled
+  }])
+}
+
+output "expected_workspace_tags" {
+  description = "Tags the order set through the Workspace Tags input."
+  value       = local.workspace_tags
+}
+
+resource "meshstack_project" "leftover" {
+  depends_on = [meshstack_building_block.this]
+
+  lifecycle {
+    enabled = local.mode == "hub" && var.leftover_project
+  }
+
+  metadata = {
+    name               = "${var.test_context.run_id}x${var.test_context.meshstack.project_identifier_suffix}"
+    owned_by_workspace = local.workspace_identifier
+  }
+
+  spec = {
+    display_name = "${var.test_context.run_id} Leftover"
+    tags         = var.test_context.meshstack.tag_schema.mandatory.project
+  }
+}
+
+data "meshstack_projects" "created" {
+  count      = var.workspace_ttl_days > 0 ? 1 : 0
+  depends_on = [meshstack_building_block.this, meshstack_project.leftover]
+
+  owned_by_workspace = local.workspace_identifier
+}
+
+output "project_identifiers" {
+  description = "Identifiers of the projects in the created workspace, while it exists."
+  value       = flatten([for list in data.meshstack_projects.created : [for project in list.projects : project.metadata.name]])
 }

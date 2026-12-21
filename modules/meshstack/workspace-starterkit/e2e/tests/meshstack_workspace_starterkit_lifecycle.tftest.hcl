@@ -1,0 +1,100 @@
+# One building block whose inputs change from run to run: the project comes and goes in place, and
+# the workspace has to stay the same one throughout. The last run lets the TTL run out, with a
+# project the block does not manage still in the workspace, so only the purge lets the run delete it.
+#
+# Several `run` blocks share one state on purpose: each changes an input, which the provider sends
+# as an update and waits for the run it triggers. Neither the display name nor the version changes.
+
+run "without_project" {
+  variables {
+    with_project = false
+  }
+
+  assert {
+    condition     = meshstack_building_block.this.status.succeeded
+    error_message = "Building block run did not succeed: health status ${meshstack_building_block.this.status.health_status}, action ${meshstack_building_block.this.status.action}"
+  }
+
+  assert {
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["project_identifier"].value), "no such output") == null
+    error_message = "A block without a project reports project identifier ${try(meshstack_building_block.this.status.outputs["project_identifier"].value, "no such output")}."
+  }
+
+  assert {
+    condition     = length(output.project_identifiers) == 0
+    error_message = "The workspace has projects, though none was ordered: ${jsonencode(output.project_identifiers)}."
+  }
+
+  assert {
+    condition     = try(output.workspace.platform_builder_access_enabled, false)
+    error_message = "The order asked for platform builder access, and the workspace does not have it."
+  }
+
+  assert {
+    condition     = alltrue([for key, values in output.expected_workspace_tags : try(output.workspace.tags[key], null) == values])
+    error_message = "The workspace tags ${try(jsonencode(output.workspace.tags), "(no workspace)")} miss the ordered ${jsonencode(output.expected_workspace_tags)}."
+  }
+}
+
+run "with_project" {
+  variables {
+    with_project = true
+  }
+
+  assert {
+    condition     = meshstack_building_block.this.status.succeeded
+    error_message = "Building block run did not succeed: health status ${meshstack_building_block.this.status.health_status}, action ${meshstack_building_block.this.status.action}"
+  }
+
+  assert {
+    condition     = output.project_identifiers == [output.expected_project_identifier]
+    error_message = "Expected only the ordered project in the workspace, found ${jsonencode(output.project_identifiers)}."
+  }
+
+  assert {
+    condition     = try(output.workspace.created_on == run.without_project.workspace.created_on, false)
+    error_message = "Adding the project replaced the workspace."
+  }
+}
+
+run "project_removed" {
+  variables {
+    with_project     = false
+    leftover_project = true
+  }
+
+  assert {
+    condition     = meshstack_building_block.this.status.succeeded
+    error_message = "Building block run did not succeed: health status ${meshstack_building_block.this.status.health_status}, action ${meshstack_building_block.this.status.action}"
+  }
+
+  assert {
+    condition     = !contains(output.project_identifiers, output.expected_project_identifier)
+    error_message = "Clearing the project identifier left the project in the workspace: ${jsonencode(output.project_identifiers)}."
+  }
+
+  assert {
+    condition     = try(output.workspace.created_on == run.without_project.workspace.created_on, false)
+    error_message = "Removing the project replaced the workspace."
+  }
+}
+
+# A TTL of 0 days ends with the block's creation, so this run tears everything down. In hub mode a
+# project the block does not manage is still there; the run succeeds only if the purge deleted it.
+run "expired" {
+  variables {
+    with_project       = false
+    leftover_project   = true
+    workspace_ttl_days = 0
+  }
+
+  assert {
+    condition     = meshstack_building_block.this.status.succeeded
+    error_message = "The run that destroys the expired workspace did not succeed: health status ${meshstack_building_block.this.status.health_status}, action ${meshstack_building_block.this.status.action}"
+  }
+
+  assert {
+    condition     = contains(output.expected_expiry_dates, try(jsondecode(meshstack_building_block.this.status.outputs["workspace_expiry_date"].value), null))
+    error_message = "Expected expiry date today, got ${try(meshstack_building_block.this.status.outputs["workspace_expiry_date"].value, "no such output")}."
+  }
+}
