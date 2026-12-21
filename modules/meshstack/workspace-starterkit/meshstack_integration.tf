@@ -76,14 +76,14 @@ variable "project_identifier_pattern" {
   type        = string
   nullable    = false
   default     = "^[a-zA-Z0-9-]{1,63}$"
-  description = "Regex the project identifier must match."
+  description = "Regex the project identifier must match. It goes into the JSON schema of the `Project` input, so it uses the JSON Schema (ECMA-262) dialect."
 }
 
 variable "project_identifier_error_message" {
   type        = string
   nullable    = false
   default     = "Letters, digits and dashes only, at most 63 characters."
-  description = "Message shown when the project identifier does not match `project_identifier_pattern`."
+  description = "Describes `project_identifier_pattern` to the orderer, as the description of the project identifier field. JSON Schema has no error message of its own, so this is the only place the rule is spelled out."
 }
 
 variable "tenant_building_block" {
@@ -95,11 +95,11 @@ variable "tenant_building_block" {
   description = "Building block to order on the tenant, for a landing zone that offers its platform's main building block in the marketplace rather than running it on tenant creation, such as `STACKIT Project`. It may be a draft of another workspace: the backplane's API key is admin-scoped. Null orders none."
 }
 
-variable "purge_workspace_contents_on_expiry" {
+variable "enable_destroy_contents" {
   type        = bool
   nullable    = false
   default     = false
-  description = "Before a run destroys the workspace, after its TTL or when the building block is deleted, delete what else the workspace holds or owns: building blocks, tenants, projects, building block definitions, landing zones, platforms, integrations and building block runners. meshStack refuses to delete a workspace that still has any of them. Turning it on adds the permissions this needs to the backplane's API key."
+  description = "Offers `destroy_contents` in the `Workspace Options` input and adds the permissions it needs to the backplane's API key. With it, a run that destroys the workspace, after its TTL or when the building block is deleted, first deletes what else the workspace holds or owns: building blocks, tenants, projects, building block definitions, landing zones, platforms, integrations and building block runners. meshStack refuses to delete a workspace that still has any of them."
 }
 
 variable "bbd_readme" {
@@ -167,8 +167,8 @@ locals {
   # never cleared, so only a deployment that sets no default lets an orderer opt out of expiry.
   workspace_ttl_optional = var.workspace_ttl_days_default == null
 
-  # What buildingblock/purge-workspace-contents.sh lists and deletes, besides tenants and projects.
-  purge_permissions = [
+  # What buildingblock/destroy-workspace-contents.sh lists and deletes, besides tenants and projects.
+  destroy_contents_permissions = [
     "ADM_BUILDINGBLOCK_LIST", "ADM_BUILDINGBLOCKRUN_LIST", "ADM_BUILDINGBLOCK_DELETE",
     "ADM_BUILDINGBLOCKDEFINITION_LIST", "ADM_BUILDINGBLOCKDEFINITION_DELETE",
     "ADM_LANDINGZONE_LIST", "ADM_LANDINGZONE_DELETE",
@@ -213,7 +213,7 @@ locals {
     nothing outlives the workspace it belongs to. The block runs once a day, and every resource it
     creates is destroyed automatically in the first run after that many days have passed — the
     workspace, the payment method, the project and the tenant, all in one run. The block itself is
-    not deleted, only what it created.${var.purge_workspace_contents_on_expiry ? " Before that, the run deletes everything else the workspace holds or owns, such as building blocks, tenants and projects created after ordering." : ""}
+    not deleted, only what it created.${var.enable_destroy_contents ? " With **Destroy Contents** in the workspace options, the run first deletes everything else the workspace holds or owns, such as building blocks, tenants and projects created after ordering; this also happens when the building block is deleted." : ""}
 
     If this deployment lets you leave **Workspace TTL (Days)** blank, an order without a TTL creates
     a workspace that never expires: nothing carries an expiry date and no run destroys anything.
@@ -243,7 +243,7 @@ module "backplane" {
   additional_api_key_permissions = distinct(concat(
     var.additional_api_key_permissions,
     var.tenant_building_block == null ? [] : ["ADM_BUILDINGBLOCK_LIST", "ADM_BUILDINGBLOCKRUN_LIST", "ADM_BUILDINGBLOCK_SAVE", "ADM_BUILDINGBLOCK_DELETE"],
-    var.purge_workspace_contents_on_expiry ? local.purge_permissions : [],
+    var.enable_destroy_contents ? local.destroy_contents_permissions : [],
   ))
 }
 
@@ -365,14 +365,6 @@ resource "meshstack_building_block_definition" "this" {
         argument        = jsonencode(var.project_role_name)
       }
 
-      purge_workspace_contents_on_expiry = {
-        display_name    = "Purge Workspace Contents on Expiry"
-        description     = "Whether the run deletes everything else in the workspace before it destroys the workspace."
-        type            = "BOOLEAN"
-        assignment_type = "STATIC"
-        argument        = jsonencode(var.purge_workspace_contents_on_expiry)
-      }
-
       tags = {
         display_name    = "Tags"
         description     = "HCL object of additional tags applied to the workspace, payment method and project."
@@ -433,52 +425,54 @@ resource "meshstack_building_block_definition" "this" {
         display_order   = 5
       }
 
-      project_identifier = {
-        display_name                   = "Project Identifier"
-        description                    = "Identifier for the project created inside the new workspace. Leave it blank for a workspace without a project. Setting or clearing it later creates or destroys the project and its tenant."
-        type                           = "STRING"
-        assignment_type                = "USER_INPUT"
-        value_validation_regex         = var.project_identifier_pattern
-        validation_regex_error_message = var.project_identifier_error_message
-        is_optional                    = true
-        updateable_by_consumer         = true
-        display_order                  = 6
-      }
-
-      project_display_name = {
-        display_name           = "Project Display Name"
-        description            = "Display name for the project. Blank uses the project identifier."
-        type                   = "STRING"
-        assignment_type        = "USER_INPUT"
-        is_optional            = true
-        updateable_by_consumer = true
-        display_order          = 7
-      }
-
-      workspace_tags = {
-        display_name           = "Workspace Tags"
-        description            = "Tags set on the workspace on top of the ones this definition sets, overriding a key both set. Each tag holds a list of values."
+      project = {
+        display_name           = "Project"
+        description            = "Project created inside the new workspace, with a tenant. Leave it blank for a workspace without a project. Setting or clearing it later creates or destroys the project and its tenant."
         type                   = "JSON"
         assignment_type        = "USER_INPUT"
         is_optional            = true
         updateable_by_consumer = true
         json_schema = jsonencode({
           type                 = "object"
-          additionalProperties = { type = "array", items = { type = "string" } }
+          required             = ["identifier"]
+          additionalProperties = false
+          properties = {
+            identifier   = { type = "string", title = "Identifier", description = var.project_identifier_error_message, pattern = var.project_identifier_pattern }
+            display_name = { type = "string", title = "Display Name", description = "Falls back to the identifier." }
+          }
         })
-        display_order = 8
+        display_order = 6
       }
 
-      platform_builder_access_enabled = {
-        display_name           = "Platform Builder Access"
-        description            = "Lets the workspace open the platform builder in meshPanel."
-        type                   = "BOOLEAN"
+      workspace_options = {
+        display_name           = "Workspace Options"
+        description            = "Platform builder access and additional tags of the workspace${var.enable_destroy_contents ? ", and whether destroying it first deletes everything else in it" : ""}."
+        type                   = "JSON"
         assignment_type        = "USER_INPUT"
-        default_value          = jsonencode(false)
+        is_optional            = true
         updateable_by_consumer = true
-        display_order          = 9
+        # additionalProperties = false makes meshStack refuse destroy_contents while the deployment does not offer it.
+        json_schema = jsonencode({
+          type                 = "object"
+          additionalProperties = false
+          properties = merge(
+            {
+              platform_builder_access = { type = "boolean", title = "Platform Builder Access", description = "Lets the workspace open the platform builder in meshPanel.", default = false }
+              tags = {
+                type                 = "object"
+                title                = "Tags"
+                description          = "Set on the workspace on top of the ones this definition sets, overriding a key both set. Each tag holds a list of values."
+                additionalProperties = { type = "array", items = { type = "string" } }
+                default              = {}
+              }
+            },
+            var.enable_destroy_contents ? {
+              destroy_contents = { type = "boolean", title = "Destroy Contents", description = "Before the workspace is destroyed, after its TTL or when this building block is deleted, delete everything else it holds or owns.", default = false }
+            } : {},
+          )
+        })
+        display_order = 7
       }
-
     }
 
     outputs = {

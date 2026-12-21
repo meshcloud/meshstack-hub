@@ -49,8 +49,8 @@ create the block for a key that does not hold them.
 
 ## The project is optional
 
-Leave `project_identifier` blank and the block creates only the workspace, the payment method and
-the owner's role binding. Setting it later creates the project, the tenant and the project role
+Leave the `project` input blank and the block creates only the workspace, the payment method and
+the owner's role binding. The input is an object with `identifier` and an optional `display_name`. Setting it later creates the project, the tenant and the project role
 binding in place, and clearing it destroys them; the workspace and the payment method stay.
 
 ## Self-destructs after its TTL
@@ -63,10 +63,11 @@ still show what happened.
 
 meshStack refuses to delete a workspace that still holds projects or building blocks, or owns
 building block definitions, platforms, landing zones, integrations or runners. Whoever uses the
-workspace may have created some. With `purge_workspace_contents_on_expiry`, the run deletes them
-first with [purge-workspace-contents.sh](purge-workspace-contents.sh) and waits for each kind to be
-gone, then destroys its own resources. This also happens when the building block is deleted. The
-option adds the permissions the purge needs to the backplane's key.
+workspace may have created some. With `destroy_contents` in `workspace_options`, the run deletes
+them first with [destroy-workspace-contents.sh](destroy-workspace-contents.sh) and waits for each
+kind to be gone, then destroys its own resources. This happens after the TTL and also when the
+building block is deleted. A deployment offers the option only with `enable_destroy_contents` in
+`meshstack_integration.tf`, which adds the permissions it needs to the backplane's key.
 
 Left unset, expiry tracking is off: no expiry tag, no expiration on the payment method or the owner
 binding, and no run that tears anything down. The creation time is still recorded, so setting a TTL
@@ -80,8 +81,8 @@ Method Amount** defaults, and the identifier validation regexes are variables of
 to a time-boxed university workspace on a small budget — and give each its own name and defaults,
 or the panel shows definitions an orderer cannot tell apart.
 
-Whoever orders also sets the workspace tags, merged over the static ones, and whether the workspace
-gets platform builder access. Both can be changed later.
+Whoever orders also sets `workspace_options`: the workspace tags, merged over the static ones, and
+whether the workspace gets platform builder access. Both can be changed later.
 
 Two of those variables are less obvious:
 

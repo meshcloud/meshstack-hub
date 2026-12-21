@@ -15,7 +15,7 @@ A per-run key would not do: it would be gone before the run that tears an expire
 weeks later. So every run of every building block of the definition uses this one key.
 
 The permission list is the `permissions` local in [main.tf](main.tf). `meshstack_integration.tf`
-adds more for `tenant_building_block` and for `purge_workspace_contents_on_expiry`. If an instance
+adds more for `tenant_building_block` and for `enable_destroy_contents`. If an instance
 needs more still, add them through `additional_api_key_permissions`, which needs no hub release.
 
 ## What the applying identity needs

@@ -78,7 +78,7 @@ module "workspace_starterkit" {
 
   bbd_display_name = "${var.test_context.run_id} meshStack Workspace Starterkit"
 
-  purge_workspace_contents_on_expiry = true
+  enable_destroy_contents = true
 }
 
 output "version_ref" {

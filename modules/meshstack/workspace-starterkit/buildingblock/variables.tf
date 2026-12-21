@@ -40,28 +40,28 @@ variable "payment_method_amount" {
   description = "Budget amount for the payment method."
 }
 
-variable "project_identifier" {
-  type        = string
+variable "project" {
+  type = object({
+    identifier   = string
+    display_name = optional(string)
+  })
   default     = null
-  description = "Identifier for the project created inside the new workspace. Null creates no project, tenant or project role binding; setting or clearing it later creates or destroys them, and the workspace stays."
+  description = "Project created inside the new workspace, with a tenant and the owner's project role. Null creates none; setting or clearing it later creates or destroys them, and the workspace stays. `display_name` falls back to `identifier`."
 }
 
-variable "project_display_name" {
-  type        = string
-  default     = null
-  description = "Display name for the project. Null uses `project_identifier`."
-}
-
-variable "workspace_tags" {
-  type        = map(list(string))
-  default     = null
-  description = "Tags set on the workspace on top of `tags.workspace`, overriding a key both set. The expiry tag cannot be overridden."
-}
-
-variable "platform_builder_access_enabled" {
-  type        = bool
+variable "workspace_options" {
+  type = object({
+    platform_builder_access = optional(bool, false)
+    tags                    = optional(map(list(string)), {})
+    destroy_contents        = optional(bool, false)
+  })
   nullable    = false
-  description = "Lets the workspace open the platform builder in meshPanel."
+  default     = {}
+  description = <<-EOT
+  `platform_builder_access`: lets the workspace open the platform builder in meshPanel.
+  `tags`: set on the workspace on top of `tags.workspace`, overriding a key both set. The expiry tag cannot be overridden.
+  `destroy_contents`: before the workspace is destroyed, delete what else it holds or owns, see destroy-workspace-contents.sh.
+  EOT
 }
 
 variable "project_role_name" {
@@ -107,8 +107,3 @@ variable "tags" {
   description = "Additional tags merged onto the workspace (alongside the expiry tag, if `workspace_ttl_days` is set), the payment method and the project."
 }
 
-variable "purge_workspace_contents_on_expiry" {
-  type        = bool
-  nullable    = false
-  description = "Before the workspace is destroyed, delete what else it holds or owns: building blocks, tenants, projects, building block definitions, landing zones, platforms, integrations and building block runners. See purge-workspace-contents.sh."
-}

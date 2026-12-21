@@ -1,6 +1,6 @@
 # One building block whose inputs change from run to run: the project comes and goes in place, and
 # the workspace has to stay the same one throughout. The last run lets the TTL run out, with a
-# project the block does not manage still in the workspace, so only the purge lets the run delete it.
+# project the block does not manage still in the workspace, so only destroy_contents lets the run delete it.
 #
 # Several `run` blocks share one state on purpose: each changes an input, which the provider sends
 # as an update and waits for the run it triggers. Neither the display name nor the version changes.
@@ -80,7 +80,7 @@ run "project_removed" {
 }
 
 # A TTL of 0 days ends with the block's creation, so this run tears everything down. In hub mode a
-# project the block does not manage is still there; the run succeeds only if the purge deleted it.
+# project the block does not manage is still there; the run succeeds only if destroy_contents deleted it.
 run "expired" {
   variables {
     with_project       = false

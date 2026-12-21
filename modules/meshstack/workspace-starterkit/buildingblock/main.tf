@@ -14,7 +14,7 @@ locals {
   expiry_date      = local.expiry_timestamp == null ? null : formatdate("YYYY-MM-DD", local.expiry_timestamp)
 
   expired     = local.expiry_timestamp != null && timecmp(plantimestamp(), local.expiry_timestamp) > 0
-  has_project = !local.expired && var.project_identifier != null
+  has_project = !local.expired && var.project != null
 
   expiry_tags = local.expiry_date == null ? {} : { (var.workspace_expiry_tag_key) = [local.expiry_date] }
 
@@ -30,12 +30,12 @@ resource "meshstack_workspace" "this" {
 
   metadata = {
     name = var.workspace_identifier
-    tags = merge(var.tags.workspace, var.workspace_tags, local.expiry_tags)
+    tags = merge(var.tags.workspace, var.workspace_options.tags, local.expiry_tags)
   }
 
   spec = {
     display_name                    = var.workspace_display_name
-    platform_builder_access_enabled = var.platform_builder_access_enabled
+    platform_builder_access_enabled = var.workspace_options.platform_builder_access
   }
 }
 
@@ -65,12 +65,12 @@ resource "meshstack_project" "this" {
   }
 
   metadata = {
-    name               = var.project_identifier
+    name               = var.project.identifier
     owned_by_workspace = meshstack_workspace.this.metadata.name
   }
 
   spec = {
-    display_name       = coalesce(var.project_display_name, var.project_identifier)
+    display_name       = coalesce(var.project.display_name, var.project.identifier)
     payment_method_ref = meshstack_payment_method.this.ref
     tags               = var.tags.project
   }
@@ -152,7 +152,7 @@ resource "meshstack_workspace_user_binding" "owner" {
   expiry_date = local.expiry_date
 }
 
-# A project user binding is named meshStack-wide, but project_identifier is only unique within its
+# A project user binding is named meshStack-wide, but the project identifier is only unique within its
 # owning workspace (two orders can pick the same one), so "${project_identifier}-admin" collides
 # across orders. Generate a stable random id instead.
 resource "random_uuid" "project_admin_binding" {
@@ -183,8 +183,9 @@ resource "meshstack_project_user_binding" "admin" {
   }
 }
 
-# Destroyed before everything above, so the purge clears the workspace for its own resources. It
-# exists even with the purge off, so switching the option off never runs it.
+# Destroyed before everything above, so the workspace is empty but for this block's own resources
+# when OpenTofu destroys them. It exists even with destroy_contents off, so switching the option off
+# never runs the script.
 resource "terraform_data" "workspace_contents" {
   depends_on = [meshstack_payment_method.this, meshstack_project.this, meshstack_tenant.this, meshstack_workspace_user_binding.owner]
 
@@ -193,16 +194,16 @@ resource "terraform_data" "workspace_contents" {
   }
 
   input = {
-    purge     = var.purge_workspace_contents_on_expiry
-    workspace = meshstack_workspace.this.metadata.name
-    project   = local.has_project ? meshstack_project.this.metadata.name : ""
+    destroy_contents = var.workspace_options.destroy_contents
+    workspace        = meshstack_workspace.this.metadata.name
+    project          = local.has_project ? meshstack_project.this.metadata.name : ""
     tenant_building_block = (local.has_project && var.tenant_building_block != null
     ? meshstack_building_block.tenant.metadata.uuid : "")
   }
 
   provisioner "local-exec" {
     when    = destroy
-    command = self.input.purge ? "bash ${path.module}/purge-workspace-contents.sh" : "true"
+    command = self.input.destroy_contents ? "bash ${path.module}/destroy-workspace-contents.sh" : "true"
 
     environment = {
       WORKSPACE                    = self.input.workspace

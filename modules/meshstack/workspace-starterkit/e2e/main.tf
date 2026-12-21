@@ -39,7 +39,7 @@ variable "workspace_ttl_days" {
 variable "leftover_project" {
   type        = bool
   default     = false
-  description = "Create a project in the new workspace next to the building block, for the purge on expiry to delete. Hub mode only: it needs the tag schema, and a foundation may deploy the definition without the purge."
+  description = "Create a project in the new workspace next to the building block, for destroy_contents to delete at expiry. Hub mode only: it needs the tag schema, and a foundation may deploy the definition without destroy_contents."
 }
 
 variable "ttl_optional" {
@@ -89,17 +89,21 @@ resource "meshstack_building_block" "this" {
 
     inputs = merge(
       {
-        workspace_identifier            = { value = jsonencode(local.workspace_identifier) }
-        workspace_display_name          = { value = jsonencode("${var.test_context.run_id} Workspace") }
-        workspace_owner_username        = { value = jsonencode(var.test_context.owner_username) }
-        payment_method_amount           = { value = jsonencode(100) }
-        platform_builder_access_enabled = { value = jsonencode(true) }
-        workspace_tags                  = { value = jsonencode(jsonencode(local.workspace_tags)) }
+        workspace_identifier     = { value = jsonencode(local.workspace_identifier) }
+        workspace_display_name   = { value = jsonencode("${var.test_context.run_id} Workspace") }
+        workspace_owner_username = { value = jsonencode(var.test_context.owner_username) }
+        payment_method_amount    = { value = jsonencode(100) }
+        workspace_options = { value = jsonencode(jsonencode(merge(
+          { platform_builder_access = true, tags = local.workspace_tags },
+          local.mode == "hub" ? { destroy_contents = true } : {},
+        ))) }
       },
       # Leaving out an optional input is how an order clears it.
       var.with_project ? {
-        project_identifier   = { value = jsonencode(local.project_identifier) }
-        project_display_name = { value = jsonencode("${var.test_context.run_id} Project") }
+        project = { value = jsonencode(jsonencode({
+          identifier   = local.project_identifier
+          display_name = "${var.test_context.run_id} Project"
+        })) }
       } : {},
       # Leaving an is_optional input out is the case under test: meshStack then sends no value.
       local.omit_ttl ? {} : {

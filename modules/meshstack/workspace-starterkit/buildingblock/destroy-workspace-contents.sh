@@ -10,8 +10,8 @@ set -euo pipefail
 : "${WORKSPACE:?}"
 KEEP_PROJECT=${KEEP_PROJECT:-}
 KEEP_BUILDING_BLOCK=${KEEP_BUILDING_BLOCK:-}
-timeout_seconds=${PURGE_TIMEOUT_SECONDS:-3600}
-poll_seconds=${PURGE_POLL_SECONDS:-15}
+timeout_seconds=${TIMEOUT_SECONDS:-3600}
+poll_seconds=${POLL_SECONDS:-15}
 
 api=/api/meshobjects
 
@@ -25,12 +25,12 @@ list_all() {
   done
 }
 
-# purge <label> <list url> <jq filter> <delete path>
+# delete_all <label> <list url> <jq filter> <delete path>
 # The filter turns each listed item into "<id> <deletable>", or into nothing for an item that does not
 # block the workspace. It repeats the deletes until the list is empty, because a delete may be refused
 # while something that depends on the item is still being deleted. Items of other workspaces are
 # dropped, because a key without the ADM_ list permission gets its own workspace's items instead.
-purge() {
+delete_all() {
   local label=$1 list_url=$2 filter=$3 delete_path=$4
   local deadline=$((SECONDS + timeout_seconds)) item id deletable
   local -a items
@@ -58,34 +58,34 @@ purge() {
 
 ws=${WORKSPACE}
 
-purge "building blocks" "${api}/meshbuildingblocks?workspaceIdentifier=${ws}" \
+delete_all "building blocks" "${api}/meshbuildingblocks?workspaceIdentifier=${ws}" \
   'select(.metadata.uuid != $keep_bb) | "\(.metadata.uuid) \(.status.lifecycle.markedForDeletion == null)"' \
   "${api}/meshbuildingblocks"
 
-purge "tenants" "${api}/meshtenants?workspaceIdentifier=${ws}&state=ACTIVE&state=MARKED_FOR_DELETION" \
+delete_all "tenants" "${api}/meshtenants?workspaceIdentifier=${ws}&state=ACTIVE&state=MARKED_FOR_DELETION" \
   'select(.metadata.ownedByProject != $keep_project) | "\(.metadata.uuid) \(.status.lifecycle.state == "ACTIVE")"' \
   "${api}/meshtenants"
 
-purge "projects" "${api}/meshprojects?workspaceIdentifier=${ws}&state=ACTIVE&state=PENDING_DELETION" \
+delete_all "projects" "${api}/meshprojects?workspaceIdentifier=${ws}&state=ACTIVE&state=PENDING_DELETION" \
   'select(.metadata.name != $keep_project) | "\(.metadata.ownedByWorkspace).\(.metadata.name) true"' \
   "${api}/meshprojects"
 
-purge "building block definitions" "${api}/meshbuildingblockdefinitions?ownedByWorkspace=${ws}" \
+delete_all "building block definitions" "${api}/meshbuildingblockdefinitions?ownedByWorkspace=${ws}" \
   '"\(.metadata.uuid) true"' \
   "${api}/meshbuildingblockdefinitions"
 
-purge "landing zones" "${api}/meshlandingzones?ownedByWorkspace=${ws}&lifecycleState=ACTIVE" \
+delete_all "landing zones" "${api}/meshlandingzones?ownedByWorkspace=${ws}&lifecycleState=ACTIVE" \
   '"\(.metadata.name) true"' \
   "${api}/meshlandingzones"
 
-purge "platforms" "${api}/meshplatforms?ownedByWorkspace=${ws}" \
+delete_all "platforms" "${api}/meshplatforms?ownedByWorkspace=${ws}" \
   '"\(.metadata.uuid) true"' \
   "${api}/meshplatforms"
 
-purge "integrations" "${api}/meshintegrations?ownedByWorkspace=${ws}" \
+delete_all "integrations" "${api}/meshintegrations?ownedByWorkspace=${ws}" \
   'select(.status.isBuiltIn != true) | "\(.metadata.uuid) true"' \
   "${api}/meshintegrations"
 
-purge "building block runners" "${api}/meshbuildingblockrunners?workspaceIdentifier=${ws}" \
+delete_all "building block runners" "${api}/meshbuildingblockrunners?workspaceIdentifier=${ws}" \
   'select(.spec.isSelfHosted == true) | "\(.metadata.uuid) true"' \
   "${api}/meshbuildingblockrunners"
