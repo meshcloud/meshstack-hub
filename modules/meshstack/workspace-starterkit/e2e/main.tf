@@ -48,12 +48,6 @@ variable "case_suffix" {
   description = "Appended to the workspace identifier. A test file that orders its own workspace needs one: meshStack keeps the name of a deleted payment method, so the next file cannot reuse the workspace identifier."
 }
 
-variable "first_workspace_created_on" {
-  type        = string
-  default     = null
-  description = "Creation time of the workspace in the first run of a test file. `tofu test` resolves `run.<name>` only in `variables` and only for the run right before, so each run hands it on through the `first_workspace_created_on` output."
-}
-
 variable "ttl_optional" {
   type        = bool
   default     = false
@@ -186,16 +180,21 @@ output "workspace" {
   }])
 }
 
-# `try` because created[0] does not exist once the TTL has run out.
-output "workspace_kept" {
-  description = "Whether the workspace is still the one first_workspace_created_on names; null without it."
-  value       = var.first_workspace_created_on == null ? null : try(data.meshstack_workspace.created[0].metadata.created_on == var.first_workspace_created_on, false)
+# Kept in state so the runs of a test file compare against their first workspace. A `run.<name>`
+# reference in `variables` would do it too, but OpenTofu 1.13 then skips the cleanup without a word.
+# `try` because created[0] does not exist without a TTL or once it has run out.
+resource "terraform_data" "first_workspace_created_on" {
+  input = try(data.meshstack_workspace.created[0].metadata.created_on, null)
+
+  lifecycle {
+    ignore_changes = [input]
+  }
 }
 
 # `try` because created[0] does not exist once the TTL has run out.
-output "first_workspace_created_on" {
-  description = "Creation time of the workspace in the first run, for the next run's first_workspace_created_on."
-  value       = var.first_workspace_created_on != null ? var.first_workspace_created_on : try(data.meshstack_workspace.created[0].metadata.created_on, null)
+output "workspace_kept" {
+  description = "Whether the workspace is still the one the first run of the test file created."
+  value       = try(data.meshstack_workspace.created[0].metadata.created_on == terraform_data.first_workspace_created_on.output, false)
 }
 
 output "expected_workspace_tags" {

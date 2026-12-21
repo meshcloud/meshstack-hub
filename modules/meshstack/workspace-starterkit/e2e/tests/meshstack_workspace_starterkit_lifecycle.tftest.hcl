@@ -43,8 +43,7 @@ run "without_project" {
 
 run "with_project" {
   variables {
-    first_workspace_created_on = run.without_project.first_workspace_created_on
-    with_project               = true
+    with_project = true
   }
 
   assert {
@@ -65,9 +64,8 @@ run "with_project" {
 
 run "project_removed" {
   variables {
-    first_workspace_created_on = run.with_project.first_workspace_created_on
-    with_project               = false
-    leftover_project           = true
+    with_project     = false
+    leftover_project = true
   }
 
   assert {
@@ -90,10 +88,9 @@ run "project_removed" {
 # Raising the TTL extends the trial: the end date moves, and the workspace stays the same one.
 run "ttl_extended" {
   variables {
-    first_workspace_created_on = run.project_removed.first_workspace_created_on
-    with_project               = false
-    leftover_project           = true
-    workspace_ttl_days         = 37
+    with_project       = false
+    leftover_project   = true
+    workspace_ttl_days = 37
   }
 
   assert {

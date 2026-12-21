@@ -474,6 +474,11 @@ Two things it has to get right:
 - **Let meshStack's own triggered run get out of the way first**, via a `time_sleep` in the fixture
   module, or its outputs land in state instead.
 
+A value that later runs compare against, such as the first run's creation time, goes into a
+`terraform_data` with `ignore_changes = [input]` in the e2e module. Never hand it on with
+`run.<name>` in a run's `variables`: OpenTofu 1.13 then skips the file's cleanup, reports success
+and leaves everything behind. `modules/meshstack/workspace-starterkit/e2e/main.tf` does this.
+
 `modules/meshstack/noop/e2e/tag-inputs/` is the worked example; its `README.md` covers both in full,
 along with what such a test does and does not prove. If a test does not clear this bar, use separate
 files.
