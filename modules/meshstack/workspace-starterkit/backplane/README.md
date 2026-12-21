@@ -23,19 +23,16 @@ This module configures no provider, so whoever applies it authenticates `meshsta
 That credential needs `ADM_APIKEY_SAVE` and `ADM_APIKEY_DELETE`, plus every permission in
 `main.tf` — a key cannot be granted more than its creator holds.
 
-## The key expires, and that is not optional
+## The key never expires by default
 
-meshStack requires an expiry on every API key and caps how far out it may sit — 90 days on the
-instance this was written against, and an instance may cap it lower, answering with a 409 that
-names its maximum. There is no never-expires option.
+With `api_key_lifetime_days` unset, the key has no expiry, so the runs that clean up expired
+workspaces keep working without anyone re-applying the backplane.
 
-So this backplane has to be re-applied to stay useful. `api_key_lifetime_days` sets the validity,
-and `time_rotating` rolls the expiry forward on the first apply past half of it. A deployment that
-applies at least that often never lets the key lapse; each roll rotates the client secret, which
-the definition picks up in the same apply.
-
-Past the expiry every run fails to authenticate, including the runs that clean up expired
-workspaces — so they stop happening quietly rather than failing loudly.
+Set `api_key_lifetime_days` where policy requires an expiry. meshStack caps how far out it may sit,
+and an instance answers a larger value with a 409 that names its maximum. `time_rotating` then rolls
+the expiry forward on the first apply past half the lifetime, and each roll rotates the client
+secret, which the definition picks up in the same apply. Past the expiry every run fails to
+authenticate, including the cleanup runs, so they stop quietly rather than failing loudly.
 
 ## Destroying it
 

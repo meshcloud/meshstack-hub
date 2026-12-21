@@ -1,7 +1,10 @@
-# meshStack requires an expiry on every API key and caps how far out it may sit, so the key cannot
-# simply outlive the backplane. Rotating at half the lifetime means any apply in that window rolls
-# the expiry forward, with no diff in between. See ./README.md.
+# meshStack caps how far out an expiry may sit, so a key with one has to roll forward. Rotating at
+# half the lifetime means any apply in that window moves the expiry, with no diff in between.
 resource "time_rotating" "api_key" {
+  lifecycle {
+    enabled = var.api_key_lifetime_days != null
+  }
+
   rotation_days = floor(var.api_key_lifetime_days / 2)
 }
 
@@ -13,7 +16,7 @@ resource "meshstack_api_key" "automation" {
   spec = {
     display_name = var.api_key_display_name
     permissions  = local.permissions
-    expires_at   = formatdate("YYYY-MM-DD", timeadd(time_rotating.api_key.rfc3339, "${var.api_key_lifetime_days * 24}h"))
+    expires_at   = var.api_key_lifetime_days == null ? null : formatdate("YYYY-MM-DD", timeadd(time_rotating.api_key.rfc3339, "${var.api_key_lifetime_days * 24}h"))
   }
 }
 

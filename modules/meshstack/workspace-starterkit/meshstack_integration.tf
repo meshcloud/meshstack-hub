@@ -103,9 +103,8 @@ variable "bbd_readme" {
 
 variable "api_key_lifetime_days" {
   type        = number
-  nullable    = false
-  default     = 90
-  description = "How long the backplane's API key stays valid, in days. meshStack requires an expiry and caps how far out it may sit, so it cannot be turned off. The expiry rolls forward on the first apply past half this many days — see backplane/README.md, an expired key also stops the runs that clean up expired workspaces."
+  default     = null
+  description = "How long the backplane's API key stays valid, in days. Null creates a key that never expires. A number sets an expiry that rolls forward on the first apply past half this many days — see backplane/README.md; an expired key also stops the runs that clean up expired workspaces."
 }
 
 variable "additional_api_key_permissions" {
