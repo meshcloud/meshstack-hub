@@ -1,6 +1,7 @@
-# One building block whose inputs change from run to run: the project comes and goes in place, and
-# the workspace has to stay the same one throughout. The last run lets the TTL run out, with a
-# project the block does not manage still in the workspace, so only destroy_contents lets the run delete it.
+# One building block whose inputs change from run to run: the project comes and goes in place, the
+# TTL is raised, and the workspace has to stay the same one throughout. The last run lets the TTL run
+# out, with a project the block does not manage still in the workspace, so only destroy_contents lets
+# the run delete it.
 #
 # Several `run` blocks share one state on purpose: each changes an input, which the provider sends
 # as an update and waits for the run it triggers. Neither the display name nor the version changes.
@@ -76,6 +77,35 @@ run "project_removed" {
   assert {
     condition     = try(output.workspace.created_on == run.without_project.workspace.created_on, false)
     error_message = "Removing the project replaced the workspace."
+  }
+}
+
+# Raising the TTL extends the trial: the end date moves, and the workspace stays the same one.
+run "ttl_extended" {
+  variables {
+    with_project       = false
+    leftover_project   = true
+    workspace_ttl_days = 37
+  }
+
+  assert {
+    condition     = meshstack_building_block.this.status.succeeded
+    error_message = "Building block run did not succeed: health status ${meshstack_building_block.this.status.health_status}, action ${meshstack_building_block.this.status.action}"
+  }
+
+  assert {
+    condition     = contains(output.expected_expiry_dates, try(jsondecode(meshstack_building_block.this.status.outputs["workspace_expiry_date"].value), null))
+    error_message = "Expected the expiry date to move to one of ${jsonencode(output.expected_expiry_dates)}, got ${try(meshstack_building_block.this.status.outputs["workspace_expiry_date"].value, "no such output")}."
+  }
+
+  assert {
+    condition     = anytrue([for values in try(values(output.workspace.tags), []) : length(setintersection(values, output.expected_expiry_dates)) > 0])
+    error_message = "No workspace tag carries the new expiry date: ${try(jsonencode(output.workspace.tags), "(no workspace)")}."
+  }
+
+  assert {
+    condition     = try(output.workspace.created_on == run.without_project.workspace.created_on, false)
+    error_message = "Raising the TTL replaced the workspace."
   }
 }
 
