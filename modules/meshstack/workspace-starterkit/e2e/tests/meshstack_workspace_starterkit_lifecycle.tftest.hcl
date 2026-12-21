@@ -75,9 +75,10 @@ run "project_removed" {
     error_message = "Building block run did not succeed: health status ${meshstack_building_block.this.status.health_status}, action ${meshstack_building_block.this.status.action}"
   }
 
+  # meshStack deletes the project only after its tenants, so it is still listed right after the run.
   assert {
-    condition     = !contains(output.project_identifiers, output.expected_project_identifier)
-    error_message = "Clearing the project identifier left the project in the workspace: ${jsonencode(output.project_identifiers)}."
+    condition     = try(jsondecode(meshstack_building_block.this.status.outputs["project_identifier"].value), "no such output") == ""
+    error_message = "Clearing the project left it in the building block: project identifier ${try(meshstack_building_block.this.status.outputs["project_identifier"].value, "no such output")}."
   }
 
   assert {

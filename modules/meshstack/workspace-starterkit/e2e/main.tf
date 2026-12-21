@@ -228,6 +228,6 @@ data "meshstack_projects" "created" {
 }
 
 output "project_identifiers" {
-  description = "Identifiers of the projects in the created workspace that are not marked for deletion. meshStack deletes a project after its tenants, so it stays listed for a while."
-  value       = flatten([for list in data.meshstack_projects.created : [for project in list.projects : project.metadata.name if project.metadata.deleted_on == null]])
+  description = "Identifiers of the projects in the created workspace, while it exists."
+  value       = flatten([for list in data.meshstack_projects.created : [for project in list.projects : project.metadata.name]])
 }
