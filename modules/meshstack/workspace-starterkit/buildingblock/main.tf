@@ -182,3 +182,33 @@ resource "meshstack_project_user_binding" "admin" {
     name = var.workspace_owner_username
   }
 }
+
+# Destroyed before everything above, so the purge clears the workspace for its own resources. It
+# exists even with the purge off, so switching the option off never runs it.
+resource "terraform_data" "workspace_contents" {
+  depends_on = [meshstack_payment_method.this, meshstack_project.this, meshstack_tenant.this, meshstack_workspace_user_binding.owner]
+
+  lifecycle {
+    enabled = !local.expired
+  }
+
+  input = {
+    purge     = var.purge_workspace_contents_on_expiry
+    workspace = meshstack_workspace.this.metadata.name
+    project   = local.has_project ? meshstack_project.this.metadata.name : ""
+    tenant_building_block = (local.has_project && var.tenant_building_block != null
+    ? meshstack_building_block.tenant.metadata.uuid : "")
+  }
+
+  provisioner "local-exec" {
+    when    = destroy
+    command = self.input.purge ? "bash ${path.module}/purge-workspace-contents.sh" : "true"
+
+    environment = {
+      WORKSPACE                    = self.input.workspace
+      KEEP_PROJECT                 = self.input.project
+      KEEP_BUILDING_BLOCK          = self.input.tenant_building_block
+      MESHSTACK_SKIP_VERSION_CHECK = "true"
+    }
+  }
+}

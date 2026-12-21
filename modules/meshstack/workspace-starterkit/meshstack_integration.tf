@@ -95,6 +95,13 @@ variable "tenant_building_block" {
   description = "Building block to order on the tenant, for a landing zone that offers its platform's main building block in the marketplace rather than running it on tenant creation, such as `STACKIT Project`. It may be a draft of another workspace: the backplane's API key is admin-scoped. Null orders none."
 }
 
+variable "purge_workspace_contents_on_expiry" {
+  type        = bool
+  nullable    = false
+  default     = false
+  description = "Before a run destroys the workspace, after its TTL or when the building block is deleted, delete what else the workspace holds or owns: building blocks, tenants, projects, building block definitions, landing zones, platforms, integrations and building block runners. meshStack refuses to delete a workspace that still has any of them. Turning it on adds the permissions this needs to the backplane's API key."
+}
+
 variable "bbd_readme" {
   type        = string
   default     = null
@@ -160,6 +167,16 @@ locals {
   # never cleared, so only a deployment that sets no default lets an orderer opt out of expiry.
   workspace_ttl_optional = var.workspace_ttl_days_default == null
 
+  # What buildingblock/purge-workspace-contents.sh lists and deletes, besides tenants and projects.
+  purge_permissions = [
+    "ADM_BUILDINGBLOCK_LIST", "ADM_BUILDINGBLOCKRUN_LIST", "ADM_BUILDINGBLOCK_DELETE",
+    "ADM_BUILDINGBLOCKDEFINITION_LIST", "ADM_BUILDINGBLOCKDEFINITION_DELETE",
+    "ADM_LANDINGZONE_LIST", "ADM_LANDINGZONE_DELETE",
+    "ADM_PLATFORMINSTANCE_LIST", "ADM_PLATFORMINSTANCE_DELETE",
+    "ADM_INTEGRATION_LIST", "ADM_INTEGRATION_DELETE",
+    "ADM_BUILDINGBLOCKRUNNER_LIST", "ADM_BUILDINGBLOCKRUNNER_DELETE",
+  ]
+
   platform_ref     = { uuid = var.platform_uuid, kind = "meshPlatform" }
   landing_zone_ref = { name = var.landing_zone_name, kind = "meshLandingZone" }
 
@@ -196,7 +213,7 @@ locals {
     nothing outlives the workspace it belongs to. The block runs once a day, and every resource it
     creates is destroyed automatically in the first run after that many days have passed — the
     workspace, the payment method, the project and the tenant, all in one run. The block itself is
-    not deleted, only what it created.
+    not deleted, only what it created.${var.purge_workspace_contents_on_expiry ? " Before that, the run deletes everything else the workspace holds or owns, such as building blocks, tenants and projects created after ordering." : ""}
 
     If this deployment lets you leave **Workspace TTL (Days)** blank, an order without a TTL creates
     a workspace that never expires: nothing carries an expiry date and no run destroys anything.
@@ -223,10 +240,11 @@ module "backplane" {
   meshstack_workspace_identifier = var.meshstack.owning_workspace_identifier
   api_key_display_name           = var.bbd_display_name
   api_key_lifetime_days          = var.api_key_lifetime_days
-  additional_api_key_permissions = concat(
+  additional_api_key_permissions = distinct(concat(
     var.additional_api_key_permissions,
     var.tenant_building_block == null ? [] : ["ADM_BUILDINGBLOCK_LIST", "ADM_BUILDINGBLOCKRUN_LIST", "ADM_BUILDINGBLOCK_SAVE", "ADM_BUILDINGBLOCK_DELETE"],
-  )
+    var.purge_workspace_contents_on_expiry ? local.purge_permissions : [],
+  ))
 }
 
 resource "meshstack_building_block_definition" "this" {
@@ -345,6 +363,14 @@ resource "meshstack_building_block_definition" "this" {
         type            = "STRING"
         assignment_type = "STATIC"
         argument        = jsonencode(var.project_role_name)
+      }
+
+      purge_workspace_contents_on_expiry = {
+        display_name    = "Purge Workspace Contents on Expiry"
+        description     = "Whether the run deletes everything else in the workspace before it destroys the workspace."
+        type            = "BOOLEAN"
+        assignment_type = "STATIC"
+        argument        = jsonencode(var.purge_workspace_contents_on_expiry)
       }
 
       tags = {

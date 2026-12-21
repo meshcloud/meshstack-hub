@@ -107,3 +107,8 @@ variable "tags" {
   description = "Additional tags merged onto the workspace (alongside the expiry tag, if `workspace_ttl_days` is set), the payment method and the project."
 }
 
+variable "purge_workspace_contents_on_expiry" {
+  type        = bool
+  nullable    = false
+  description = "Before the workspace is destroyed, delete what else it holds or owns: building blocks, tenants, projects, building block definitions, landing zones, platforms, integrations and building block runners. See purge-workspace-contents.sh."
+}

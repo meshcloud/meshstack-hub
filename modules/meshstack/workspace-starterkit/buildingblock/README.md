@@ -61,6 +61,17 @@ the payment method's expiration and the owner binding's expiry together. Once th
 passed, the next run destroys everything it created. The block itself stays behind, so its outputs
 still show what happened.
 
+meshStack refuses to delete a workspace that still holds projects or building blocks, or owns
+building block definitions, platforms, landing zones, integrations or runners. Whoever uses the
+workspace may have created some. With `purge_workspace_contents_on_expiry`, the run deletes them
+first with [purge-workspace-contents.sh](purge-workspace-contents.sh) and waits for each kind to be
+gone, then destroys its own resources. This also happens when the building block is deleted. The
+option adds the permissions the purge needs to the backplane's key.
+
+Left unset, expiry tracking is off: no expiry tag, no expiration on the payment method or the owner
+binding, and no run that tears anything down. The creation time is still recorded, so setting a TTL
+later still counts from the workspace's real creation date.
+
 ## Several flavours from one module
 
 The definition's display name, description and readme, the **Workspace TTL (Days)** and **Payment

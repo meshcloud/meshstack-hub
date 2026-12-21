@@ -104,6 +104,7 @@ pinned build on its first call:
 | `gh` | `gh` |
 | `openssl` | `openssl` |
 | `crane` | `crane` |
+| `meshstack` | `meshstack-cli` |
 
 An older runner lacks these wrappers, but has Nix with the registry entry `nixpkgs`. So a script
 installs a tool only where the runner lacks it, and then calls it directly:
