@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Loads every module against real provider schemas: `tofu init -backend=false`
-# followed by `tofu validate`. This is what catches an unknown resource
+# followed by `tofu validate`, on every root or on the roots at or below the paths
+# given as arguments. This is what catches an unknown resource
 # attribute, a reference to an undeclared variable or local, a resource type a
 # provider does not have, a missing provider configuration - and also the plain
 # duplicate declaration that a parser alone would find.
@@ -18,6 +19,14 @@
 # With --fix-lock-files it only repairs the lock files that fail the check.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+
+fix_lock_files=false
+if [[ ${1:-} == --fix-lock-files ]]; then
+	fix_lock_files=true
+	shift
+fi
+trees=(modules infra reference-architectures)
+[[ $# -gt 0 ]] || set -- "${trees[@]}"
 
 command -v tofu > /dev/null || {
 	echo "tofu is not on PATH"
@@ -59,9 +68,13 @@ export GIT_CONFIG_VALUE_0=https://github.com/meshcloud/meshstack-hub.git
 
 # Named roots rather than exclusions: every other .tf in the repo belongs to the
 # renderer, to an agent worktree or to the website, and is not a module.
-dirs=$(find modules infra reference-architectures -name '*.tf' \
-	-not -path '*/.terraform/*' \
-	-print0 | xargs -0 -n1 dirname | sort -u)
+find "$@" -name '*.tf' -not -path '*/.terraform/*' -print0 |
+	xargs -0 -r -n1 dirname | sed 's#^\./##' |
+	grep -E "^($(IFS='|'; echo "${trees[*]}"))(/|$)" | sort -u > "${workdir}/dirs"
+if [[ ! -s "${workdir}/dirs" ]]; then
+	echo "No Terraform root at or below $*"
+	exit 1
+fi
 
 # Every buildingblock folder, plus whatever else a terraform implementation names.
 {
@@ -70,7 +83,7 @@ dirs=$(find modules infra reference-architectures -name '*.tf' \
 	grep -rhoE --include='*.tf' \
 		'repository_path[[:space:]]*=[[:space:]]*"(modules|reference-architectures)/[^"]+"' \
 		modules reference-architectures | cut -d'"' -f2
-} | sort -u > "$workdir/lock_dirs"
+} | sort -u | comm -12 - "${workdir}/dirs" > "${workdir}/lock_dirs"
 
 # The provider registry occasionally resets a connection under this many
 # parallel inits. One retry costs a second and removes the flake.
@@ -180,16 +193,19 @@ validate_dir() {
 export -f tofu_init lock_file_current expected_constraints check_lock_file fix_lock_file validate_dir
 export workdir lock_cmd="tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64"
 
-if [[ ${1:-} == --fix-lock-files ]]; then
+if [[ ${fix_lock_files} == true ]]; then
 	xargs -P "$jobs" -I{} bash -c 'fix_lock_file "$@"' _ {} < "$workdir/lock_dirs"
 	exit
 fi
 
-xargs -P "$jobs" -I{} bash -c 'validate_dir "$@"' _ {} <<< "$dirs"
+root_count=$(wc -l < "${workdir}/dirs")
+echo "Validating ${root_count} Terraform roots"
+xargs -P "$jobs" -I{} bash -c 'validate_dir "$@"' _ {} < "${workdir}/dirs"
 
 touch "$workdir/failed"
 sort -o "$workdir/failed" "$workdir/failed"
-sed 's/#.*//; s/[[:space:]]*$//' "$known_failures" | grep -v '^$' | sort > "$workdir/known"
+sed 's/#.*//; s/[[:space:]]*$//' "$known_failures" | grep -v '^$' | sort |
+	comm -12 - "${workdir}/dirs" > "${workdir}/known"
 
 status=0
 while read -r dir; do
