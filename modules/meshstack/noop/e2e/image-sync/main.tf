@@ -24,8 +24,23 @@ locals {
   }
 }
 
+variable "github_token" {
+  description = "Any GitHub token. Without one, CI runners that share an IP hit the anonymous API rate limit."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
 data "http" "latest_release" {
-  url = "https://api.github.com/repos/meshcloud/building-block-runner/releases/latest"
+  url             = "https://api.github.com/repos/meshcloud/building-block-runner/releases/latest"
+  request_headers = var.github_token == null ? {} : { Authorization = "Bearer ${var.github_token}" }
+
+  lifecycle {
+    postcondition {
+      condition     = self.status_code == 200
+      error_message = "GitHub answered ${self.status_code} for the latest runner release: ${self.response_body}"
+    }
+  }
 }
 
 data "http" "ghcr_token" {
