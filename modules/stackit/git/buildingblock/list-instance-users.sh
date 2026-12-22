@@ -2,6 +2,7 @@
 # Prints the instance's users as `{"<lowercase email>": "<username>"}` for an `external` data source,
 # or `{}` while no instance of that name exists or it has never served users.
 set -euo pipefail
+shopt -s inherit_errexit
 
 query="$(cat)"
 access_token="$(jq -r '.access_token' <<<"${query}")"
@@ -17,7 +18,8 @@ get() {
   printf '%s' "${body}"
 }
 
-instance="$(get "${instances_url}" | jq -c --arg name "$(jq -r '.instance_name' <<<"${query}")" \
+instance_name="$(jq -r '.instance_name' <<<"${query}")"
+instance="$(get "${instances_url}" | jq -c --arg name "${instance_name}" \
   '[.instances[] | select(.name == $name)][0] // empty')"
 # Any other state, Ready included, can briefly answer 404 on its users; reporting no users would
 # remove every team member.

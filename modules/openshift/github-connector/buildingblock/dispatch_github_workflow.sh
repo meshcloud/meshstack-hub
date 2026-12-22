@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Dispatches a GitHub Actions workflow as the GitHub App and waits until the run has ended.
 set -euo pipefail
+shopt -s inherit_errexit
+
+: "${GITHUB_REPO?}" "${GITHUB_APP_ID?}" "${GITHUB_APP_PEM_FILE?}" "${GITHUB_APP_INSTALLATION_ID?}" "${WORKFLOW_FILENAME?}" "${WORKFLOW_REF?}"
 
 repo="${GITHUB_REPO}"
 if [[ "${repo}" != */* ]]; then
-  repo="${GITHUB_OWNER}/${repo}"
+  repo="${GITHUB_OWNER?}/${repo}"
 fi
 
 b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }

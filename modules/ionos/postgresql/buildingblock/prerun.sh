@@ -18,11 +18,11 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 # The credentials reach curl on stdin, not on its command line, which other processes can read.
-basic=$(printf '%s:%s' "$IONOS_USERNAME" "$IONOS_PASSWORD" | base64 | tr -d '\n')
-status=$(printf 'header = "Authorization: Basic %s"\n' "$basic" |
-  curl -sS -K - -o "$work/response.json" -w '%{http_code}' "https://api.ionos.com/auth/v1/tokens/generate?ttl=10800")
-[[ "$status" == 200 ]] || fail "the token endpoint answered HTTP $status: $(cat "$work/response.json")"
+basic=$(printf '%s:%s' "${IONOS_USERNAME}" "${IONOS_PASSWORD}" | base64 | tr -d '\n')
+status=$(printf 'header = "Authorization: Basic %s"\n' "${basic}" |
+  curl -sS -K - -o "${work}/response.json" -w '%{http_code}' "https://api.ionos.com/auth/v1/tokens/generate?ttl=10800")
+[[ "${status}" == 200 ]] || fail "the token endpoint answered HTTP ${status}: $(<"${work}/response.json")"
 
 umask 077
-jq -r '.token' "$work/response.json" >"$token_file"
-echo "Generated an IONOS Cloud token for $IONOS_USERNAME, valid for three hours."
+jq -r '.token' "${work}/response.json" >"${token_file}"
+echo "Generated an IONOS Cloud token for ${IONOS_USERNAME}, valid for three hours."

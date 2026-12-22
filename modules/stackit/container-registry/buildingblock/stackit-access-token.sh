@@ -16,12 +16,13 @@ if [[ ! -r "${federated_token_file}" ]]; then
   exit 1
 fi
 
+federated_token="$(<"${federated_token_file}")"
 response="$(curl --silent --show-error --fail-with-body \
   --request POST "${token_endpoint}" \
   --header 'Content-Type: application/x-www-form-urlencoded' \
   --data-urlencode 'grant_type=client_credentials' \
   --data-urlencode 'client_assertion_type=urn:schwarz:params:oauth:client-assertion-type:workload-jwt' \
-  --data-urlencode "client_assertion=$(cat "${federated_token_file}")" \
+  --data-urlencode "client_assertion=${federated_token}" \
   --data-urlencode "client_id=${STACKIT_SERVICE_ACCOUNT_EMAIL}")"
 
 # `set -e` does not catch a failing `jq -e` inside an assignment.

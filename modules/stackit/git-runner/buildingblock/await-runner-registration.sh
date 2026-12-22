@@ -6,6 +6,7 @@ set -eu
 base_url=$1
 organization=$2
 runner_name=$3
+: "${FORGEJO_API_TOKEN?}"
 
 timeout_seconds=300
 poll_seconds=10
@@ -29,6 +30,7 @@ while :; do
     echo "Check that the organization exists and the PAT still has org-admin rights." >&2
     exit 1
     ;;
+  *) ;;
   esac
 
   # Runner objects have no nested objects, so splitting on `}` yields one runner per line.
@@ -43,7 +45,8 @@ while :; do
   *) state="not registered" ;;
   esac
 
-  if [ "$(date +%s)" -ge "${deadline}" ]; then
+  now=$(date +%s)
+  if [ "${now}" -ge "${deadline}" ]; then
     echo "Runner ${runner_name} is ${state} ${timeout_seconds}s after the VM was created." >&2
     echo "It registers from cloud-init on the VM. Read /var/log/cloud-init-output.log and" >&2
     echo "journalctl -u git-runner there to see why the agent download or registration failed." >&2

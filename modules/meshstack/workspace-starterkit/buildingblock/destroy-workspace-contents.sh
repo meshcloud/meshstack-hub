@@ -6,6 +6,7 @@
 #
 # Authenticates with MESHSTACK_API_KEY and MESHSTACK_API_SECRET, which the definition sets for every run.
 set -euo pipefail
+shopt -s inherit_errexit
 
 : "${WORKSPACE:?}"
 KEEP_PROJECT=${KEEP_PROJECT:-}
@@ -32,11 +33,12 @@ list_all() {
 # dropped, because a key without the ADM_ list permission gets its own workspace's items instead.
 delete_all() {
   local label=$1 list_url=$2 filter=$3 delete_path=$4
-  local deadline=$((SECONDS + timeout_seconds)) item id deletable
+  local deadline=$((SECONDS + timeout_seconds)) listed item id deletable
   local -a items
   while :; do
-    mapfile -t items < <(list_all "${list_url}" | jq -r --arg ws "${WORKSPACE}" --arg keep_project "${KEEP_PROJECT}" --arg keep_bb "${KEEP_BUILDING_BLOCK}" \
+    listed=$(list_all "${list_url}" | jq -r --arg ws "${WORKSPACE}" --arg keep_project "${KEEP_PROJECT}" --arg keep_bb "${KEEP_BUILDING_BLOCK}" \
       "select(.metadata.ownedByWorkspace == \$ws) | ${filter}")
+    mapfile -t items < <(printf '%s' "${listed}")
     if ((${#items[@]} == 0)); then
       echo "No ${label} left in workspace ${WORKSPACE}."
       return 0
