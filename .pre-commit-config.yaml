@@ -1,15 +1,28 @@
 repos:
-  - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.105.0
-    hooks:
-      - id: terraform_fmt
-        exclude: ^tools/render-meshstack-integration-tf/templates/provider
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.4.0 # Use the ref you want to point at
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-merge-conflict
+      - id: check-added-large-files
   - repo: local
     hooks:
+      - id: tofu-fmt
+        name: tofu fmt
+        entry: tofu fmt
+        language: system
+        files: \.(tf|tofu|tfvars|tftest\.hcl)$
+        exclude: ^tools/render-meshstack-integration-tf/templates/provider
+      - id: terragrunt-hcl-fmt
+        name: terragrunt hcl fmt
+        entry: terragrunt hcl fmt --working-dir infra
+        language: system
+        files: ^infra/.*\.hcl$
+        exclude: \.terraform\.lock\.hcl$
+        pass_filenames: false
       - id: shellcheck
         name: shellcheck
         entry: shellcheck
@@ -17,7 +30,8 @@ repos:
         types: [shell]
       - id: validate-modules
         name: Validate modules
-        entry: sh -c 'bash ci/validate_modules.sh --fix'
+        entry: bash ci/validate_modules.sh --fix
         language: system
-        pass_filenames: true
+        pass_filenames: false
         always_run: true
+        stages: [manual]

@@ -26,6 +26,7 @@
         unstable_pkgs.opentofu
         tflint
         tfupdate
+        terragrunt
         terraform-docs
         jq
         pre-commit
