@@ -256,25 +256,23 @@ moved {
   to   = module.haproxy.helm_release.this
 }
 
-data "kubernetes_resource" "wildcard_certificate" {
+# kubernetes_resource fails with a null object for a missing Certificate, which breaks a destroy.
+data "kubernetes_resources" "wildcard_certificate" {
   lifecycle {
     enabled = var.wildcard_certs != null
   }
 
-  api_version = "cert-manager.io/v1"
-  kind        = "Certificate"
-
-  metadata {
-    name      = "wildcard-tls"
-    namespace = module.haproxy_namespace.name
-  }
+  api_version    = "cert-manager.io/v1"
+  kind           = "Certificate"
+  namespace      = module.haproxy_namespace.name
+  field_selector = "metadata.name==wildcard-tls"
 
   depends_on = [module.issuer]
 }
 
 locals {
   # try: a Certificate cert-manager has not processed yet has no status.conditions.
-  wildcard_certificate_ready = var.wildcard_certs != null && anytrue([for c in try(data.kubernetes_resource.wildcard_certificate.object.status.conditions, []) : c.type == "Ready" && c.status == "True"])
+  wildcard_certificate_ready = var.wildcard_certs != null && anytrue([for c in try(data.kubernetes_resources.wildcard_certificate.objects[0].status.conditions, []) : c.type == "Ready" && c.status == "True"])
 }
 
 # Issuance runs after this apply, and on a first install the DNS-01 solver may not exist yet, so a
