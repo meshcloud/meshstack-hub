@@ -194,4 +194,3 @@ one marked sensitive; from v2.0.0 on, the building block runner writes a warning
 log. To hand a secret to the app team, write it to a vault or secrets manager, such as
 [`stackit/secrets-manager`](../../modules/stackit/secrets-manager), and output only a reference to
 it, such as its path or URL.
-

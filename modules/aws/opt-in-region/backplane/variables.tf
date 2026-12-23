@@ -9,4 +9,3 @@ variable "backplane_role_name" {
   description = "Name of the role that the backplane user will assume in the management account to manage opt-in regions"
   default     = "building-block-opt-in-region"
 }
-

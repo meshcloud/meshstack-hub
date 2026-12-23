@@ -13,4 +13,3 @@ tasks:
   test:
     cmds:
       - go test ./... -v {{.CLI_ARGS}}
-

@@ -108,4 +108,3 @@ resource "azuredevops_group_membership" "administrators" {
   ]
   mode = "add"
 }
-

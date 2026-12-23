@@ -21,4 +21,3 @@ output "scope" {
   value       = var.scope
   description = "The scope where the role definition and role assignment are applied."
 }
-

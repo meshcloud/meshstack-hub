@@ -28,4 +28,3 @@ This building block is for application teams deploying containerized application
 - **Use managed identities**: Avoid storing database credentials in application code by leveraging Azure Managed Identities for authentication.
 - **Monitor and optimize performance**: Use Azure Monitor and Query Performance Insights to track database health.
 - **Scale appropriately**: Choose the right tier (Single Server, Flexible Server, or Hyperscale) based on workload needs.
-

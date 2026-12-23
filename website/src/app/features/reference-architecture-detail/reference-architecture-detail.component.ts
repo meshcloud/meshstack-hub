@@ -261,4 +261,3 @@ export class ReferenceArchitectureDetailComponent implements OnInit, OnDestroy, 
     });
   }
 }
-

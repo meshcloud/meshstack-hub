@@ -22,4 +22,3 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:description', content: description });
   }
 }
-

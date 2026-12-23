@@ -96,4 +96,3 @@ the same repository.
 | Manage Kubernetes resources inside namespaces | ❌ | ✅ |
 | Merge to release branch for production deployments | ❌ | ✅ |
 | Monitor application health and logs | ❌ | ✅ |
-

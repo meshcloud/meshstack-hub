@@ -70,4 +70,3 @@ resource "azurerm_private_dns_zone_virtual_network_link" "bb_postgresql" {
   private_dns_zone_name = azurerm_private_dns_zone.bb_postgresql.name
   virtual_network_id    = data.azurerm_virtual_network.aks.id
 }
-

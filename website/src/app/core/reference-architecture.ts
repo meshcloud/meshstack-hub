@@ -20,4 +20,3 @@ export interface ReferenceArchitecture {
   folderUrl: string | null;
   modulePath: string | null;
 }
-

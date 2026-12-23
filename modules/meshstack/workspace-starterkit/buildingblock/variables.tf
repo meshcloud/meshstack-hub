@@ -106,4 +106,3 @@ variable "tags" {
   nullable    = false
   description = "Additional tags merged onto the workspace (alongside the expiry tag, if `workspace_ttl_days` is set), the payment method and the project."
 }
-

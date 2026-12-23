@@ -68,4 +68,3 @@ variable "tag_relations" {
     default_compartment_id: "ocid1.compartment.oc1..aaaaaaaa...default"
   EOT
 }
-

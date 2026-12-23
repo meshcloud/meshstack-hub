@@ -1,2 +1,1 @@
 export * from './highlight.directive';
-

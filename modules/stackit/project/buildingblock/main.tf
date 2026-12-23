@@ -98,4 +98,3 @@ resource "stackit_authorization_project_role_assignment" "role_assignments" {
   role        = each.value.stackit_role
   subject     = each.value.subject
 }
-
