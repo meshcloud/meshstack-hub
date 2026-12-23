@@ -20,8 +20,9 @@ re-implements its logic. meshcloud maintains two public ones:
 - [meshcloud/trial-cloudfoundation](https://github.com/meshcloud/trial-cloudfoundation) — the
   foundation behind shared meshStack trials
 
-**CI in this repo never runs `plan` or `apply`.** It runs `pre-commit run --all-files` (`terraform fmt`,
-trailing whitespace, shellcheck, `ci/validate_modules.sh`), `task lint` (with tflint: rules in
+**CI in this repo never runs `plan` or `apply`.** It runs `pre-commit run --all-files --hook-stage manual`
+(`tofu fmt`, `terragrunt hcl fmt`, whitespace and line endings, shellcheck,
+`ci/validate_modules.sh`), `task lint` (with tflint: rules in
 `.tflint.hcl`; keep a finding on purpose with `# tflint-ignore: <rule>` above it) and the scorecard,
 a report in a PR comment. Only an
 [e2e run](.agents/skills/e2e-test/SKILL.md#verify-before-merging) shows a module works.

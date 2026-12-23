@@ -154,13 +154,19 @@ This prepares the environment with `opentofu`, `terraform-docs`, `pre-commit`, a
 
 ### 4. Run Pre‑commit Hooks
 
-Hooks are already available in your shell:
+Hooks are already available in your shell. Install them once so every commit runs them:
 
 ```bash
-pre-commit run --all-files
+pre-commit install
 ```
 
-They include checks like `terraform fmt`, shellcheck and `ci/validate_modules.sh`.
+They format with `tofu fmt` and `terragrunt hcl fmt`, fix whitespace and line endings and run
+shellcheck. `ci/validate_modules.sh` is slower and runs only in the manual stage, which CI runs on
+every PR:
+
+```bash
+pre-commit run --all-files --hook-stage manual
+```
 
 `task lint` runs shellcheck, ruff, ty and actionlint on every shell and Python script and every workflow
 in the repo, module scripts included, and tflint on every Terraform root with the rules in
@@ -218,7 +224,7 @@ CI will rerun all hooks/tests. A maintainer will review and merge or request adj
 1. [ ] Module in the correct provider folder
 2. [ ] `main.tf`, `variables.tf`, `outputs.tf`, `README.md`
 3. [ ] `nix develop` used to enter environment ✅
-4. [ ] `pre-commit run --all-files` passed ✅
+4. [ ] `pre-commit run --all-files --hook-stage manual` passed ✅
 5. [ ] `tofu init`, `validate`, `fmt` passed ✅
 6. [ ] Tests added/updated and passing ✅
 7. [ ] PR includes description & proof that all checks passed ✅
