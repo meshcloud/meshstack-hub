@@ -80,7 +80,7 @@ resource "github_repository_ruleset" "protect_default_branch" {
         context = "Validate all modules"
       }
       required_check {
-        context = "build / build"
+        context = "Run pre-commit hooks"
       }
     }
   }
