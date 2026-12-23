@@ -80,7 +80,7 @@ puts Helm's ownership label and annotations on the ClusterIssuer, so the release
 | Name | Type |
 |------|------|
 | [terraform_data.kubeconfig](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
-| [kubernetes_resource.wildcard_certificate](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/data-sources/resource) | data source |
+| [kubernetes_resources.wildcard_certificate](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/data-sources/resources) | data source |
 | [kubernetes_service_v1.haproxy_controller](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/data-sources/service_v1) | data source |
 
 ## Inputs
