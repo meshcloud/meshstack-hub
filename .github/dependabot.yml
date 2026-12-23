@@ -15,6 +15,16 @@ updates:
           - minor
           - patch
           - major
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit:
+        patterns:
+          - "*"
   # dependabot-lock-files.yml regenerates the lock files on these pull requests.
   # Raises only the ceiling of a provider constraint; a person raises the floor when a module needs it.
   - package-ecosystem: opentofu
