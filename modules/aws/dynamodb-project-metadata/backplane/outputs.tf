@@ -18,7 +18,7 @@ output "table_console_url" {
   value       = "https://${aws_dynamodb_table.this.region}.console.aws.amazon.com/dynamodbv2/home?region=${aws_dynamodb_table.this.region}#table?name=${aws_dynamodb_table.this.name}"
 }
 
-output "workload_identity_federation_role_arn" {
+output "workload_identity_federation_role" {
   description = "ARN of the IAM role assumed by the building block runtime via workload identity federation."
   # Manually construct ARN to avoid dependency cycle on input workload_identity_federation (which contains the BBD UUID as subject)
   value = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${local.role_name}"

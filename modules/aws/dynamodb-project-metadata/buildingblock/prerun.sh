@@ -16,7 +16,7 @@ set -euo pipefail
 RUN_MODE="${1:-}"
 echo "=== Pre-run: mode=${RUN_MODE} ==="
 
-if [ "$RUN_MODE" != "DESTROY" ]; then
+if [[ "${RUN_MODE}" != "DESTROY" ]]; then
   echo "Nothing to do on ${RUN_MODE}."
   exit 0
 fi
