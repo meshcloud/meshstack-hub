@@ -46,3 +46,9 @@ variable "partition_key_name" {
   type        = string
   description = "Name of the table's partition key attribute (the AWS account ID). Must match the building block's partition_key_name and the target table's key name exactly."
 }
+
+variable "name" {
+  type        = string
+  nullable    = false
+  description = "Name for the backplane IAM role and policy (suffixed -role and -policy)."
+}

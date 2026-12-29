@@ -15,6 +15,12 @@ variable "aws_dynamodb_partition_key" {
   description = "Name of the DynamoDB table's partition key attribute (the AWS account ID). Must match the target table's key name exactly; override if your table uses a different attribute name."
 }
 
+variable "backplane_name" {
+  type        = string
+  default     = "aws-dynamodb-project-metadata"
+  description = "Name for the backplane IAM role and policy."
+}
+
 variable "notification_subscribers" {
   type        = list(string)
   default     = []
@@ -97,6 +103,7 @@ module "backplane" {
   table_name         = var.aws_dynamodb_table_name
   partition_key_name = var.aws_dynamodb_partition_key
 
+  name              = var.backplane_name
   runner_identities = module.runner.identities
 }
 
