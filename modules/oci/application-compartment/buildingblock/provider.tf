@@ -1,18 +1,6 @@
-terraform {
-  required_version = ">= 1.3.0"
-
-  required_providers {
-    meshstack = {
-      source  = "meshcloud/meshstack"
-      version = ">= 0.29.1, < 0.30"
-    }
-    oci = {
-      source  = "oracle/oci"
-      version = ">= 7.32.0, < 10"
-    }
-  }
-}
-
+# Signs in with the API key of an OCI user, which the definition passes as OCI_USER_OCID,
+# OCI_FINGERPRINT and OCI_PRIVATE_KEY environment variables.
 provider "oci" {
   tenancy_ocid = var.tenancy_ocid
+  region       = var.region
 }

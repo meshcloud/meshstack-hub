@@ -1,110 +1,79 @@
-data "meshstack_project" "project" {
-  metadata = {
-    name               = var.project_id
-    owned_by_workspace = var.workspace_id
-  }
-}
-
 data "oci_identity_users" "all_users" {
   compartment_id = var.tenancy_ocid
 }
 
 locals {
-  config = yamldecode(var.tag_relations)
+  landing_zone = var.parent_compartments[var.landing_zone]
 
-  project_tags = data.meshstack_project.project.spec.tags
+  environment = var.environment == null || length(var.environment) == 0 ? null : lower(var.environment[0])
 
-  # `try` because a project need not carry these tags at all. An unset tag reads as empty, which
-  # matches no landing zone below and lands on the default compartment.
-  environment  = try(local.project_tags[local.config.tag_names.environment][0], "")
-  landing_zone = try(local.project_tags[local.config.tag_names.landing_zone][0], "")
-
-  # `try` because the tag may name a landing zone that `var.tag_relations` does not describe.
-  landing_zone_config = try(local.config.landing_zones[local.landing_zone], null)
-
-  has_environments = local.landing_zone_config != null ? can(local.landing_zone_config.environments) : false
-
-  # `try` because a landing zone's environments map need not cover the project's environment.
-  selected_parent_compartment_id = (
-    local.landing_zone_config != null
-    ? (
-      local.has_environments
-      ? try(local.landing_zone_config.environments[lower(local.environment)].compartment_id, local.config.default_compartment_id)
-      : local.landing_zone_config.compartment_id
-    )
-    : local.config.default_compartment_id
+  # A landing zone without a compartment for the environment takes its own.
+  parent_compartment_id = coalesce(
+    local.environment == null ? null : lookup(local.landing_zone.environments, local.environment, null),
+    local.landing_zone.compartment_id,
   )
 
-  compartment_name = "${var.foundation}-${var.workspace_id}-${var.project_id}"
+  compartment_name = "${var.compartment_name_prefix}-${var.workspace_identifier}-${var.project_identifier}"
 
-  user_ocid_map = {
-    for user in data.oci_identity_users.all_users.users :
-    user.email => user.id
+  # Users sign in through the tenancy's identity provider, which creates the OCI user. A project
+  # member without one yet is skipped and joins the group on the next run.
+  user_ocids = { for user in data.oci_identity_users.all_users.users : lower(user.email) => user.id if user.email != null }
+
+  # The highest of the member's roles decides the one group they join.
+  role_of = {
+    for user in var.users : lower(user.email) => (
+      contains(user.roles, "admin") ? "admins" : contains(user.roles, "user") ? "users" : "readers"
+    )
+    if contains(keys(local.user_ocids), lower(user.email))
   }
 
-  admin_users  = { for user in var.users : user.email => lookup(local.user_ocid_map, user.email, null) if contains(user.roles, "admin") && lookup(local.user_ocid_map, user.email, null) != null }
-  user_users   = { for user in var.users : user.email => lookup(local.user_ocid_map, user.email, null) if contains(user.roles, "user") && !contains(user.roles, "admin") && lookup(local.user_ocid_map, user.email, null) != null }
-  reader_users = { for user in var.users : user.email => lookup(local.user_ocid_map, user.email, null) if contains(user.roles, "reader") && !contains(user.roles, "admin") && !contains(user.roles, "user") && lookup(local.user_ocid_map, user.email, null) != null }
+  groups = toset(["readers", "users", "admins"])
+
+  group_rows = join("\n", [
+    for key in ["admins", "users", "readers"] :
+    "| `${oci_identity_group.this[key].name}` | ${length([for email, role in local.role_of : email if role == key])} |"
+  ])
+
+  console_url = "https://cloud.oracle.com/identity/compartments/${oci_identity_compartment.application.id}?region=${var.region}"
 }
 
 resource "oci_identity_compartment" "application" {
-  compartment_id = local.selected_parent_compartment_id
+  compartment_id = local.parent_compartment_id
   name           = local.compartment_name
-  description    = "Application compartment for ${var.workspace_id}/${var.project_id} [${local.landing_zone}${local.environment != "" ? "/${local.environment}" : ""}]"
+  description    = "Application compartment for ${var.workspace_identifier}/${var.project_identifier} [${var.landing_zone}${local.environment != null ? "/${local.environment}" : ""}]"
+
+  # Deleting the meshStack tenant deletes the compartment. OCI refuses while it still holds resources.
+  enable_delete = true
 }
 
-resource "oci_identity_group" "readers" {
+resource "oci_identity_group" "this" {
+  for_each = local.groups
+
   compartment_id = var.tenancy_ocid
-  name           = "${local.compartment_name}-readers"
-  description    = "Read-only access to ${local.compartment_name}"
+  name           = "${local.compartment_name}-${each.key}"
+  description    = "${title(trimsuffix(each.key, "s"))} access to compartment ${local.compartment_name}"
 }
 
-resource "oci_identity_group" "users" {
-  compartment_id = var.tenancy_ocid
-  name           = "${local.compartment_name}-users"
-  description    = "User access to ${local.compartment_name}"
-}
+resource "oci_identity_user_group_membership" "this" {
+  for_each = local.role_of
 
-resource "oci_identity_group" "admins" {
-  compartment_id = var.tenancy_ocid
-  name           = "${local.compartment_name}-admins"
-  description    = "Admin access to ${local.compartment_name}"
-}
-
-resource "oci_identity_user_group_membership" "readers" {
-  for_each = local.reader_users
-
-  group_id = oci_identity_group.readers.id
-  user_id  = each.value
-}
-
-resource "oci_identity_user_group_membership" "users" {
-  for_each = local.user_users
-
-  group_id = oci_identity_group.users.id
-  user_id  = each.value
-}
-
-resource "oci_identity_user_group_membership" "admins" {
-  for_each = local.admin_users
-
-  group_id = oci_identity_group.admins.id
-  user_id  = each.value
+  group_id = oci_identity_group.this[each.value].id
+  user_id  = local.user_ocids[each.key]
 }
 
 resource "oci_identity_policy" "application" {
   compartment_id = oci_identity_compartment.application.id
   name           = "${local.compartment_name}-policy"
-  description    = "Access policies for ${local.compartment_name}"
+  description    = "Access of the project groups to compartment ${local.compartment_name}"
 
   statements = [
-    "Allow group ${oci_identity_group.readers.name} to read all-resources in compartment id ${oci_identity_compartment.application.id}",
-    "Allow group ${oci_identity_group.users.name} to manage instance-family in compartment id ${oci_identity_compartment.application.id}",
-    "Allow group ${oci_identity_group.users.name} to manage virtual-network-family in compartment id ${oci_identity_compartment.application.id}",
-    "Allow group ${oci_identity_group.users.name} to manage volume-family in compartment id ${oci_identity_compartment.application.id}",
-    "Allow group ${oci_identity_group.users.name} to manage object-family in compartment id ${oci_identity_compartment.application.id}",
-    "Allow group ${oci_identity_group.users.name} to manage load-balancers in compartment id ${oci_identity_compartment.application.id}",
-    "Allow group ${oci_identity_group.users.name} to read all-resources in compartment id ${oci_identity_compartment.application.id}",
-    "Allow group ${oci_identity_group.admins.name} to manage all-resources in compartment id ${oci_identity_compartment.application.id}",
+    "Allow group ${oci_identity_group.this["readers"].name} to read all-resources in compartment id ${oci_identity_compartment.application.id}",
+    "Allow group ${oci_identity_group.this["users"].name} to read all-resources in compartment id ${oci_identity_compartment.application.id}",
+    "Allow group ${oci_identity_group.this["users"].name} to manage instance-family in compartment id ${oci_identity_compartment.application.id}",
+    "Allow group ${oci_identity_group.this["users"].name} to manage virtual-network-family in compartment id ${oci_identity_compartment.application.id}",
+    "Allow group ${oci_identity_group.this["users"].name} to manage volume-family in compartment id ${oci_identity_compartment.application.id}",
+    "Allow group ${oci_identity_group.this["users"].name} to manage object-family in compartment id ${oci_identity_compartment.application.id}",
+    "Allow group ${oci_identity_group.this["users"].name} to manage load-balancers in compartment id ${oci_identity_compartment.application.id}",
+    "Allow group ${oci_identity_group.this["admins"].name} to manage all-resources in compartment id ${oci_identity_compartment.application.id}",
   ]
 }
