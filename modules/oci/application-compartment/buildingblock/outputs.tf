@@ -1,49 +1,32 @@
 output "compartment_id" {
-  description = "OCID of the created application compartment"
+  description = "OCID of the application compartment, the platform tenant ID of the meshStack tenant."
   value       = oci_identity_compartment.application.id
 }
 
 output "compartment_name" {
-  description = "Name of the created application compartment"
+  description = "Name of the application compartment."
   value       = oci_identity_compartment.application.name
 }
 
-output "reader_group_id" {
-  description = "OCID of the readers group"
-  value       = oci_identity_group.readers.id
-}
-
-output "reader_group_name" {
-  description = "Name of the readers group"
-  value       = oci_identity_group.readers.name
-}
-
-output "user_group_id" {
-  description = "OCID of the users group"
-  value       = oci_identity_group.users.id
-}
-
-output "user_group_name" {
-  description = "Name of the users group"
-  value       = oci_identity_group.users.name
-}
-
-output "admin_group_id" {
-  description = "OCID of the admins group"
-  value       = oci_identity_group.admins.id
-}
-
-output "admin_group_name" {
-  description = "Name of the admins group"
-  value       = oci_identity_group.admins.name
-}
-
-output "policy_id" {
-  description = "OCID of the access policy"
-  value       = oci_identity_policy.application.id
-}
-
 output "console_url" {
-  description = "OCI Console URL for direct access to the compartment"
-  value       = "https://console.${var.region}.oraclecloud.com/?region=${var.region}&compartmentId=${oci_identity_compartment.application.id}"
+  description = "OCI Console page of the compartment."
+  value       = local.console_url
+}
+
+output "group_names" {
+  description = "Names of the IAM groups, keyed `readers`, `users` and `admins`."
+  value       = { for key, group in oci_identity_group.this : key => group.name }
+}
+
+output "summary" {
+  description = "Markdown summary shown in meshPanel after the run."
+  value       = <<-EOT
+    Compartment `${oci_identity_compartment.application.name}` ([Open in OCI Console](${local.console_url}))
+
+    | Group | Members |
+    |---|---|
+    ${local.group_rows}
+
+    Project members get the group of their highest meshStack role once they have signed in to OCI once.
+  EOT
 }
