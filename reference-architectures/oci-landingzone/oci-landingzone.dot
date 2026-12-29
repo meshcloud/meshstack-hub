@@ -1,0 +1,63 @@
+/*
+ * OCI Landing Zone reference architecture.
+ * Conventions: .agents/references/diagrams.md — render with: task diagrams
+ */
+digraph oci_landingzone {
+  rankdir=TB
+  splines=ortho
+  forcelabels=true
+  bgcolor="white"
+  nodesep=0.55
+  ranksep=0.85
+
+  node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11
+        fillcolor="#ffffff" color="#a2abb8" penwidth=1.1 margin="0.20,0.11"]
+  edge [fontname="Helvetica" fontsize=9 fontcolor="#697180" color="#8b95a3" arrowsize=0.7]
+
+  subgraph cluster_mesh {
+    label="  meshStack"
+    labeljust=l
+    fontname="Helvetica" fontsize=12 fontcolor="#697180"
+    style="rounded" color="#d5dae0"
+    margin=18
+
+    node [fillcolor="#ecedfb" color="#9aa2e6"]
+
+    PLAT [label="🛰️ OCI Compartment\nplatform"]
+    LZCN [label="🛬 Cloud-Native\nLanding Zone"]
+    LZSB [label="🛬 Sandbox\nLanding Zone"]
+    BBD  [label="📦 OCI Compartment\nmandatory · one per project"]
+
+    PLAT -> LZCN
+    PLAT -> LZSB
+    LZCN -> BBD [xlabel="runs"]
+    LZSB -> BBD
+  }
+
+  subgraph cluster_oci {
+    label="  OCI tenancy"
+    labeljust=l
+    fontname="Helvetica" fontsize=12 fontcolor="#697180"
+    style="rounded" color="#d5dae0"
+    margin=18
+
+    ROOT [label="🗂️ Root Compartment\nprerequisite"]
+    CN   [label="🗂️ platform-cloud-native"]
+    ENV  [label="🗂️ dev · prod · …\none per environment"]
+    SB   [label="🗂️ platform-sandbox"]
+    BP   [label="🔑 Backplane User\nAPI key · group · policy"]
+    APP  [label="📁 Project Compartment ×N\nplatform-workspace-project" fillcolor="#e5f2ea" color="#85bfa0"]
+    GRP  [label="👥 Groups ×3 per compartment\nadmins · users · readers" fillcolor="#e5f2ea" color="#85bfa0"]
+
+    ROOT -> CN
+    ROOT -> SB
+    CN   -> ENV
+    ENV  -> APP [xlabel="by environment tag"]
+    SB   -> APP
+    GRP  -> APP [xlabel="policy"]
+  }
+
+  BBD -> BP  [style=dotted xlabel="signs in as"]
+  BBD -> APP [style=dotted xlabel="creates"]
+  BBD -> GRP [style=dotted]
+}

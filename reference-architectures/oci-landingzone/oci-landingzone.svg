@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="579pt" height="743pt"
+ viewBox="0.00 0.00 579.00 743.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 739.24)">
+<title>oci_landingzone</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-739.24 575,-739.24 575,4 -4,4"/>
+<g id="clust1" class="cluster">
+<title>cluster_mesh</title>
+<path fill="white" stroke="#d5dae0" d="M295,-420.12C295,-420.12 551,-420.12 551,-420.12 557,-420.12 563,-426.12 563,-432.12 563,-432.12 563,-715.24 563,-715.24 563,-721.24 557,-727.24 551,-727.24 551,-727.24 295,-727.24 295,-727.24 289,-727.24 283,-721.24 283,-715.24 283,-715.24 283,-432.12 283,-432.12 283,-426.12 289,-420.12 295,-420.12"/>
+<text xml:space="preserve" text-anchor="middle" x="324.01" y="-712.44" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#697180"> &#160;meshStack</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_oci</title>
+<path fill="white" stroke="#d5dae0" d="M20,-8C20,-8 426,-8 426,-8 432,-8 438,-14 438,-20 438,-20 438,-400.12 438,-400.12 438,-406.12 432,-412.12 426,-412.12 426,-412.12 20,-412.12 20,-412.12 14,-412.12 8,-406.12 8,-400.12 8,-400.12 8,-20 8,-20 8,-14 14,-8 20,-8"/>
+<text xml:space="preserve" text-anchor="middle" x="52.68" y="-397.32" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#697180"> &#160;OCI tenancy</text>
+</g>
+<!-- PLAT -->
+<g id="node1" class="node">
+<title>PLAT</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M482.25,-686.84C482.25,-686.84 363.75,-686.84 363.75,-686.84 357.75,-686.84 351.75,-680.84 351.75,-674.84 351.75,-674.84 351.75,-656.6 351.75,-656.6 351.75,-650.6 357.75,-644.6 363.75,-644.6 363.75,-644.6 482.25,-644.6 482.25,-644.6 488.25,-644.6 494.25,-650.6 494.25,-656.6 494.25,-656.6 494.25,-674.84 494.25,-674.84 494.25,-680.84 488.25,-686.84 482.25,-686.84"/>
+<text xml:space="preserve" text-anchor="middle" x="423" y="-669.02" font-family="Helvetica,sans-Serif" font-size="11.00">🛰️ OCI Compartment</text>
+<text xml:space="preserve" text-anchor="middle" x="423" y="-655.82" font-family="Helvetica,sans-Serif" font-size="11.00">platform</text>
+</g>
+<!-- LZCN -->
+<g id="node2" class="node">
+<title>LZCN</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M396.83,-583.6C396.83,-583.6 313.17,-583.6 313.17,-583.6 307.17,-583.6 301.17,-577.6 301.17,-571.6 301.17,-571.6 301.17,-553.36 301.17,-553.36 301.17,-547.36 307.17,-541.36 313.17,-541.36 313.17,-541.36 396.83,-541.36 396.83,-541.36 402.83,-541.36 408.83,-547.36 408.83,-553.36 408.83,-553.36 408.83,-571.6 408.83,-571.6 408.83,-577.6 402.83,-583.6 396.83,-583.6"/>
+<text xml:space="preserve" text-anchor="middle" x="355" y="-565.78" font-family="Helvetica,sans-Serif" font-size="11.00">🛬 Cloud&#45;Native</text>
+<text xml:space="preserve" text-anchor="middle" x="355" y="-552.58" font-family="Helvetica,sans-Serif" font-size="11.00">Landing Zone</text>
+</g>
+<!-- PLAT&#45;&gt;LZCN -->
+<g id="edge1" class="edge">
+<title>PLAT&#45;&gt;LZCN</title>
+<path fill="none" stroke="#8b95a3" d="M380.29,-644.33C380.29,-644.33 380.29,-592.36 380.29,-592.36"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="382.74,-592.36 380.29,-585.36 377.84,-592.36 382.74,-592.36"/>
+</g>
+<!-- LZSB -->
+<g id="node3" class="node">
+<title>LZSB</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M533.04,-583.6C533.04,-583.6 460.96,-583.6 460.96,-583.6 454.96,-583.6 448.96,-577.6 448.96,-571.6 448.96,-571.6 448.96,-553.36 448.96,-553.36 448.96,-547.36 454.96,-541.36 460.96,-541.36 460.96,-541.36 533.04,-541.36 533.04,-541.36 539.04,-541.36 545.04,-547.36 545.04,-553.36 545.04,-553.36 545.04,-571.6 545.04,-571.6 545.04,-577.6 539.04,-583.6 533.04,-583.6"/>
+<text xml:space="preserve" text-anchor="middle" x="497" y="-565.78" font-family="Helvetica,sans-Serif" font-size="11.00">🛬 Sandbox</text>
+<text xml:space="preserve" text-anchor="middle" x="497" y="-552.58" font-family="Helvetica,sans-Serif" font-size="11.00">Landing Zone</text>
+</g>
+<!-- PLAT&#45;&gt;LZSB -->
+<g id="edge2" class="edge">
+<title>PLAT&#45;&gt;LZSB</title>
+<path fill="none" stroke="#8b95a3" d="M471.6,-644.33C471.6,-644.33 471.6,-592.36 471.6,-592.36"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="474.05,-592.36 471.6,-585.36 469.15,-592.36 474.05,-592.36"/>
+</g>
+<!-- BBD -->
+<g id="node4" class="node">
+<title>BBD</title>
+<path fill="#ecedfb" stroke="#9aa2e6" stroke-width="1.1" d="M494.19,-480.36C494.19,-480.36 351.81,-480.36 351.81,-480.36 345.81,-480.36 339.81,-474.36 339.81,-468.36 339.81,-468.36 339.81,-450.12 339.81,-450.12 339.81,-444.12 345.81,-438.12 351.81,-438.12 351.81,-438.12 494.19,-438.12 494.19,-438.12 500.19,-438.12 506.19,-444.12 506.19,-450.12 506.19,-450.12 506.19,-468.36 506.19,-468.36 506.19,-474.36 500.19,-480.36 494.19,-480.36"/>
+<text xml:space="preserve" text-anchor="middle" x="423" y="-462.54" font-family="Helvetica,sans-Serif" font-size="11.00">📦 OCI Compartment</text>
+<text xml:space="preserve" text-anchor="middle" x="423" y="-449.34" font-family="Helvetica,sans-Serif" font-size="11.00">mandatory · one per project</text>
+</g>
+<!-- LZCN&#45;&gt;BBD -->
+<g id="edge3" class="edge">
+<title>LZCN&#45;&gt;BBD</title>
+<path fill="none" stroke="#8b95a3" d="M374.32,-541.09C374.32,-541.09 374.32,-489.12 374.32,-489.12"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="376.77,-489.12 374.32,-482.12 371.87,-489.12 376.77,-489.12"/>
+<text xml:space="preserve" text-anchor="middle" x="365.57" y="-517.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">runs</text>
+</g>
+<!-- LZSB&#45;&gt;BBD -->
+<g id="edge4" class="edge">
+<title>LZSB&#45;&gt;BBD</title>
+<path fill="none" stroke="#8b95a3" d="M477.57,-541.09C477.57,-541.09 477.57,-489.12 477.57,-489.12"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="480.02,-489.12 477.57,-482.12 475.12,-489.12 480.02,-489.12"/>
+</g>
+<!-- BP -->
+<g id="node9" class="node">
+<title>BP</title>
+<path fill="#ffffff" stroke="#a2abb8" stroke-width="1.1" d="M349.7,-371.72C349.7,-371.72 226.3,-371.72 226.3,-371.72 220.3,-371.72 214.3,-365.72 214.3,-359.72 214.3,-359.72 214.3,-341.48 214.3,-341.48 214.3,-335.48 220.3,-329.48 226.3,-329.48 226.3,-329.48 349.7,-329.48 349.7,-329.48 355.7,-329.48 361.7,-335.48 361.7,-341.48 361.7,-341.48 361.7,-359.72 361.7,-359.72 361.7,-365.72 355.7,-371.72 349.7,-371.72"/>
+<text xml:space="preserve" text-anchor="middle" x="288" y="-353.9" font-family="Helvetica,sans-Serif" font-size="11.00">🔑 Backplane User</text>
+<text xml:space="preserve" text-anchor="middle" x="288" y="-340.7" font-family="Helvetica,sans-Serif" font-size="11.00">API key · group · policy</text>
+</g>
+<!-- BBD&#45;&gt;BP -->
+<g id="edge11" class="edge">
+<title>BBD&#45;&gt;BP</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M350.76,-437.78C350.76,-437.78 350.76,-380.53 350.76,-380.53"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="353.21,-380.53 350.76,-373.53 348.31,-380.53 353.21,-380.53"/>
+<text xml:space="preserve" text-anchor="middle" x="329.5" y="-411.85" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">signs in as</text>
+</g>
+<!-- APP -->
+<g id="node10" class="node">
+<title>APP</title>
+<path fill="#e5f2ea" stroke="#85bfa0" stroke-width="1.1" d="M333.56,-68.24C333.56,-68.24 192.44,-68.24 192.44,-68.24 186.44,-68.24 180.44,-62.24 180.44,-56.24 180.44,-56.24 180.44,-38 180.44,-38 180.44,-32 186.44,-26 192.44,-26 192.44,-26 333.56,-26 333.56,-26 339.56,-26 345.56,-32 345.56,-38 345.56,-38 345.56,-56.24 345.56,-56.24 345.56,-62.24 339.56,-68.24 333.56,-68.24"/>
+<text xml:space="preserve" text-anchor="middle" x="263" y="-50.42" font-family="Helvetica,sans-Serif" font-size="11.00">📁 Project Compartment ×N</text>
+<text xml:space="preserve" text-anchor="middle" x="263" y="-37.22" font-family="Helvetica,sans-Serif" font-size="11.00">platform&#45;workspace&#45;project</text>
+</g>
+<!-- BBD&#45;&gt;APP -->
+<g id="edge12" class="edge">
+<title>BBD&#45;&gt;APP</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M463,-437.66C463,-352.84 463,-47 463,-47 463,-47 354.6,-47 354.6,-47"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="354.6,-44.55 347.6,-47 354.6,-49.45 354.6,-44.55"/>
+<text xml:space="preserve" text-anchor="middle" x="448.25" y="-190.82" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">creates</text>
+</g>
+<!-- GRP -->
+<g id="node11" class="node">
+<title>GRP</title>
+<path fill="#e5f2ea" stroke="#85bfa0" stroke-width="1.1" d="M407.82,-171.48C407.82,-171.48 250.18,-171.48 250.18,-171.48 244.18,-171.48 238.18,-165.48 238.18,-159.48 238.18,-159.48 238.18,-141.24 238.18,-141.24 238.18,-135.24 244.18,-129.24 250.18,-129.24 250.18,-129.24 407.82,-129.24 407.82,-129.24 413.82,-129.24 419.82,-135.24 419.82,-141.24 419.82,-141.24 419.82,-159.48 419.82,-159.48 419.82,-165.48 413.82,-171.48 407.82,-171.48"/>
+<text xml:space="preserve" text-anchor="middle" x="329" y="-153.66" font-family="Helvetica,sans-Serif" font-size="11.00">👥 Groups ×3 per compartment</text>
+<text xml:space="preserve" text-anchor="middle" x="329" y="-140.46" font-family="Helvetica,sans-Serif" font-size="11.00">admins · users · readers</text>
+</g>
+<!-- BBD&#45;&gt;GRP -->
+<g id="edge13" class="edge">
+<title>BBD&#45;&gt;GRP</title>
+<path fill="none" stroke="#8b95a3" stroke-dasharray="1,5" d="M390.76,-438.01C390.76,-438.01 390.76,-180.25 390.76,-180.25"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="393.21,-180.25 390.76,-173.25 388.31,-180.25 393.21,-180.25"/>
+</g>
+<!-- ROOT -->
+<g id="node5" class="node">
+<title>ROOT</title>
+<path fill="#ffffff" stroke="#a2abb8" stroke-width="1.1" d="M162.09,-371.72C162.09,-371.72 39.91,-371.72 39.91,-371.72 33.91,-371.72 27.91,-365.72 27.91,-359.72 27.91,-359.72 27.91,-341.48 27.91,-341.48 27.91,-335.48 33.91,-329.48 39.91,-329.48 39.91,-329.48 162.09,-329.48 162.09,-329.48 168.09,-329.48 174.09,-335.48 174.09,-341.48 174.09,-341.48 174.09,-359.72 174.09,-359.72 174.09,-365.72 168.09,-371.72 162.09,-371.72"/>
+<text xml:space="preserve" text-anchor="middle" x="101" y="-353.9" font-family="Helvetica,sans-Serif" font-size="11.00">🗂️ Root Compartment</text>
+<text xml:space="preserve" text-anchor="middle" x="101" y="-340.7" font-family="Helvetica,sans-Serif" font-size="11.00">prerequisite</text>
+</g>
+<!-- CN -->
+<g id="node6" class="node">
+<title>CN</title>
+<path fill="#ffffff" stroke="#a2abb8" stroke-width="1.1" d="M169.98,-268.48C169.98,-268.48 38.02,-268.48 38.02,-268.48 32.02,-268.48 26.02,-262.48 26.02,-256.48 26.02,-256.48 26.02,-244.48 26.02,-244.48 26.02,-238.48 32.02,-232.48 38.02,-232.48 38.02,-232.48 169.98,-232.48 169.98,-232.48 175.98,-232.48 181.98,-238.48 181.98,-244.48 181.98,-244.48 181.98,-256.48 181.98,-256.48 181.98,-262.48 175.98,-268.48 169.98,-268.48"/>
+<text xml:space="preserve" text-anchor="middle" x="104" y="-247.18" font-family="Helvetica,sans-Serif" font-size="11.00">🗂️ platform&#45;cloud&#45;native</text>
+</g>
+<!-- ROOT&#45;&gt;CN -->
+<g id="edge5" class="edge">
+<title>ROOT&#45;&gt;CN</title>
+<path fill="none" stroke="#8b95a3" d="M101,-329.37C101,-329.37 101,-277.5 101,-277.5"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="103.45,-277.5 101,-270.5 98.55,-277.5 103.45,-277.5"/>
+</g>
+<!-- SB -->
+<g id="node8" class="node">
+<title>SB</title>
+<path fill="#ffffff" stroke="#a2abb8" stroke-width="1.1" d="M348.12,-268.48C348.12,-268.48 233.88,-268.48 233.88,-268.48 227.88,-268.48 221.88,-262.48 221.88,-256.48 221.88,-256.48 221.88,-244.48 221.88,-244.48 221.88,-238.48 227.88,-232.48 233.88,-232.48 233.88,-232.48 348.12,-232.48 348.12,-232.48 354.12,-232.48 360.12,-238.48 360.12,-244.48 360.12,-244.48 360.12,-256.48 360.12,-256.48 360.12,-262.48 354.12,-268.48 348.12,-268.48"/>
+<text xml:space="preserve" text-anchor="middle" x="291" y="-247.18" font-family="Helvetica,sans-Serif" font-size="11.00">🗂️ platform&#45;sandbox</text>
+</g>
+<!-- ROOT&#45;&gt;SB -->
+<g id="edge6" class="edge">
+<title>ROOT&#45;&gt;SB</title>
+<path fill="none" stroke="#8b95a3" d="M174.62,-351C185.29,-351 192.75,-351 192.75,-351 192.75,-351 192.75,-250 192.75,-250 192.75,-250 212.92,-250 212.92,-250"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="212.92,-252.45 219.92,-250 212.92,-247.55 212.92,-252.45"/>
+</g>
+<!-- ENV -->
+<g id="node7" class="node">
+<title>ENV</title>
+<path fill="#ffffff" stroke="#a2abb8" stroke-width="1.1" d="M143.85,-171.48C143.85,-171.48 38.15,-171.48 38.15,-171.48 32.15,-171.48 26.15,-165.48 26.15,-159.48 26.15,-159.48 26.15,-141.24 26.15,-141.24 26.15,-135.24 32.15,-129.24 38.15,-129.24 38.15,-129.24 143.85,-129.24 143.85,-129.24 149.85,-129.24 155.85,-135.24 155.85,-141.24 155.85,-141.24 155.85,-159.48 155.85,-159.48 155.85,-165.48 149.85,-171.48 143.85,-171.48"/>
+<text xml:space="preserve" text-anchor="middle" x="91" y="-153.66" font-family="Helvetica,sans-Serif" font-size="11.00">🗂️ dev · prod · …</text>
+<text xml:space="preserve" text-anchor="middle" x="91" y="-140.46" font-family="Helvetica,sans-Serif" font-size="11.00">one per environment</text>
+</g>
+<!-- CN&#45;&gt;ENV -->
+<g id="edge7" class="edge">
+<title>CN&#45;&gt;ENV</title>
+<path fill="none" stroke="#8b95a3" d="M91,-232.12C91,-232.12 91,-180.25 91,-180.25"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="93.45,-180.25 91,-173.25 88.55,-180.25 93.45,-180.25"/>
+</g>
+<!-- ENV&#45;&gt;APP -->
+<g id="edge8" class="edge">
+<title>ENV&#45;&gt;APP</title>
+<path fill="none" stroke="#8b95a3" d="M156.13,-150C181.01,-150 203.52,-150 203.52,-150 203.52,-150 203.52,-76.95 203.52,-76.95"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="205.97,-76.95 203.52,-69.95 201.07,-76.95 205.97,-76.95"/>
+<text xml:space="preserve" text-anchor="middle" x="203.52" y="-129.07" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">by environment tag</text>
+</g>
+<!-- SB&#45;&gt;APP -->
+<g id="edge9" class="edge">
+<title>SB&#45;&gt;APP</title>
+<path fill="none" stroke="#8b95a3" d="M230.03,-232.07C230.03,-232.07 230.03,-77.18 230.03,-77.18"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="232.48,-77.18 230.03,-70.18 227.58,-77.18 232.48,-77.18"/>
+</g>
+<!-- GRP&#45;&gt;APP -->
+<g id="edge10" class="edge">
+<title>GRP&#45;&gt;APP</title>
+<path fill="none" stroke="#8b95a3" d="M291.87,-128.97C291.87,-128.97 291.87,-77 291.87,-77"/>
+<polygon fill="#8b95a3" stroke="#8b95a3" points="294.32,-77 291.87,-70 289.42,-77 294.32,-77"/>
+<text xml:space="preserve" text-anchor="middle" x="280.36" y="-105.68" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#697180">policy</text>
+</g>
+</g>
+</svg>
