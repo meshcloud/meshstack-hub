@@ -9,7 +9,6 @@ No long-lived AWS credentials are required.
 | Resource | Purpose |
 |---|---|
 | `aws_dynamodb_table` | Stores one item per AWS account (partition key = `var.partition_key_name`, the AWS account ID) |
-| `aws_iam_openid_connect_provider` | Trusts the meshStack OIDC issuer |
 | `aws_iam_role` | Grants DynamoDB write access to the building block runtime |
 | `aws_iam_role_policy` | Scoped to `PutItem`, `UpdateItem`, `GetItem`, `DeleteItem` on the table only (accounts are normally retired rather than deleted; `DeleteItem` is granted for cleanup) |
 
@@ -22,20 +21,25 @@ No long-lived AWS credentials are required.
 The AWS principal running this backplane must be able to create IAM resources and DynamoDB tables.
 Typically this is run with `AdministratorAccess` in a management/tooling account.
 
+The backplane creates no IAM OIDC provider. It looks up the provider of each runner issuer, so apply
+[`modules/aws/oidc-provider`](../../oidc-provider) in this account first.
+
 ## Usage
 
 ```hcl
+module "runner" {
+  source = "github.com/meshcloud/meshstack-hub//modules/meshstack/runner-identity?ref=main"
+
+  cloud    = "aws"
+  versions = meshstack_building_block_definition.this.versions
+}
+
 module "backplane" {
   source = "github.com/meshcloud/meshstack-hub//modules/aws/dynamodb-project-metadata/backplane?ref=main"
 
-  workload_identity_federation = {
-    issuer   = "<meshStack WIF issuer>"
-    audience = "<meshStack WIF audience>"
-    subjects = ["system:serviceaccount:<namespace>:workspace.<workspace>.buildingblockdefinition.<uuid>"]
-  }
-
-  table_name         = "meshstack-accountdetails"   # optional, defaults to this value
-  partition_key_name = "AWS_ACCOUNT_ID"             # optional; use a clean key for new tables
+  runner_identities  = module.runner.identities
+  table_name         = "meshstack-accountdetails"
+  partition_key_name = "AWS_ACCOUNT_ID"
 }
 ```
 
@@ -44,4 +48,4 @@ module "backplane" {
 | Output | Description |
 |---|---|
 | `table_name` | Name of the created DynamoDB table (pass to `aws_dynamodb_table_name` BBD input) |
-| `workload_identity_federation_role_arn` | IAM role ARN (pass to `AWS_ROLE_ARN` BBD input) |
+| `workload_identity_federation_role` | IAM role ARN (pass to `AWS_ROLE_ARN` BBD input) |

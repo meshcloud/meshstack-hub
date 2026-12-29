@@ -17,30 +17,67 @@ resource "aws_dynamodb_table" "this" {
   }
 }
 
-resource "aws_iam_openid_connect_provider" "this" {
-  url            = var.workload_identity_federation.issuer
-  client_id_list = [var.workload_identity_federation.audience]
+data "aws_iam_openid_connect_provider" "runner" {
+  for_each = toset(var.runner_identities[*].issuer)
+
+  url = each.key
+}
+
+locals {
+  trusted_identities = concat(
+    var.workload_identity_federation == null ? [] : [{
+      oidc_provider_arn = var.oidc_provider_arn
+      issuer            = var.workload_identity_federation.issuer
+      audience          = var.workload_identity_federation.audience
+      subjects          = var.workload_identity_federation.subjects
+    }],
+    [
+      for identity in var.runner_identities : {
+        oidc_provider_arn = data.aws_iam_openid_connect_provider.runner[identity.issuer].arn
+        issuer            = identity.issuer
+        audience          = identity.audience
+        subjects          = [identity.subject]
+      }
+      if identity.subject != null
+    ],
+  )
 }
 
 data "aws_iam_policy_document" "assume_role" {
-  statement {
-    effect = "Allow"
-    principals {
-      type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.this.arn]
-    }
-    actions = ["sts:AssumeRoleWithWebIdentity"]
-
-    condition {
-      test     = "StringEquals"
-      variable = "${trimprefix(var.workload_identity_federation.issuer, "https://")}:aud"
-      values   = [var.workload_identity_federation.audience]
+  lifecycle {
+    precondition {
+      condition     = length(local.trusted_identities) > 0
+      error_message = "runner_identities has no entry with a subject, so no run could assume the role. Pass at least one entry with a subject, or set workload_identity_federation together with oidc_provider_arn."
     }
 
-    condition {
-      test     = "StringLike"
-      variable = "${trimprefix(var.workload_identity_federation.issuer, "https://")}:sub"
-      values   = var.workload_identity_federation.subjects
+    precondition {
+      condition     = var.workload_identity_federation == null || var.oidc_provider_arn != null
+      error_message = "Set oidc_provider_arn together with workload_identity_federation."
+    }
+  }
+
+  dynamic "statement" {
+    for_each = local.trusted_identities
+
+    content {
+      effect = "Allow"
+      principals {
+        type        = "Federated"
+        identifiers = [statement.value.oidc_provider_arn]
+      }
+      actions = ["sts:AssumeRoleWithWebIdentity"]
+
+      condition {
+        test     = "StringEquals"
+        variable = "${trimprefix(statement.value.issuer, "https://")}:aud"
+        values   = [statement.value.audience]
+      }
+
+      condition {
+        test     = "StringLike"
+        variable = "${trimprefix(statement.value.issuer, "https://")}:sub"
+        values   = statement.value.subjects
+      }
     }
   }
 }
