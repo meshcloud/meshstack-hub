@@ -1,11 +1,5 @@
 data "aws_caller_identity" "current" {}
 
-resource "random_string" "suffix" {
-  length  = 4
-  special = false
-  upper   = false
-}
-
 resource "aws_dynamodb_table" "this" {
   name         = var.table_name
   billing_mode = "PAY_PER_REQUEST"
@@ -83,7 +77,8 @@ data "aws_iam_policy_document" "assume_role" {
 }
 
 locals {
-  role_name = "MeshStackDynamoDBWriter-${random_string.suffix.result}"
+  role_name   = "${var.name}-role"
+  policy_name = "${var.name}-policy"
 }
 
 resource "aws_iam_role" "this" {
@@ -107,8 +102,13 @@ data "aws_iam_policy_document" "dynamodb_write" {
   }
 }
 
-resource "aws_iam_role_policy" "dynamodb_write" {
-  name   = "DynamoDBWritePolicy"
-  role   = aws_iam_role.this.id
-  policy = data.aws_iam_policy_document.dynamodb_write.json
+resource "aws_iam_policy" "dynamodb_write" {
+  name        = local.policy_name
+  description = "Lets the DynamoDB Project Metadata building block write the items of its table."
+  policy      = data.aws_iam_policy_document.dynamodb_write.json
+}
+
+resource "aws_iam_role_policy_attachment" "dynamodb_write" {
+  role       = aws_iam_role.this.name
+  policy_arn = aws_iam_policy.dynamodb_write.arn
 }

@@ -33,6 +33,7 @@
   "fixtures": {
     "aws": {
       "account_id": "000000000000",
+      "mesh_tenant_id": "validation-only",
       "region": "eu-central-1",
       "oidc_provider_arn": "arn:aws:iam::000000000000:oidc-provider/validation-only.example.invalid"
     },

@@ -10,7 +10,7 @@ No long-lived AWS credentials are required.
 |---|---|
 | `aws_dynamodb_table` | Stores one item per AWS account (partition key = `var.partition_key_name`, the AWS account ID) |
 | `aws_iam_role` | Grants DynamoDB write access to the building block runtime |
-| `aws_iam_role_policy` | Scoped to `PutItem`, `UpdateItem`, `GetItem`, `DeleteItem` on the table only (accounts are normally retired rather than deleted; `DeleteItem` is granted for cleanup) |
+| `aws_iam_policy` | Scoped to `PutItem`, `UpdateItem`, `GetItem`, `DeleteItem` on the table only (accounts are normally retired rather than deleted; `DeleteItem` is granted for cleanup) |
 
 > **Partition key naming:** `partition_key_name` must match the building block's value byte-for-byte,
 > and both must match the target table's actual partition key attribute name. If you write to a
@@ -37,6 +37,7 @@ module "runner" {
 module "backplane" {
   source = "github.com/meshcloud/meshstack-hub//modules/aws/dynamodb-project-metadata/backplane?ref=main"
 
+  name               = "aws-dynamodb-project-metadata"
   runner_identities  = module.runner.identities
   table_name         = "meshstack-accountdetails"
   partition_key_name = "AWS_ACCOUNT_ID"
