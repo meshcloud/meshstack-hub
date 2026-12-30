@@ -36,4 +36,46 @@ module "backplane" {
 ```
 
 <!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12.0 |
+| <a name="requirement_oci"></a> [oci](#requirement\_oci) | >= 7.32.0, < 10 |
+| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.14.0, < 0.15 |
+| <a name="requirement_tls"></a> [tls](#requirement\_tls) | >= 4.0.0, < 5 |
+
+## Modules
+
+No modules.
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [oci_identity_api_key.this](https://registry.terraform.io/providers/oracle/oci/latest/docs/resources/identity_api_key) | resource |
+| [oci_identity_group.this](https://registry.terraform.io/providers/oracle/oci/latest/docs/resources/identity_group) | resource |
+| [oci_identity_policy.this](https://registry.terraform.io/providers/oracle/oci/latest/docs/resources/identity_policy) | resource |
+| [oci_identity_user.this](https://registry.terraform.io/providers/oracle/oci/latest/docs/resources/identity_user) | resource |
+| [oci_identity_user_capabilities_management.this](https://registry.terraform.io/providers/oracle/oci/latest/docs/resources/identity_user_capabilities_management) | resource |
+| [oci_identity_user_group_membership.this](https://registry.terraform.io/providers/oracle/oci/latest/docs/resources/identity_user_group_membership) | resource |
+| [time_sleep.wait_for_iam](https://registry.terraform.io/providers/hashicorp/time/latest/docs/resources/sleep) | resource |
+| [tls_private_key.this](https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key) | resource |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| <a name="input_email"></a> [email](#input\_email) | Email of the user. Identity domains require one; null where the tenancy accepts users without. | `string` | `null` | no |
+| <a name="input_name"></a> [name](#input\_name) | Name of the user and its group, unique in the tenancy. | `string` | n/a | yes |
+| <a name="input_parent_compartment_ids"></a> [parent\_compartment\_ids](#input\_parent\_compartment\_ids) | OCIDs of every compartment the building block creates compartments in. | `list(string)` | n/a | yes |
+| <a name="input_tenancy_ocid"></a> [tenancy\_ocid](#input\_tenancy\_ocid) | OCID of the OCI tenancy. The user and its group live at its root. | `string` | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| <a name="output_fingerprint"></a> [fingerprint](#output\_fingerprint) | Fingerprint of the user's API key. |
+| <a name="output_private_key"></a> [private\_key](#output\_private\_key) | PEM private key of the user's API key. |
+| <a name="output_user_ocid"></a> [user\_ocid](#output\_user\_ocid) | OCID of the user the building block signs in as. |
 <!-- END_TF_DOCS -->
