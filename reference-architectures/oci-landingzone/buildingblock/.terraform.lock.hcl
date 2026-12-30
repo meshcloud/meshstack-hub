@@ -40,7 +40,7 @@ provider "registry.opentofu.org/hashicorp/http" {
 
 provider "registry.opentofu.org/hashicorp/time" {
   version     = "0.14.2"
-  constraints = ">= 0.13.0, < 1.0.0"
+  constraints = ">= 0.14.0, < 0.15.0"
   hashes = [
     "h1:0lkmuDlyUBEK2vAxb9r8jY8kMpqYbMoSb4GWnSbA9iY=",
     "h1:4ccOXW03+ENKJieXGwTfMvRlkpT9o+ra6dw240C1UFE=",
