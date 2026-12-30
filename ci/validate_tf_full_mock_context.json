@@ -79,6 +79,11 @@
       "platform_type": "OTC",
       "mesh_tenant_id": "validation-only"
     },
+    "oci": {
+      "tenancy_ocid": "validation-only",
+      "region": "eu-frankfurt-1",
+      "root_compartment_id": "validation-only"
+    },
     "ionos": {
       "mesh_tenant_id": "validation-only",
       "platform_tenant_id": "00000000-0000-0000-0000-000000000000",
