@@ -10,9 +10,11 @@ This module sets up what the OCI Application Compartment building block needs in
 
 ## Why a static credential
 
-The OCI provider can exchange a workload identity token only through an OAuth client of the
-identity domain, which the building block runner does not provide. So the building block needs an
-API key. The private key lands in this module's state and reaches meshStack as a sensitive static
+Workload identity federation would not remove the static secret: OCI exchanges an external token
+only for an OAuth confidential app that authenticates with its client secret, unless the caller runs
+on OCI compute, which the building block runner does not
+([token exchange](https://docs.oracle.com/en-us/iaas/Content/Identity/api-getstarted/json_web_token_exchange.htm)).
+So the building block needs an API key. The private key lands in this module's state and reaches meshStack as a sensitive static
 input of the definition.
 
 ## Prerequisites

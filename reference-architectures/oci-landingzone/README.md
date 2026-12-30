@@ -64,8 +64,9 @@ three groups.
 
 The administrator API key is used by this run only. Every compartment building block signs in as
 the backplane user, whose private key the run hands to the definition as a sensitive static input.
-OCI can exchange a workload identity token only through an OAuth client of the identity domain,
-which meshStack's building block runner does not provide, so the backplane needs a static key.
+Workload identity federation would not remove the static secret: OCI exchanges an external token
+only for an OAuth confidential app that authenticates with its client secret, unless the caller runs
+on OCI compute. So the backplane keeps an API key.
 
 ### Users and single sign-on
 
