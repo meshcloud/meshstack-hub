@@ -98,6 +98,15 @@ variable "audit_retention_days" {
   }
 }
 
+variable "identity_provider" {
+  type = object({
+    name              = optional(string, "company-idp")
+    saml_metadata_url = optional(string)
+  })
+  default     = null
+  description = "Company SAML identity provider federated into the tenancy's default identity domain, as the flat object the meshPanel form produces. Null, or no metadata URL, skips federation."
+}
+
 variable "tags" {
   type = object({
     landingzone    = optional(list(object({ key = string, values = list(string) })), [])

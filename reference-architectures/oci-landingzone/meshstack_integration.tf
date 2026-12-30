@@ -183,14 +183,17 @@ resource "meshstack_building_block_definition" "this" {
       Per project it creates a compartment, one IAM group per meshStack role and a policy granting
       each group access.
     - **Audit log retention** – only when you set it. It applies to the whole tenancy.
+    - **Identity provider** – only when you give a SAML metadata URL. It federates your company
+      identity provider into the tenancy's default identity domain and creates each user on their
+      first sign-in.
 
     ## 🔑 Authentication
 
     You provide the API key of an OCI user who may create compartments below the root compartment
     and users, groups and policies at the tenancy root, such as a member of `Administrators`. This
     run uses it, and nothing else does: the compartment building blocks sign in as the backplane
-    user. Project members are matched to OCI users by email, so set up single sign-on for the
-    tenancy beforehand.
+    user. Project members are matched to OCI users by email, so give the SAML metadata URL of your
+    identity provider, or set up single sign-on for the tenancy yourself.
 
     ## 📊 Shared responsibility
 
@@ -357,6 +360,27 @@ resource "meshstack_building_block_definition" "this" {
         assignment_type = "USER_INPUT"
         is_optional     = true
         display_order   = 60
+      }
+
+      identity_provider = {
+        display_name           = "Identity Provider"
+        description            = "Company SAML identity provider project users sign in through, such as an enterprise application of Microsoft Entra ID. Leave it empty to skip federation. The tenancy takes one identity provider per issuer, so remove one you set up by hand first."
+        type                   = "JSON"
+        assignment_type        = "USER_INPUT"
+        updateable_by_consumer = true
+        is_optional            = true
+        display_order          = 65
+
+        # No defaults: meshPanel submits a form with defaults as a value, so an untouched form would
+        # switch federation on. The metadata URL is what does.
+        json_schema = jsonencode({
+          "$schema" = "http://json-schema.org/draft-07/schema#"
+          type      = "object"
+          properties = {
+            name              = { type = "string", title = "Name (default: company-idp)" }
+            saml_metadata_url = { type = "string", title = "SAML Metadata URL" }
+          }
+        })
       }
 
       tags = {

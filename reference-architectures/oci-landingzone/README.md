@@ -69,10 +69,17 @@ which meshStack's building block runner does not provide, so the backplane needs
 
 ### Users and single sign-on
 
-The building block matches project members to OCI users by email and never creates users. Set up
-single sign-on from your identity provider into the tenancy's identity domain, with users created
-on first sign-in. A member who has never signed in to OCI is skipped and joins their group on the
-next run.
+The building block matches project members to OCI users by email and never creates users. Give
+**Identity Provider** the SAML metadata URL of your company identity provider, such as an
+enterprise application of Microsoft Entra ID that sends the email as NameID, and the run federates
+it into the tenancy's default identity domain, with users created on first sign-in. Or leave it
+empty and set up single sign-on yourself. A member who has never signed in to OCI is skipped and
+joins their group on the next run.
+
+The identity domain takes one identity provider per issuer, so remove one you set up by hand before
+you give its metadata URL. To show the new identity provider on the OCI Console sign-in page, add it
+to the identity provider rule of the OCI Console once: the rule belongs to the identity domain, not
+to this run.
 
 ### Audit log
 
