@@ -19,5 +19,6 @@ output "summary" {
     | `${module.compartment_integration.landingzone_refs["sandbox"].name}` | `${oci_identity_compartment.sandbox.name}` ([Open in OCI Console](${local.compartment_urls.sandbox})) |
 
     The compartment building blocks sign in as `mesh-${var.platform_identifier}-compartment`, which may only manage compartments and policies below these compartments, and groups. ${var.audit_retention_days == null ? "" : "The tenancy keeps its audit log for ${var.audit_retention_days} days."}
+    ${local.federate ? "\nUsers sign in through identity provider `${var.identity_provider.name}`, which creates their OCI user on first sign-in. To show it on the OCI Console sign-in page, add it to the identity provider rule of the OCI Console in the identity domain once." : ""}
   EOT
 }
