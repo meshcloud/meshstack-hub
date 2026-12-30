@@ -27,8 +27,11 @@ resource "oci_identity_user_group_membership" "this" {
   user_id  = oci_identity_user.this.id
 }
 
-# The OCI provider has no token exchange the building block runner could use without an OAuth
-# client in the identity domain, so the building block signs in with this static key.
+# A static key, because workload identity federation would not remove the static secret: OCI's
+# token exchange for an external JWT authenticates an OAuth confidential app with its client secret,
+# unless the caller runs on OCI compute, which a building block runner does not. See
+# https://docs.oracle.com/en-us/iaas/Content/Identity/api-getstarted/json_web_token_exchange.htm
+# and `token_exchange_auth` of the provider's `WorkloadIdentityFederation` auth.
 resource "tls_private_key" "this" {
   algorithm = "RSA"
   rsa_bits  = 2048
@@ -58,4 +61,16 @@ resource "oci_identity_policy" "this" {
       ]
     ]),
   )
+}
+
+# A new API key, membership or policy takes a while to take effect: a building block run that starts
+# right after them is answered 401. So hold the credentials back until then.
+resource "time_sleep" "wait_for_iam" {
+  depends_on = [
+    oci_identity_api_key.this,
+    oci_identity_user_group_membership.this,
+    oci_identity_policy.this,
+  ]
+
+  create_duration = "90s"
 }
