@@ -3,7 +3,7 @@
 
 provider "registry.opentofu.org/hashicorp/helm" {
   version     = "3.3.0"
-  constraints = ">= 2.17.0, < 3.0.0"
+  constraints = ">= 2.17.0, < 4.0.0"
   hashes = [
     "h1:3iVzjHzAq+YMymNbTq90zF20PeZu+ds1URRxhnoVRpg=",
     "h1:JOepgsqVn+Fw+fY22j3hnA2Lj+W3S6RxPxPqokWJVAk=",

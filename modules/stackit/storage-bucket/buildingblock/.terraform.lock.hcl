@@ -3,7 +3,7 @@
 
 provider "registry.opentofu.org/hashicorp/aws" {
   version     = "6.75.0"
-  constraints = ">= 4.0.0, < 5.0.0"
+  constraints = ">= 4.0.0, < 7.0.0"
   hashes = [
     "h1:3vnQJnc9bdykPUQSp9bS2IlGVsFVwL0+d8Kl9Htcmdg=",
     "h1:4z9ZSZzj98Bl55xN+wBo86dg43z+fExMbXw2ixe7E5U=",
@@ -34,7 +34,7 @@ provider "registry.opentofu.org/hashicorp/aws" {
 
 provider "registry.opentofu.org/stackitcloud/stackit" {
   version     = "0.125.1"
-  constraints = ">= 0.123.0, < 0.125.0"
+  constraints = ">= 0.123.0, < 0.126.0"
   hashes = [
     "h1:+3L1eT5IehqrtMxZEOxKwxD2IYnEZ4BpSp0jhKea4VI=",
     "h1:0TvEX/wu9s2Vtjg6SBS6Ne5CtXVhihLqoSzhAh4fxy0=",
