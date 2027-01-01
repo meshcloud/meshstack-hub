@@ -251,7 +251,7 @@ terraform {
     }
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">= 4.64, < 5"
+      version = ">= 4.64, < 6"
     }
     azuread = {
       source  = "hashicorp/azuread"
